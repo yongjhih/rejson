@@ -616,19 +616,9 @@ export default function App() {
             {t.rawPaneTitle}
           </h2>
           {!isRawEmpty && (
-            <>
-              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                {byteSize}
-              </span>
-              {parsedResult.ok && (
-                <Badge
-                  variant="outline"
-                  className="border-codec-json-border bg-codec-json-bg text-codec-json font-mono text-[10px]"
-                >
-                  {t.validJson}
-                </Badge>
-              )}
-            </>
+            <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+              {byteSize}
+            </span>
           )}
         </div>
 

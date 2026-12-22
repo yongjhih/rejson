@@ -35,7 +35,6 @@ export interface TranslationStrings {
   emptyRawHint: string;
   emptyDecodedHint: string;
   clearRaw: string;
-  validJson: string;
   invalidJson: string;
   depthLabel: string;
   wrappersLabel: string;
@@ -127,7 +126,6 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     emptyRawHint: '貼上或輸入 JSON，或載入範例：',
     emptyDecodedHint: '在左側貼上 JSON 後，這裡會即時顯示遞迴解碼結果。',
     clearRaw: '清空',
-    validJson: '格式正確',
     invalidJson: '語法錯誤',
     depthLabel: '深度',
     wrappersLabel: '編碼節點',
@@ -217,7 +215,6 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     emptyRawHint: 'Paste or type JSON, or load a sample:',
     emptyDecodedHint: 'Paste JSON on the left to see the recursively decoded result here.',
     clearRaw: 'Clear',
-    validJson: 'Valid',
     invalidJson: 'Invalid',
     depthLabel: 'Depth',
     wrappersLabel: 'Wrappers',
@@ -307,7 +304,6 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     emptyRawHint: 'JSON を貼り付け・入力するか、サンプルを読み込む：',
     emptyDecodedHint: '左側に JSON を貼り付けると、ここに再帰デコード結果が表示されます。',
     clearRaw: 'クリア',
-    validJson: '有効',
     invalidJson: '構文エラー',
     depthLabel: '深度',
     wrappersLabel: 'エンコード層',
@@ -397,7 +393,6 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     emptyRawHint: 'JSON을 붙여넣거나 입력하거나, 샘플을 불러오세요:',
     emptyDecodedHint: '왼쪽에 JSON을 붙여넣으면 여기에 재귀 디코드 결과가 표시됩니다.',
     clearRaw: '지우기',
-    validJson: '유효함',
     invalidJson: '문법 오류',
     depthLabel: '깊이',
     wrappersLabel: '인코딩 노드',
