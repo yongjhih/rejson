@@ -296,6 +296,20 @@
   background-color: color-mix(in srgb, var(--strata-3) 86%, transparent);
 }
 
+/* Highlighted codec blocks when toggled from the top telemetry strip */
+.rejson-cm-host .cm-codec-focus-json {
+  background-color: color-mix(in srgb, var(--codec-json-bg) 72%, transparent) !important;
+  box-shadow: inset 2px 0 0 var(--codec-json);
+}
+.rejson-cm-host .cm-codec-focus-b64 {
+  background-color: color-mix(in srgb, var(--codec-b64-bg) 72%, transparent) !important;
+  box-shadow: inset 2px 0 0 var(--codec-b64);
+}
+.rejson-cm-host .cm-codec-focus-jwt {
+  background-color: color-mix(in srgb, var(--codec-jwt-bg) 72%, transparent) !important;
+  box-shadow: inset 2px 0 0 var(--codec-jwt);
+}
+
 .rejson-cm-host .cm-codec-pill {
   display: inline-flex;
   align-items: center;

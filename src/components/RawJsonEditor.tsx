@@ -22,6 +22,7 @@ import { vim, getCM } from '@replit/codemirror-vim';
 import {
   primerHighlightStyle,
   registerVimWriteHandler,
+  type EditorViewHandle,
 } from '@/components/codemirror-shared';
 
 export type VimModeState = 'normal' | 'insert' | 'visual' | 'replace';
@@ -33,6 +34,7 @@ interface RawJsonEditorProps {
   onVimModeChange: (mode: VimModeState) => void;
   onFormatRequest: () => void;
   ariaLabel: string;
+  editorViewRef?: EditorViewHandle;
 }
 
 export function RawJsonEditor({
@@ -42,6 +44,7 @@ export function RawJsonEditor({
   onVimModeChange,
   onFormatRequest,
   ariaLabel,
+  editorViewRef,
 }: RawJsonEditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -98,6 +101,7 @@ export function RawJsonEditor({
       parent: containerRef.current,
     });
     viewRef.current = view;
+    if (editorViewRef) editorViewRef.current = view;
     const unregisterWrite = registerVimWriteHandler(view, () =>
       onFormatRef.current()
     );
@@ -106,6 +110,7 @@ export function RawJsonEditor({
       unregisterWrite();
       view.destroy();
       viewRef.current = null;
+      if (editorViewRef) editorViewRef.current = null;
     };
     // Initialize CodeMirror once; value, vimEnabled, and ariaLabel sync via dedicated effects
     // eslint-disable-next-line react-hooks/exhaustive-deps

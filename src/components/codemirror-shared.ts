@@ -1,7 +1,38 @@
-import { HighlightStyle } from '@codemirror/language';
+import {
+  HighlightStyle,
+  ensureSyntaxTree,
+  foldEffect,
+  foldable,
+  unfoldAll,
+} from '@codemirror/language';
+import type { StateEffect } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { Vim } from '@replit/codemirror-vim';
+
+export type EditorViewHandle = { current: EditorView | null };
+
+/** Fold every top-level child range so the root keys stay visible. */
+export function foldAllChildren(view: EditorView): void {
+  const { state } = view;
+  ensureSyntaxTree(state, state.doc.length, 500);
+  const effects: StateEffect<unknown>[] = [];
+  let skipUntil = -1;
+  for (let i = 2; i <= state.doc.lines; i++) {
+    const line = state.doc.line(i);
+    if (line.from < skipUntil) continue;
+    const range = foldable(state, line.from, line.to);
+    if (range) {
+      effects.push(foldEffect.of(range));
+      skipUntil = range.to;
+    }
+  }
+  if (effects.length > 0) view.dispatch({ effects });
+}
+
+export function unfoldEverything(view: EditorView): void {
+  unfoldAll(view);
+}
 
 export const primerHighlightStyle = HighlightStyle.define([
   { tag: tags.propertyName, color: 'var(--primary-text)', fontWeight: '500' },

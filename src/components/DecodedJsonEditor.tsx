@@ -46,7 +46,9 @@ import type { VimModeState } from '@/components/RawJsonEditor';
 import {
   primerHighlightStyle,
   registerVimWriteHandler,
+  type EditorViewHandle,
 } from '@/components/codemirror-shared';
+import type { CodecFilter } from '@/components/RecursiveTreeInspector';
 import type {
   AstNode,
   CodecType,
@@ -74,6 +76,8 @@ interface DecodedJsonEditorProps {
   onResetOverrides: () => void;
   selectedWrapperId: string | null;
   onSelectWrapperId: (id: string | null) => void;
+  highlightedCodec?: CodecFilter;
+  editorViewRef?: EditorViewHandle;
   t: TranslationStrings;
 }
 
@@ -161,25 +165,51 @@ class CodecBadgeWidget extends WidgetType {
 interface AnnotationPayload {
   annotations: DecodedLineAnnotation[];
   strings: WidgetStrings;
+  highlightedCodec: CodecFilter;
 }
 
 const setAnnotationsEffect = StateEffect.define<AnnotationPayload>();
+
+function annotationMatchesCodecFilter(
+  ann: DecodedLineAnnotation,
+  filter: CodecFilter
+): boolean {
+  if (filter === 'all') return false;
+  if (filter === 'base64') {
+    return ann.codec === 'base64' || ann.codec === 'base64url';
+  }
+  return ann.codec === filter;
+}
 
 function buildAnnotationDecorations(
   doc: EditorState['doc'],
   payload: AnnotationPayload
 ): DecorationSet {
   const lineDepth = new Map<number, number>();
+  const lineFocusTone = new Map<number, 'json' | 'b64' | 'jwt'>();
   const lineWidget = new Map<number, DecodedLineAnnotation>();
 
   for (const ann of payload.annotations) {
-    if (ann.state === 'decoded') {
+    const isHighlighted = annotationMatchesCodecFilter(ann, payload.highlightedCodec);
+    const focusTone: 'json' | 'b64' | 'jwt' =
+      ann.codec === 'escaped-json'
+        ? 'json'
+        : ann.codec === 'jwt'
+          ? 'jwt'
+          : 'b64';
+
+    if (ann.state === 'decoded' || isHighlighted) {
       const clampedDepth = Math.min(Math.max(ann.depth, 1), 3);
       for (let ln = ann.line; ln <= ann.endLine; ln++) {
         if (ln >= 1 && ln <= doc.lines) {
-          const prev = lineDepth.get(ln) ?? 0;
-          if (clampedDepth > prev) {
-            lineDepth.set(ln, clampedDepth);
+          if (ann.state === 'decoded') {
+            const prev = lineDepth.get(ln) ?? 0;
+            if (clampedDepth > prev) {
+              lineDepth.set(ln, clampedDepth);
+            }
+          }
+          if (isHighlighted) {
+            lineFocusTone.set(ln, focusTone);
           }
         }
       }
@@ -195,12 +225,16 @@ function buildAnnotationDecorations(
   const builder = new RangeSetBuilder<Decoration>();
   for (let ln = 1; ln <= doc.lines; ln++) {
     const lineInfo = doc.line(ln);
+    const classes: string[] = [];
     const depth = lineDepth.get(ln);
-    if (depth) {
+    if (depth) classes.push(`cm-strata-line-${depth}`);
+    const focusTone = lineFocusTone.get(ln);
+    if (focusTone) classes.push(`cm-codec-focus-${focusTone}`);
+    if (classes.length > 0) {
       builder.add(
         lineInfo.from,
         lineInfo.from,
-        Decoration.line({ attributes: { class: `cm-strata-line-${depth}` } })
+        Decoration.line({ attributes: { class: classes.join(' ') } })
       );
     }
     const widgetAnn = lineWidget.get(ln);
@@ -269,6 +303,8 @@ export function DecodedJsonEditor({
   onResetOverrides,
   selectedWrapperId,
   onSelectWrapperId,
+  highlightedCodec = 'all',
+  editorViewRef,
   t,
 }: DecodedJsonEditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -359,17 +395,23 @@ export function DecodedJsonEditor({
       parent: containerRef.current,
     });
     viewRef.current = view;
+    if (editorViewRef) editorViewRef.current = view;
     const unregisterWrite = registerVimWriteHandler(view, () =>
       onFormatRef.current()
     );
     view.dispatch({
-      effects: setAnnotationsEffect.of({ annotations, strings: widgetStrings }),
+      effects: setAnnotationsEffect.of({
+        annotations,
+        strings: widgetStrings,
+        highlightedCodec,
+      }),
     });
 
     return () => {
       unregisterWrite();
       view.destroy();
       viewRef.current = null;
+      if (editorViewRef) editorViewRef.current = null;
     };
     // Initialize CodeMirror once; dynamic props sync via dedicated effects below
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -416,7 +458,11 @@ export function DecodedJsonEditor({
     const view = viewRef.current;
     if (!view) return;
     const current = view.state.doc.toString();
-    const payload: AnnotationPayload = { annotations, strings: widgetStrings };
+    const payload: AnnotationPayload = {
+      annotations,
+      strings: widgetStrings,
+      highlightedCodec,
+    };
     if (current !== value) {
       isExternalSyncRef.current = true;
       const head = Math.min(view.state.selection.main.head, value.length);
@@ -429,7 +475,22 @@ export function DecodedJsonEditor({
     } else {
       view.dispatch({ effects: setAnnotationsEffect.of(payload) });
     }
-  }, [value, annotations, widgetStrings]);
+  }, [value, annotations, widgetStrings, highlightedCodec]);
+
+  useEffect(() => {
+    if (highlightedCodec === 'all') return;
+    const view = viewRef.current;
+    if (!view) return;
+    const firstMatch = annotations.find((a) =>
+      annotationMatchesCodecFilter(a, highlightedCodec)
+    );
+    if (!firstMatch) return;
+    const lineNumber = Math.min(Math.max(firstMatch.line, 1), view.state.doc.lines);
+    const lineInfo = view.state.doc.line(lineNumber);
+    view.dispatch({
+      effects: EditorView.scrollIntoView(lineInfo.from, { y: 'center' }),
+    });
+  }, [highlightedCodec, annotations]);
 
   const jumpToNode = (nodeId: string) => {
     onSelectWrapperId(nodeId);

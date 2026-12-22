@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { EditorView } from '@codemirror/view';
 import {
   Check,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Code2,
   Copy,
   FileCode2,
@@ -18,6 +21,10 @@ import {
   ExternalLink,
   Eraser,
 } from 'lucide-react';
+import {
+  foldAllChildren,
+  unfoldEverything,
+} from '@/components/codemirror-shared';
 import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -37,7 +44,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { RawJsonEditor, type VimModeState } from '@/components/RawJsonEditor';
@@ -192,6 +198,8 @@ export default function App() {
   const commitSeqRef = useRef<number>(0);
   const isDraggingRef = useRef<boolean>(false);
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
+  const rawEditorViewRef = useRef<EditorView | null>(null);
+  const decodedEditorViewRef = useRef<EditorView | null>(null);
 
   const t = TRANSLATIONS[locale];
   const currentSample = SAMPLE_PAYLOADS.find((s) => s.id === sampleId);
@@ -505,6 +513,7 @@ export default function App() {
     jwtMetaCacheRef.current = {};
     setOverrides({});
     setDirtyIds(new Set());
+    setCodecFilter('all');
     setSelectedWrapperId(null);
     setRawJson('');
   };
@@ -589,35 +598,118 @@ export default function App() {
       activeStats.counts.jwt
     : 0;
 
+  const escapedCount = activeStats?.counts['escaped-json'] ?? 0;
   const base64Count = activeStats
     ? activeStats.counts.base64 + activeStats.counts.base64url
     : 0;
+  const jwtCount = activeStats?.counts.jwt ?? 0;
+
+  useEffect(() => {
+    if (
+      (codecFilter === 'escaped-json' && escapedCount === 0) ||
+      (codecFilter === 'base64' && base64Count === 0) ||
+      (codecFilter === 'jwt' && jwtCount === 0)
+    ) {
+      setCodecFilter('all');
+    }
+  }, [codecFilter, escapedCount, base64Count, jwtCount]);
 
   const rawPane = (
     <section className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border bg-muted px-3">
+      <div className="flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-muted px-3 py-1">
         <div className="flex items-center gap-2">
           <FileCode2 className="size-3.5 text-muted-foreground" />
           <h2 className="font-mono text-xs font-semibold text-foreground">
             {t.rawPaneTitle}
           </h2>
+          {!isRawEmpty && (
+            <>
+              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                {byteSize}
+              </span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  'font-mono text-[10px]',
+                  parsedResult.ok
+                    ? 'border-codec-json-border bg-codec-json-bg text-codec-json'
+                    : 'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt'
+                )}
+              >
+                {parsedResult.ok ? t.validJson : t.invalidJson}
+              </Badge>
+            </>
+          )}
         </div>
+
         {!isRawEmpty && (
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-              {byteSize}
-            </span>
-            <Badge
+          <div className="flex items-center gap-1">
+            <Button
               variant="outline"
-              className={cn(
-                'font-mono text-[10px]',
-                parsedResult.ok
-                  ? 'border-codec-json-border bg-codec-json-bg text-codec-json'
-                  : 'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt'
-              )}
+              size="xs"
+              onClick={handleFormatRaw}
+              aria-label={t.formatJson}
+              title={t.formatJson}
             >
-              {parsedResult.ok ? t.validJson : t.invalidJson}
-            </Badge>
+              <Sparkles data-icon="inline-start" />
+              <span className="hidden xl:inline">{t.formatJson}</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={handleMinifyRaw}
+              aria-label={t.minifyJson}
+              title={t.minifyJson}
+            >
+              <Minimize2 data-icon="inline-start" />
+              <span className="hidden xl:inline">{t.minifyJson}</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="icon-xs"
+              onClick={() => {
+                if (rawEditorViewRef.current) {
+                  unfoldEverything(rawEditorViewRef.current);
+                }
+              }}
+              aria-label={t.expandAll}
+              title={t.expandAll}
+            >
+              <ChevronsUpDown />
+            </Button>
+
+            <Button
+              variant="outline"
+              size="icon-xs"
+              onClick={() => {
+                if (rawEditorViewRef.current) {
+                  foldAllChildren(rawEditorViewRef.current);
+                }
+              }}
+              aria-label={t.collapseAll}
+              title={t.collapseAll}
+            >
+              <ChevronsDownUp />
+            </Button>
+
+            <Button
+              size="xs"
+              onClick={() => void handleCopyRaw()}
+              aria-label={t.copyRaw}
+              title={t.copyRaw}
+            >
+              {copiedAction === 'raw' ? (
+                <Check data-icon="inline-start" />
+              ) : (
+                <Copy data-icon="inline-start" />
+              )}
+              <span className="hidden sm:inline">
+                {copiedAction === 'raw' ? t.copiedRaw : t.copyRaw}
+              </span>
+            </Button>
+
             <Button
               variant="ghost"
               size="icon-xs"
@@ -650,6 +742,7 @@ export default function App() {
           onVimModeChange={setVimMode}
           onFormatRequest={handleFormatRaw}
           ariaLabel={t.rawPaneTitle}
+          editorViewRef={rawEditorViewRef}
         />
         {isRawEmpty && (
           <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2 py-3 pr-4 pl-14">
@@ -687,8 +780,8 @@ export default function App() {
           </h2>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-1.5 font-mono text-[11px] text-muted-foreground tabular-nums sm:flex">
+        <div className="flex items-center gap-1.5">
+          <div className="hidden items-center gap-1.5 font-mono text-[11px] text-muted-foreground tabular-nums xl:flex">
             <span>
               {t.depthLabel} {activeStats?.maxDepth ?? 0}
             </span>
@@ -697,6 +790,56 @@ export default function App() {
               {totalWrappers} {t.wrappersLabel}
             </span>
           </div>
+
+          {activeAst && inspectorMode === 'editor' && (
+            <>
+              <Button
+                variant="outline"
+                size="icon-xs"
+                onClick={() => {
+                  if (decodedEditorViewRef.current) {
+                    unfoldEverything(decodedEditorViewRef.current);
+                  }
+                }}
+                aria-label={t.expandAll}
+                title={t.expandAll}
+              >
+                <ChevronsUpDown />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon-xs"
+                onClick={() => {
+                  if (decodedEditorViewRef.current) {
+                    foldAllChildren(decodedEditorViewRef.current);
+                  }
+                }}
+                aria-label={t.collapseAll}
+                title={t.collapseAll}
+              >
+                <ChevronsDownUp />
+              </Button>
+            </>
+          )}
+
+          {activeAst && (
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => void handleCopyDecoded()}
+              aria-label={t.copyDecoded}
+              title={t.copyDecoded}
+            >
+              {copiedAction === 'decoded' ? (
+                <Check data-icon="inline-start" />
+              ) : (
+                <Copy data-icon="inline-start" />
+              )}
+              <span className="hidden sm:inline">
+                {copiedAction === 'decoded' ? t.copiedDecoded : t.copyDecoded}
+              </span>
+            </Button>
+          )}
 
           <ToggleGroup
             variant="outline"
@@ -750,6 +893,8 @@ export default function App() {
             onResetOverrides={() => setOverrides({})}
             selectedWrapperId={selectedWrapperId}
             onSelectWrapperId={setSelectedWrapperId}
+            highlightedCodec={codecFilter}
+            editorViewRef={decodedEditorViewRef}
             t={t}
           />
         ) : (
@@ -835,56 +980,6 @@ export default function App() {
           aria-label={t.workbenchActions}
           className="flex flex-wrap items-center gap-1.5"
         >
-          <Button
-            variant="outline"
-            size="xs"
-            onClick={handleFormatRaw}
-            aria-label={t.formatJson}
-            title={t.formatJson}
-          >
-            <Sparkles data-icon="inline-start" />
-            <span className="hidden sm:inline">{t.formatJson}</span>
-          </Button>
-
-          <Button
-            variant="outline"
-            size="xs"
-            onClick={handleMinifyRaw}
-            aria-label={t.minifyJson}
-            title={t.minifyJson}
-          >
-            <Minimize2 data-icon="inline-start" />
-            <span className="hidden sm:inline">{t.minifyJson}</span>
-          </Button>
-
-          <Button
-            variant="outline"
-            size="xs"
-            onClick={() => void handleCopyDecoded()}
-            aria-label={t.copyDecoded}
-            title={t.copyDecoded}
-          >
-            {copiedAction === 'decoded' ? (
-              <Check data-icon="inline-start" />
-            ) : (
-              <Copy data-icon="inline-start" />
-            )}
-            <span className="hidden md:inline">
-              {copiedAction === 'decoded' ? t.copiedDecoded : t.copyDecoded}
-            </span>
-          </Button>
-
-          <Button size="xs" onClick={() => void handleCopyRaw()}>
-            {copiedAction === 'raw' ? (
-              <Check data-icon="inline-start" />
-            ) : (
-              <Copy data-icon="inline-start" />
-            )}
-            <span>{copiedAction === 'raw' ? t.copiedRaw : t.copyRaw}</span>
-          </Button>
-
-          <Separator orientation="vertical" className="hidden h-5 sm:block" />
-
           {/* Vim Mode Toggle + Keymap Help Popover */}
           <div className="flex items-center gap-1">
             <Button
@@ -967,56 +1062,68 @@ export default function App() {
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            aria-pressed={codecFilter === 'escaped-json'}
+            disabled={escapedCount === 0}
+            aria-pressed={escapedCount > 0 && codecFilter === 'escaped-json'}
             onClick={() =>
               setCodecFilter((cur) => (cur === 'escaped-json' ? 'all' : 'escaped-json'))
             }
-            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
           >
             <Badge
               variant="outline"
               className={cn(
-                'cursor-pointer border-codec-json-border bg-codec-json-bg text-codec-json font-mono text-[11px] tabular-nums',
-                codecFilter === 'escaped-json' && 'ring-2 ring-codec-json/50 font-semibold'
+                'border-codec-json-border bg-codec-json-bg text-codec-json font-mono text-[11px] tabular-nums',
+                escapedCount > 0 && 'cursor-pointer',
+                escapedCount > 0 &&
+                  codecFilter === 'escaped-json' &&
+                  'ring-2 ring-codec-json/50 font-semibold'
               )}
             >
-              {t.codecEscapedJson} · {activeStats?.counts['escaped-json'] ?? 0}
+              {t.codecEscapedJson} {escapedCount}x
             </Badge>
           </button>
 
           <button
             type="button"
-            aria-pressed={codecFilter === 'base64'}
+            disabled={base64Count === 0}
+            aria-pressed={base64Count > 0 && codecFilter === 'base64'}
             onClick={() =>
               setCodecFilter((cur) => (cur === 'base64' ? 'all' : 'base64'))
             }
-            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
           >
             <Badge
               variant="outline"
               className={cn(
-                'cursor-pointer border-codec-b64-border bg-codec-b64-bg text-codec-b64 font-mono text-[11px] tabular-nums',
-                codecFilter === 'base64' && 'ring-2 ring-codec-b64/50 font-semibold'
+                'border-codec-b64-border bg-codec-b64-bg text-codec-b64 font-mono text-[11px] tabular-nums',
+                base64Count > 0 && 'cursor-pointer',
+                base64Count > 0 &&
+                  codecFilter === 'base64' &&
+                  'ring-2 ring-codec-b64/50 font-semibold'
               )}
             >
-              {t.codecBase64} · {base64Count}
+              {t.codecBase64} {base64Count}x
             </Badge>
           </button>
 
           <button
             type="button"
-            aria-pressed={codecFilter === 'jwt'}
+            disabled={jwtCount === 0}
+            aria-pressed={jwtCount > 0 && codecFilter === 'jwt'}
             onClick={() => setCodecFilter((cur) => (cur === 'jwt' ? 'all' : 'jwt'))}
-            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
           >
             <Badge
               variant="outline"
               className={cn(
-                'cursor-pointer border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt font-mono text-[11px] tabular-nums',
-                codecFilter === 'jwt' && 'ring-2 ring-codec-jwt/50 font-semibold'
+                'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt font-mono text-[11px] tabular-nums',
+                jwtCount > 0 && 'cursor-pointer',
+                jwtCount > 0 &&
+                  codecFilter === 'jwt' &&
+                  'ring-2 ring-codec-jwt/50 font-semibold'
               )}
             >
-              {t.codecJwt} · {activeStats?.counts.jwt ?? 0}
+              {t.codecJwt} {jwtCount}x
             </Badge>
           </button>
         </div>
