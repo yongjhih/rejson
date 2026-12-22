@@ -620,17 +620,14 @@ export default function App() {
               <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                 {byteSize}
               </span>
-              <Badge
-                variant="outline"
-                className={cn(
-                  'font-mono text-[10px]',
-                  parsedResult.ok
-                    ? 'border-codec-json-border bg-codec-json-bg text-codec-json'
-                    : 'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt'
-                )}
-              >
-                {parsedResult.ok ? t.validJson : t.invalidJson}
-              </Badge>
+              {parsedResult.ok && (
+                <Badge
+                  variant="outline"
+                  className="border-codec-json-border bg-codec-json-bg text-codec-json font-mono text-[10px]"
+                >
+                  {t.validJson}
+                </Badge>
+              )}
             </>
           )}
         </div>
