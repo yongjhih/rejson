@@ -72,6 +72,8 @@ interface DecodedJsonEditorProps {
   onOverrideCodec: (nodeId: string, codec: CodecType | null, rawValue?: string) => void;
   overrideCount: number;
   onResetOverrides: () => void;
+  selectedWrapperId: string | null;
+  onSelectWrapperId: (id: string | null) => void;
   t: TranslationStrings;
 }
 
@@ -265,6 +267,8 @@ export function DecodedJsonEditor({
   onOverrideCodec,
   overrideCount,
   onResetOverrides,
+  selectedWrapperId,
+  onSelectWrapperId,
   t,
 }: DecodedJsonEditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -278,7 +282,6 @@ export function DecodedJsonEditor({
   const annotationsMapRef = useRef<Map<string, DecodedLineAnnotation>>(new Map());
   const isExternalSyncRef = useRef(false);
 
-  const [selectedChipId, setSelectedChipId] = useState<string | null>(null);
   const [revealSecret, setRevealSecret] = useState<boolean>(false);
 
   onChangeRef.current = onChange;
@@ -302,8 +305,8 @@ export function DecodedJsonEditor({
   );
 
   const activeChip = useMemo(() => {
-    if (selectedChipId) {
-      const found = chipNodes.find((c) => c.node.id === selectedChipId);
+    if (selectedWrapperId) {
+      const found = chipNodes.find((c) => c.node.id === selectedWrapperId);
       if (found) return found;
     }
     return (
@@ -311,7 +314,7 @@ export function DecodedJsonEditor({
       chipNodes[0] ??
       null
     );
-  }, [chipNodes, selectedChipId]);
+  }, [chipNodes, selectedWrapperId]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -429,7 +432,7 @@ export function DecodedJsonEditor({
   }, [value, annotations, widgetStrings]);
 
   const jumpToNode = (nodeId: string) => {
-    setSelectedChipId(nodeId);
+    onSelectWrapperId(nodeId);
     const ann = annotationById.get(nodeId);
     const view = viewRef.current;
     if (!ann || !view) return;

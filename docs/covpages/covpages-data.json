@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/rejson",
   "baseUrl": "/rejson/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-22T11:58:34.367Z",
+  "generatedAt": "2026-12-22T12:07:40.125Z",
   "currentCommit": {
+    "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+    "shortSha": "18ab631",
+    "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
+    "author": "Yongjhih Chen",
+    "date": "2026-12-22T12:05:21.000Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "3652cdee7f6f9fcbfa200a8ec0859b010f824165",
     "shortSha": "3652cde",
     "message": "feat: add syntax-highlighted DecodedJsonEditor with Vim mode and inline codec decorations",
@@ -13,25 +21,17 @@
     "date": "2026-12-22T11:53:47.000Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "57d0aff2df261872a04dd676caf99c34fc0ea28e",
-    "shortSha": "57d0aff",
-    "message": "feat: initial rejson recursive JSON/JWT/Base64 bidirectional editor",
-    "author": "Yongjhih Chen",
-    "date": "2026-12-22T11:45:32.000Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.13,
+    "linesPct": -0.02,
     "functionsPct": 0,
-    "branchesPct": -0.04
+    "branchesPct": -0.13
   },
   "summary": {
     "lines": {
-      "total": 1822,
-      "covered": 1638,
+      "total": 1819,
+      "covered": 1635,
       "skipped": 184,
-      "pct": 89.9
+      "pct": 89.88
     },
     "functions": {
       "total": 44,
@@ -40,10 +40,10 @@
       "pct": 93.18
     },
     "branches": {
-      "total": 480,
-      "covered": 383,
+      "total": 477,
+      "covered": 380,
       "skipped": 97,
-      "pct": 79.79
+      "pct": 79.66
     }
   },
   "folders": {
@@ -51,10 +51,10 @@
       "path": "",
       "name": "root",
       "lines": {
-        "total": 1822,
-        "covered": 1638,
+        "total": 1819,
+        "covered": 1635,
         "skipped": 184,
-        "pct": 89.9
+        "pct": 89.88
       },
       "functions": {
         "total": 44,
@@ -63,10 +63,10 @@
         "pct": 93.18
       },
       "branches": {
-        "total": 480,
-        "covered": 383,
+        "total": 477,
+        "covered": 380,
         "skipped": 97,
-        "pct": 79.79
+        "pct": 79.66
       },
       "filesCount": 6,
       "foldersCount": 1
@@ -75,10 +75,10 @@
       "path": "src",
       "name": "src",
       "lines": {
-        "total": 1822,
-        "covered": 1638,
+        "total": 1819,
+        "covered": 1635,
         "skipped": 184,
-        "pct": 89.9
+        "pct": 89.88
       },
       "functions": {
         "total": 44,
@@ -87,10 +87,10 @@
         "pct": 93.18
       },
       "branches": {
-        "total": 480,
-        "covered": 383,
+        "total": 477,
+        "covered": 380,
         "skipped": 97,
-        "pct": 79.79
+        "pct": 79.66
       },
       "filesCount": 6,
       "foldersCount": 2
@@ -99,10 +99,10 @@
       "path": "src/core",
       "name": "core",
       "lines": {
-        "total": 1459,
-        "covered": 1275,
+        "total": 1456,
+        "covered": 1272,
         "skipped": 184,
-        "pct": 87.39
+        "pct": 87.36
       },
       "functions": {
         "total": 43,
@@ -111,10 +111,10 @@
         "pct": 93.02
       },
       "branches": {
-        "total": 473,
-        "covered": 377,
+        "total": 470,
+        "covered": 374,
         "skipped": 96,
-        "pct": 79.7
+        "pct": 79.57
       },
       "filesCount": 5,
       "foldersCount": 0
@@ -817,10 +817,10 @@
     "src/core/codec.ts": {
       "path": "src/core/codec.ts",
       "lines": {
-        "total": 1052,
-        "covered": 886,
+        "total": 1049,
+        "covered": 883,
         "skipped": 166,
-        "pct": 84.22
+        "pct": 84.18
       },
       "functions": {
         "total": 31,
@@ -829,10 +829,10 @@
         "pct": 90.32
       },
       "branches": {
-        "total": 352,
-        "covered": 282,
+        "total": 349,
+        "covered": 279,
         "skipped": 70,
-        "pct": 80.11
+        "pct": 79.94
       },
       "lineDetails": {
         "1": {
@@ -3195,34 +3195,30 @@
           }
         },
         "681": {
-          "hits": 4
-        },
-        "682": {
           "hits": 9,
           "branches": {
             "total": 2,
             "taken": 2
           }
         },
-        "683": {
-          "hits": 9,
-          "branches": {
-            "total": 3,
-            "taken": 3
-          }
+        "682": {
+          "hits": 9
         },
         "684": {
-          "hits": 9
-        },
-        "685": {
-          "hits": 9
-        },
-        "687": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 1
           }
+        },
+        "685": {
+          "hits": 69
+        },
+        "686": {
+          "hits": 69
+        },
+        "687": {
+          "hits": 69
         },
         "688": {
           "hits": 69
@@ -3231,33 +3227,33 @@
           "hits": 69
         },
         "690": {
-          "hits": 69
-        },
-        "691": {
-          "hits": 69
-        },
-        "692": {
-          "hits": 69
-        },
-        "693": {
           "hits": 69,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "694": {
+        "691": {
           "hits": 44
         },
-        "695": {
+        "692": {
           "hits": 44
         },
-        "696": {
+        "693": {
           "hits": 44,
           "branches": {
             "total": 2,
             "taken": 2
           }
+        },
+        "694": {
+          "hits": 1
+        },
+        "695": {
+          "hits": 1
+        },
+        "696": {
+          "hits": 1
         },
         "697": {
           "hits": 1
@@ -3266,7 +3262,11 @@
           "hits": 1
         },
         "699": {
-          "hits": 1
+          "hits": 1,
+          "branches": {
+            "total": 1,
+            "taken": 0
+          }
         },
         "700": {
           "hits": 1
@@ -3275,11 +3275,7 @@
           "hits": 1
         },
         "702": {
-          "hits": 1,
-          "branches": {
-            "total": 1,
-            "taken": 0
-          }
+          "hits": 1
         },
         "703": {
           "hits": 1
@@ -3291,65 +3287,65 @@
           "hits": 1
         },
         "706": {
-          "hits": 1
-        },
-        "707": {
-          "hits": 1
-        },
-        "708": {
-          "hits": 1
-        },
-        "709": {
           "hits": 44
         },
-        "710": {
+        "707": {
           "hits": 44,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "712": {
+        "709": {
           "hits": 69,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "713": {
+        "710": {
           "hits": 9
         },
-        "714": {
+        "711": {
           "hits": 9,
           "branches": {
             "total": 4,
             "taken": 4
           }
         },
-        "715": {
+        "712": {
           "hits": 3
         },
-        "716": {
+        "713": {
           "hits": 3,
           "branches": {
             "total": 1,
             "taken": 0
           }
+        },
+        "714": {
+          "hits": 0
+        },
+        "715": {
+          "hits": 3,
+          "branches": {
+            "total": 1,
+            "taken": 0
+          }
+        },
+        "716": {
+          "hits": 0
         },
         "717": {
-          "hits": 0
-        },
-        "718": {
-          "hits": 3,
-          "branches": {
-            "total": 1,
-            "taken": 0
-          }
+          "hits": 3
         },
         "719": {
-          "hits": 0
+          "hits": 3
         },
         "720": {
+          "hits": 3
+        },
+        "721": {
           "hits": 3
         },
         "722": {
@@ -3365,36 +3361,36 @@
           "hits": 3
         },
         "726": {
-          "hits": 3
-        },
-        "727": {
-          "hits": 3
-        },
-        "728": {
-          "hits": 3
-        },
-        "729": {
           "hits": 9,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "730": {
+        "727": {
           "hits": 6
         },
-        "731": {
+        "728": {
           "hits": 6,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "732": {
+        "729": {
           "hits": 0
         },
-        "733": {
+        "730": {
           "hits": 0
+        },
+        "731": {
+          "hits": 9
+        },
+        "732": {
+          "hits": 9
+        },
+        "733": {
+          "hits": 9
         },
         "734": {
           "hits": 9
@@ -3427,144 +3423,144 @@
           "hits": 9
         },
         "744": {
-          "hits": 9
-        },
-        "745": {
-          "hits": 9
-        },
-        "746": {
-          "hits": 9
-        },
-        "747": {
           "hits": 9,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "749": {
+        "746": {
           "hits": 69,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "750": {
+        "747": {
           "hits": 14,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
+        "748": {
+          "hits": 0
+        },
+        "749": {
+          "hits": 0
+        },
+        "750": {
+          "hits": 0
+        },
         "751": {
-          "hits": 0
-        },
-        "752": {
-          "hits": 0
-        },
-        "753": {
-          "hits": 0
-        },
-        "754": {
           "hits": 14
         },
-        "755": {
+        "752": {
           "hits": 14,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "756": {
+        "753": {
           "hits": 51,
           "branches": {
             "total": 2,
             "taken": 2
           }
         },
-        "757": {
+        "754": {
           "hits": 51
         },
+        "755": {
+          "hits": 14
+        },
+        "756": {
+          "hits": 14
+        },
+        "757": {
+          "hits": 14
+        },
         "758": {
-          "hits": 14
-        },
-        "759": {
-          "hits": 14
-        },
-        "760": {
-          "hits": 14
-        },
-        "761": {
           "hits": 14,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "764": {
+        "761": {
           "hits": 69,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "765": {
+        "762": {
           "hits": 0
         },
-        "766": {
+        "763": {
           "hits": 0
         },
-        "767": {
+        "764": {
           "hits": 0,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "768": {
+        "765": {
           "hits": 2
         },
-        "769": {
+        "766": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "770": {
+        "767": {
           "hits": 4,
           "branches": {
             "total": 2,
             "taken": 2
           }
         },
-        "771": {
+        "768": {
           "hits": 4
         },
-        "772": {
+        "769": {
           "hits": 2
+        },
+        "770": {
+          "hits": 2
+        },
+        "771": {
+          "hits": 69
         },
         "773": {
           "hits": 2
         },
         "774": {
-          "hits": 69
+          "hits": 2
         },
-        "776": {
+        "775": {
           "hits": 2
         },
         "777": {
-          "hits": 2
-        },
-        "778": {
-          "hits": 2
-        },
-        "780": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 1
           }
+        },
+        "778": {
+          "hits": 1
+        },
+        "779": {
+          "hits": 1
+        },
+        "780": {
+          "hits": 1
         },
         "781": {
           "hits": 1
@@ -3573,20 +3569,20 @@
           "hits": 1
         },
         "783": {
-          "hits": 1
-        },
-        "784": {
-          "hits": 1
-        },
-        "785": {
-          "hits": 1
-        },
-        "786": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 0
           }
+        },
+        "784": {
+          "hits": 0
+        },
+        "785": {
+          "hits": 0
+        },
+        "786": {
+          "hits": 0
         },
         "787": {
           "hits": 0
@@ -3628,7 +3624,11 @@
           "hits": 0
         },
         "800": {
-          "hits": 0
+          "hits": 1,
+          "branches": {
+            "total": 2,
+            "taken": 0
+          }
         },
         "801": {
           "hits": 0
@@ -3637,11 +3637,7 @@
           "hits": 0
         },
         "803": {
-          "hits": 1,
-          "branches": {
-            "total": 2,
-            "taken": 0
-          }
+          "hits": 0
         },
         "804": {
           "hits": 0
@@ -3686,13 +3682,13 @@
           "hits": 0
         },
         "818": {
-          "hits": 0
+          "hits": 1
         },
         "819": {
-          "hits": 0
+          "hits": 1
         },
         "820": {
-          "hits": 0
+          "hits": 1
         },
         "821": {
           "hits": 1
@@ -3704,7 +3700,11 @@
           "hits": 1
         },
         "824": {
-          "hits": 1
+          "hits": 1,
+          "branches": {
+            "total": 1,
+            "taken": 0
+          }
         },
         "825": {
           "hits": 1
@@ -3712,96 +3712,92 @@
         "826": {
           "hits": 1
         },
-        "827": {
-          "hits": 1,
-          "branches": {
-            "total": 1,
-            "taken": 0
-          }
-        },
-        "828": {
-          "hits": 1
-        },
-        "829": {
-          "hits": 1
-        },
-        "836": {
+        "833": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 1
           }
+        },
+        "834": {
+          "hits": 1
+        },
+        "835": {
+          "hits": 1
+        },
+        "836": {
+          "hits": 1
         },
         "837": {
           "hits": 1
         },
         "838": {
-          "hits": 1
-        },
-        "839": {
-          "hits": 1
-        },
-        "840": {
-          "hits": 1
-        },
-        "841": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "842": {
+        "839": {
           "hits": 39,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "843": {
+        "840": {
           "hits": 5,
           "branches": {
             "total": 4,
             "taken": 4
           }
         },
+        "841": {
+          "hits": 2
+        },
+        "842": {
+          "hits": 2
+        },
+        "843": {
+          "hits": 2
+        },
         "844": {
           "hits": 2
         },
         "845": {
-          "hits": 2
+          "hits": 2,
+          "branches": {
+            "total": 1,
+            "taken": 0
+          }
         },
         "846": {
-          "hits": 2
+          "hits": 0
         },
         "847": {
           "hits": 2
         },
         "848": {
-          "hits": 2,
-          "branches": {
-            "total": 1,
-            "taken": 0
-          }
+          "hits": 2
         },
         "849": {
-          "hits": 0
-        },
-        "850": {
-          "hits": 2
-        },
-        "851": {
-          "hits": 2
-        },
-        "852": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "853": {
+        "850": {
           "hits": 0
+        },
+        "852": {
+          "hits": 2
+        },
+        "853": {
+          "hits": 2
+        },
+        "854": {
+          "hits": 2
         },
         "855": {
           "hits": 2
@@ -3810,35 +3806,36 @@
           "hits": 2
         },
         "857": {
-          "hits": 2
-        },
-        "858": {
-          "hits": 2
-        },
-        "859": {
-          "hits": 2
-        },
-        "860": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "861": {
+        "858": {
+          "hits": 0
+        },
+        "859": {
+          "hits": 0
+        },
+        "860": {
           "hits": 0
         },
         "862": {
-          "hits": 0
+          "hits": 2
         },
         "863": {
-          "hits": 0
+          "hits": 2
+        },
+        "864": {
+          "hits": 2,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
         },
         "865": {
-          "hits": 2
-        },
-        "866": {
-          "hits": 2
+          "hits": 1
         },
         "867": {
           "hits": 2,
@@ -3850,12 +3847,11 @@
         "868": {
           "hits": 1
         },
+        "869": {
+          "hits": 1
+        },
         "870": {
-          "hits": 2,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
+          "hits": 1
         },
         "871": {
           "hits": 1
@@ -3891,85 +3887,85 @@
           "hits": 1
         },
         "882": {
-          "hits": 1
-        },
-        "883": {
-          "hits": 1
-        },
-        "884": {
-          "hits": 1
-        },
-        "885": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "887": {
+        "884": {
           "hits": 0
         },
-        "888": {
+        "885": {
           "hits": 0
         },
-        "889": {
+        "886": {
           "hits": 0,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "891": {
+        "888": {
           "hits": 3
         },
-        "892": {
+        "889": {
           "hits": 3
         },
-        "893": {
+        "890": {
           "hits": 3,
           "branches": {
             "total": 1,
             "taken": 0
           }
+        },
+        "891": {
+          "hits": 3
         },
         "894": {
           "hits": 3
         },
-        "897": {
-          "hits": 3
-        },
-        "898": {
+        "895": {
           "hits": 3,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "899": {
+        "896": {
           "hits": 2
         },
-        "900": {
+        "897": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "901": {
+        "898": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "902": {
+        "899": {
           "hits": 0
+        },
+        "900": {
+          "hits": 0
+        },
+        "901": {
+          "hits": 2
         },
         "903": {
-          "hits": 0
+          "hits": 3
         },
         "904": {
-          "hits": 2
+          "hits": 3
+        },
+        "905": {
+          "hits": 3
         },
         "906": {
           "hits": 3
@@ -3993,86 +3989,86 @@
           "hits": 3
         },
         "913": {
-          "hits": 3
-        },
-        "914": {
-          "hits": 3
-        },
-        "915": {
-          "hits": 3
-        },
-        "916": {
           "hits": 3,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "918": {
+        "915": {
           "hits": 0
         },
-        "919": {
+        "916": {
           "hits": 0,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "921": {
+        "918": {
           "hits": 39,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "922": {
+        "919": {
           "hits": 8,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "923": {
+        "920": {
           "hits": 0
+        },
+        "921": {
+          "hits": 0
+        },
+        "922": {
+          "hits": 0
+        },
+        "923": {
+          "hits": 8
         },
         "924": {
-          "hits": 0
+          "hits": 8,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
         },
         "925": {
-          "hits": 0
+          "hits": 8
         },
         "926": {
           "hits": 8
         },
-        "927": {
+        "928": {
           "hits": 8,
           "branches": {
             "total": 1,
             "taken": 1
           }
-        },
-        "928": {
-          "hits": 8
         },
         "929": {
-          "hits": 8
-        },
-        "931": {
-          "hits": 8,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
-        },
-        "932": {
           "hits": 30
         },
-        "933": {
+        "930": {
           "hits": 30,
           "branches": {
             "total": 1,
             "taken": 1
           }
+        },
+        "931": {
+          "hits": 1
+        },
+        "932": {
+          "hits": 1
+        },
+        "933": {
+          "hits": 1
         },
         "934": {
           "hits": 1
@@ -4102,103 +4098,103 @@
           "hits": 1
         },
         "943": {
-          "hits": 1
-        },
-        "944": {
-          "hits": 1
-        },
-        "945": {
-          "hits": 1
-        },
-        "946": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "947": {
+        "944": {
           "hits": 30,
           "branches": {
             "total": 2,
             "taken": 1
           }
         },
-        "948": {
+        "945": {
           "hits": 29
         },
-        "949": {
+        "946": {
           "hits": 30,
           "branches": {
             "total": 2,
             "taken": 2
           }
         },
-        "950": {
+        "947": {
           "hits": 29
         },
-        "951": {
+        "948": {
           "hits": 8
         },
-        "953": {
+        "950": {
           "hits": 8,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "954": {
+        "951": {
           "hits": 4
         },
-        "955": {
+        "952": {
           "hits": 4,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "957": {
+        "954": {
           "hits": 39,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "958": {
+        "955": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
+        "956": {
+          "hits": 0
+        },
+        "957": {
+          "hits": 0
+        },
+        "958": {
+          "hits": 0
+        },
         "959": {
-          "hits": 0
-        },
-        "960": {
-          "hits": 0
-        },
-        "961": {
-          "hits": 0
-        },
-        "962": {
           "hits": 1
         },
-        "963": {
+        "960": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "964": {
+        "961": {
           "hits": 2
         },
-        "965": {
+        "962": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 0
           }
+        },
+        "963": {
+          "hits": 0
+        },
+        "964": {
+          "hits": 0
+        },
+        "965": {
+          "hits": 0
         },
         "966": {
           "hits": 0
@@ -4222,172 +4218,172 @@
           "hits": 0
         },
         "973": {
-          "hits": 0
-        },
-        "974": {
-          "hits": 0
-        },
-        "975": {
-          "hits": 0
-        },
-        "976": {
           "hits": 2
         },
-        "977": {
+        "974": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "978": {
+        "975": {
           "hits": 2
         },
-        "979": {
+        "976": {
           "hits": 1
         },
-        "981": {
+        "978": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "982": {
+        "979": {
           "hits": 0
         },
-        "983": {
+        "980": {
           "hits": 0,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "986": {
+        "983": {
           "hits": 25
         },
-        "987": {
+        "984": {
           "hits": 25,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "988": {
+        "985": {
           "hits": 0
         },
-        "989": {
+        "986": {
           "hits": 39,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "990": {
+        "987": {
           "hits": 0
         },
-        "991": {
+        "988": {
           "hits": 0
         },
-        "992": {
+        "989": {
           "hits": 0,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "994": {
+        "991": {
           "hits": 39,
           "branches": {
             "total": 2,
             "taken": 2
           }
         },
+        "992": {
+          "hits": 3
+        },
+        "993": {
+          "hits": 3
+        },
+        "994": {
+          "hits": 3
+        },
         "995": {
-          "hits": 3
-        },
-        "996": {
-          "hits": 3
-        },
-        "997": {
-          "hits": 3
-        },
-        "998": {
           "hits": 39,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "999": {
+        "996": {
+          "hits": 39
+        },
+        "997": {
+          "hits": 39
+        },
+        "998": {
           "hits": 39
         },
         "1000": {
-          "hits": 39
+          "hits": 1
         },
         "1001": {
-          "hits": 39
-        },
-        "1003": {
           "hits": 1
         },
-        "1004": {
+        "1002": {
           "hits": 1
         },
-        "1005": {
-          "hits": 1
-        },
-        "1015": {
+        "1012": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1016": {
+        "1013": {
           "hits": 2
         },
-        "1017": {
+        "1014": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1018": {
+        "1015": {
           "hits": 69,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1019": {
+        "1016": {
           "hits": 14,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1020": {
+        "1017": {
           "hits": 69,
           "branches": {
             "total": 2,
             "taken": 2
           }
         },
-        "1021": {
+        "1018": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1022": {
+        "1019": {
           "hits": 55,
           "branches": {
             "total": 2,
             "taken": 2
           }
+        },
+        "1020": {
+          "hits": 9
+        },
+        "1021": {
+          "hits": 9
+        },
+        "1022": {
+          "hits": 9
         },
         "1023": {
           "hits": 9
@@ -4399,50 +4395,50 @@
           "hits": 9
         },
         "1026": {
-          "hits": 9
-        },
-        "1027": {
-          "hits": 9
-        },
-        "1028": {
-          "hits": 9
-        },
-        "1029": {
           "hits": 9,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
+        "1027": {
+          "hits": 3
+        },
+        "1028": {
+          "hits": 3
+        },
+        "1029": {
+          "hits": 3
+        },
         "1030": {
-          "hits": 3
-        },
-        "1031": {
-          "hits": 3
-        },
-        "1032": {
-          "hits": 3
-        },
-        "1033": {
           "hits": 3,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1034": {
+        "1031": {
           "hits": 6,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1035": {
+        "1032": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 1
           }
+        },
+        "1033": {
+          "hits": 4
+        },
+        "1034": {
+          "hits": 4
+        },
+        "1035": {
+          "hits": 4
         },
         "1036": {
           "hits": 4
@@ -4451,179 +4447,187 @@
           "hits": 4
         },
         "1038": {
-          "hits": 4
+          "hits": 9
         },
         "1039": {
-          "hits": 4
+          "hits": 9,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
         },
         "1040": {
-          "hits": 4
+          "hits": 9,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
         },
         "1041": {
-          "hits": 9
+          "hits": 9,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
         },
         "1042": {
-          "hits": 9,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
-        },
-        "1043": {
-          "hits": 9,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
-        },
-        "1044": {
-          "hits": 9,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
-        },
-        "1045": {
           "hits": 9
         },
-        "1046": {
+        "1043": {
           "hits": 69
         },
-        "1047": {
+        "1044": {
+          "hits": 2
+        },
+        "1045": {
+          "hits": 2
+        },
+        "1046": {
           "hits": 2
         },
         "1048": {
-          "hits": 2
-        },
-        "1049": {
-          "hits": 2
-        },
-        "1051": {
           "hits": 72,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1052": {
+        "1049": {
           "hits": 72,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "1053": {
+        "1050": {
           "hits": 72,
           "branches": {
             "total": 3,
             "taken": 3
           }
         },
-        "1055": {
+        "1052": {
           "hits": 72,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1056": {
+        "1053": {
           "hits": 18,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1057": {
+        "1054": {
           "hits": 54
         },
-        "1058": {
+        "1055": {
           "hits": 54,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1059": {
+        "1056": {
           "hits": 54,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1060": {
+        "1057": {
           "hits": 72,
           "branches": {
             "total": 2,
             "taken": 2
           }
         },
-        "1061": {
+        "1058": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1062": {
+        "1059": {
           "hits": 2
         },
-        "1063": {
+        "1060": {
           "hits": 2,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "1064": {
+        "1061": {
           "hits": 2
         },
-        "1065": {
+        "1062": {
           "hits": 50,
           "branches": {
             "total": 2,
             "taken": 2
           }
         },
-        "1066": {
+        "1063": {
           "hits": 9,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
+        },
+        "1064": {
+          "hits": 6
+        },
+        "1065": {
+          "hits": 6,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
+        },
+        "1066": {
+          "hits": 6,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
         "1067": {
-          "hits": 6
-        },
-        "1068": {
-          "hits": 6,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
-        },
-        "1069": {
-          "hits": 6,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
-        },
-        "1070": {
           "hits": 9,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1071": {
+        "1068": {
           "hits": 3
         },
-        "1072": {
+        "1069": {
           "hits": 3,
           "branches": {
             "total": 1,
             "taken": 0
           }
+        },
+        "1070": {
+          "hits": 3,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
+        },
+        "1071": {
+          "hits": 9,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
+        },
+        "1072": {
+          "hits": 3
         },
         "1073": {
           "hits": 3,
@@ -4633,66 +4637,62 @@
           }
         },
         "1074": {
-          "hits": 9,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
+          "hits": 3
         },
         "1075": {
-          "hits": 3
-        },
-        "1076": {
-          "hits": 3,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
-        },
-        "1077": {
-          "hits": 3
-        },
-        "1078": {
           "hits": 9,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
+        "1076": {
+          "hits": 54
+        },
+        "1077": {
+          "hits": 54
+        },
         "1079": {
-          "hits": 54
-        },
-        "1080": {
-          "hits": 54
-        },
-        "1082": {
           "hits": 4,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1089": {
+        "1086": {
           "hits": 4
         },
-        "1090": {
+        "1087": {
+          "hits": 4
+        },
+        "1088": {
           "hits": 4
         },
         "1091": {
-          "hits": 4
-        },
-        "1094": {
           "hits": 4,
           "branches": {
             "total": 3,
             "taken": 3
           }
         },
-        "1095": {
+        "1092": {
           "hits": 1
         },
-        "1096": {
+        "1093": {
           "hits": 1
+        },
+        "1094": {
+          "hits": 4,
+          "branches": {
+            "total": 1,
+            "taken": 0
+          }
+        },
+        "1095": {
+          "hits": 0
+        },
+        "1096": {
+          "hits": 0
         },
         "1097": {
           "hits": 4,
@@ -4707,45 +4707,41 @@
         "1099": {
           "hits": 0
         },
-        "1100": {
+        "1101": {
           "hits": 4,
           "branches": {
             "total": 1,
-            "taken": 0
+            "taken": 1
           }
-        },
-        "1101": {
-          "hits": 0
         },
         "1102": {
-          "hits": 0
-        },
-        "1104": {
-          "hits": 4,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
-        },
-        "1105": {
           "hits": 4,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
+        "1103": {
+          "hits": 4
+        },
+        "1104": {
+          "hits": 4
+        },
         "1106": {
-          "hits": 4
-        },
-        "1107": {
-          "hits": 4
-        },
-        "1109": {
           "hits": 4,
           "branches": {
             "total": 1,
             "taken": 1
           }
+        },
+        "1107": {
+          "hits": 1
+        },
+        "1108": {
+          "hits": 1
+        },
+        "1109": {
+          "hits": 1
         },
         "1110": {
           "hits": 1
@@ -4759,33 +4755,33 @@
         "1113": {
           "hits": 1
         },
-        "1114": {
-          "hits": 1
-        },
         "1115": {
-          "hits": 1
+          "hits": 4
         },
         "1116": {
-          "hits": 1
+          "hits": 4
+        },
+        "1117": {
+          "hits": 4
         },
         "1118": {
           "hits": 4
         },
-        "1119": {
-          "hits": 4
-        },
         "1120": {
-          "hits": 4
-        },
-        "1121": {
-          "hits": 4
-        },
-        "1123": {
           "hits": 39,
           "branches": {
             "total": 1,
             "taken": 1
           }
+        },
+        "1121": {
+          "hits": 39
+        },
+        "1122": {
+          "hits": 39
+        },
+        "1123": {
+          "hits": 39
         },
         "1124": {
           "hits": 39
@@ -4794,161 +4790,169 @@
           "hits": 39
         },
         "1126": {
-          "hits": 39
+          "hits": 39,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
         },
         "1127": {
-          "hits": 39
+          "hits": 8
         },
         "1128": {
-          "hits": 39
+          "hits": 8
         },
         "1129": {
-          "hits": 39,
+          "hits": 8,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
         "1130": {
-          "hits": 8
+          "hits": 29
         },
         "1131": {
-          "hits": 8
+          "hits": 29
         },
         "1132": {
-          "hits": 8,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
+          "hits": 8
         },
         "1133": {
-          "hits": 29
+          "hits": 8
         },
         "1134": {
-          "hits": 29
-        },
-        "1135": {
-          "hits": 8
-        },
-        "1136": {
-          "hits": 8
-        },
-        "1137": {
           "hits": 8,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1138": {
+        "1135": {
           "hits": 39,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
+        },
+        "1136": {
+          "hits": 1
+        },
+        "1137": {
+          "hits": 1
+        },
+        "1138": {
+          "hits": 1,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
         "1139": {
-          "hits": 1
+          "hits": 2
         },
         "1140": {
           "hits": 1
         },
         "1141": {
-          "hits": 1,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
+          "hits": 1
         },
         "1142": {
-          "hits": 2
-        },
-        "1143": {
-          "hits": 1
-        },
-        "1144": {
-          "hits": 1
-        },
-        "1145": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1146": {
+        "1143": {
           "hits": 39,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
+        "1144": {
+          "hits": 5
+        },
+        "1145": {
+          "hits": 5
+        },
+        "1146": {
+          "hits": 5
+        },
         "1147": {
-          "hits": 5
-        },
-        "1148": {
-          "hits": 5
-        },
-        "1149": {
-          "hits": 5
-        },
-        "1150": {
           "hits": 5,
           "branches": {
             "total": 3,
             "taken": 3
           }
         },
+        "1148": {
+          "hits": 1
+        },
+        "1149": {
+          "hits": 1
+        },
+        "1150": {
+          "hits": 1
+        },
         "1151": {
-          "hits": 1
-        },
-        "1152": {
-          "hits": 1
-        },
-        "1153": {
-          "hits": 1
-        },
-        "1154": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 0
           }
         },
-        "1155": {
+        "1152": {
           "hits": 1
         },
-        "1156": {
+        "1153": {
           "hits": 1,
           "branches": {
             "total": 2,
             "taken": 0
           }
         },
-        "1157": {
+        "1154": {
           "hits": 0
+        },
+        "1155": {
+          "hits": 1
+        },
+        "1156": {
+          "hits": 1
+        },
+        "1157": {
+          "hits": 1
         },
         "1158": {
           "hits": 1
         },
         "1159": {
-          "hits": 1
+          "hits": 5
         },
         "1160": {
-          "hits": 1
+          "hits": 5
         },
         "1161": {
-          "hits": 1
+          "hits": 5
         },
         "1162": {
-          "hits": 5
+          "hits": 5,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
         },
         "1163": {
-          "hits": 5
+          "hits": 2,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
         },
         "1164": {
-          "hits": 5
+          "hits": 3
         },
         "1165": {
           "hits": 5,
@@ -4975,80 +4979,72 @@
           }
         },
         "1169": {
-          "hits": 2,
+          "hits": 3,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
         "1170": {
-          "hits": 3
+          "hits": 2
         },
         "1171": {
-          "hits": 5,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
+          "hits": 5
         },
         "1172": {
-          "hits": 3,
+          "hits": 5,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
         "1173": {
-          "hits": 2
+          "hits": 25
         },
         "1174": {
-          "hits": 5
-        },
-        "1175": {
-          "hits": 5,
-          "branches": {
-            "total": 1,
-            "taken": 1
-          }
+          "hits": 25
         },
         "1176": {
-          "hits": 25
-        },
-        "1177": {
-          "hits": 25
-        },
-        "1179": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 1
           }
+        },
+        "1177": {
+          "hits": 1
+        },
+        "1178": {
+          "hits": 1
+        },
+        "1179": {
+          "hits": 1
         },
         "1180": {
           "hits": 1
         },
         "1181": {
-          "hits": 1
-        },
-        "1182": {
-          "hits": 1
-        },
-        "1183": {
-          "hits": 1
-        },
-        "1184": {
           "hits": 1,
           "branches": {
             "total": 1,
             "taken": 1
           }
         },
-        "1185": {
+        "1182": {
           "hits": 3,
           "branches": {
             "total": 2,
             "taken": 2
           }
+        },
+        "1183": {
+          "hits": 1
+        },
+        "1184": {
+          "hits": 1
+        },
+        "1185": {
+          "hits": 1
         },
         "1186": {
           "hits": 1
@@ -5057,10 +5053,14 @@
           "hits": 1
         },
         "1188": {
-          "hits": 1
+          "hits": 1,
+          "branches": {
+            "total": 1,
+            "taken": 1
+          }
         },
         "1189": {
-          "hits": 1
+          "hits": 2
         },
         "1190": {
           "hits": 1
@@ -5069,21 +5069,17 @@
           "hits": 1,
           "branches": {
             "total": 1,
-            "taken": 1
+            "taken": 0
           }
         },
         "1192": {
-          "hits": 2
+          "hits": 0
         },
         "1193": {
-          "hits": 1
+          "hits": 0
         },
         "1194": {
-          "hits": 1,
-          "branches": {
-            "total": 1,
-            "taken": 0
-          }
+          "hits": 0
         },
         "1195": {
           "hits": 0
@@ -5113,18 +5109,9 @@
           "hits": 0
         },
         "1204": {
-          "hits": 0
-        },
-        "1205": {
-          "hits": 0
-        },
-        "1206": {
-          "hits": 0
-        },
-        "1207": {
           "hits": 1
         },
-        "1208": {
+        "1205": {
           "hits": 1
         }
       },
@@ -5236,51 +5223,51 @@
         },
         {
           "name": "emitNode",
-          "line": 687,
+          "line": 684,
           "hits": 69
         },
         {
           "name": "buildFreshNodeFromDecoded",
-          "line": 780,
+          "line": 777,
           "hits": 1
         },
         {
           "name": "applyDecodedValueToAst",
-          "line": 836,
+          "line": 833,
           "hits": 1
         },
         {
           "name": "merge",
-          "line": 841,
+          "line": 838,
           "hits": 39
         },
         {
           "name": "listWrapperNodes",
-          "line": 1015,
+          "line": 1012,
           "hits": 2
         },
         {
           "name": "findNodeByPath",
-          "line": 1051,
+          "line": 1048,
           "hits": 72
         },
         {
           "name": "patchJsonByPath",
-          "line": 1082,
+          "line": 1079,
           "hits": 4
         },
         {
           "name": "applyJwtStrategyToAncestors",
-          "line": 1123,
+          "line": 1120,
           "hits": 39
         },
         {
           "name": "updateJwtHeaderAlg",
-          "line": 1179,
+          "line": 1176,
           "hits": 1
         }
       ],
-      "sourceCode": "import { decodeBase64Utf8, encodeUtf8ToBase64 } from './base64';\nimport { detectJwt, encodeJwtAsync, encodeJwtSync } from './jwt';\nimport type {\n  AstNode,\n  CodecType,\n  DocumentStats,\n  JwtMeta,\n  JwtSignStrategy,\n  ObjectAstNode,\n  ParsedDocument,\n  ParseOptions,\n  WrapperAstNode,\n  WrapperCodecType,\n} from './types';\n\nexport const DEFAULT_PARSE_OPTIONS: ParseOptions = {\n  minBase64Length: 16,\n  maxDepth: 12,\n  overrides: {},\n};\n\nexport function detectJsonIndent(text: string): string | number | null {\n  const match = text.match(/^[\\{\\[][ \\t]*\\r?\\n([ \\t]+)\"/);\n  if (!match) {\n    // Check array of primitives / objects formatted with newlines\n    const arrMatch = text.match(/^\\[[ \\t]*\\r?\\n([ \\t]+)/);\n    if (!arrMatch) return null;\n    const indent = arrMatch[1];\n    return indent.includes('\\t') ? '\\t' : indent.length;\n  }\n  const indent = match[1];\n  return indent.includes('\\t') ? '\\t' : indent.length;\n}\n\nexport function formatJsonWithIndent(\n  value: unknown,\n  indent: string | number | null\n): string {\n  return indent === null ? JSON.stringify(value) : JSON.stringify(value, null, indent);\n}\n\nfunction tryParseJsonContainer(text: string): {\n  parsed: Record<string, unknown> | unknown[];\n  indent: string | number | null;\n} | null {\n  const trimmed = text.trim();\n  if (\n    !(trimmed.startsWith('{') && trimmed.endsWith('}')) &&\n    !(trimmed.startsWith('[') && trimmed.endsWith(']'))\n  ) {\n    return null;\n  }\n  try {\n    const parsed: unknown = JSON.parse(trimmed);\n    if (typeof parsed === 'object' && parsed !== null) {\n      return {\n        parsed: parsed as Record<string, unknown> | unknown[],\n        indent: detectJsonIndent(trimmed),\n      };\n    }\n    return null;\n  } catch {\n    return null;\n  }\n}\n\nexport function detectStringCodec(\n  str: string,\n  minBase64Length = 16\n): WrapperCodecType | null {\n  // Priority 1: JWT\n  if (detectJwt(str)) return 'jwt';\n  // Priority 2: Escaped JSON (object or array)\n  if (tryParseJsonContainer(str)) return 'escaped-json';\n  // Priority 3: Base64 / Base64URL\n  const b64 = decodeBase64Utf8(str, { minLength: minBase64Length });\n  if (b64) return b64.codec;\n  return null;\n}\n\nfunction formatChildPath(parentPath: string, key: string | number): string {\n  if (typeof key === 'number') return `${parentPath}[${key}]`;\n  if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key)) {\n    return `${parentPath}.${key}`;\n  }\n  return `${parentPath}[${JSON.stringify(key)}]`;\n}\n\nexport function canApplyCodecOverride(\n  rawValue: string,\n  codec: CodecType\n): boolean {\n  if (codec === 'raw') return true;\n  if (codec === 'jwt') return Boolean(detectJwt(rawValue));\n  if (codec === 'escaped-json') return Boolean(tryParseJsonContainer(rawValue));\n  return Boolean(decodeBase64Utf8(rawValue, { force: true }));\n}\n\nfunction buildAstFromValue(\n  value: unknown,\n  id: string,\n  path: string,\n  depth: number,\n  options: ParseOptions,\n  allowPathOverride = true\n): AstNode {\n  if (Array.isArray(value)) {\n    return {\n      kind: 'array',\n      id,\n      path,\n      depth,\n      items: value.map((item, index) =>\n        buildAstFromValue(\n          item,\n          `${id}[${index}]`,\n          formatChildPath(path, index),\n          depth,\n          options,\n          true\n        )\n      ),\n    };\n  }\n\n  if (typeof value === 'object' && value !== null) {\n    return {\n      kind: 'object',\n      id,\n      path,\n      depth,\n      entries: Object.entries(value as Record<string, unknown>).map(([k, v]) => ({\n        key: k,\n        node: buildAstFromValue(\n          v,\n          `${id}.${k}`,\n          formatChildPath(path, k),\n          depth,\n          options,\n          true\n        ),\n      })),\n    };\n  }\n\n  if (typeof value === 'string') {\n    const override: CodecType | undefined = allowPathOverride\n      ? (options.overrides[id] ?? options.overrides[path])\n      : options.overrides[id];\n    const autoCodec =\n      depth < options.maxDepth\n        ? detectStringCodec(value, options.minBase64Length)\n        : null;\n\n    if (override === 'raw') {\n      return {\n        kind: 'primitive',\n        id,\n        path,\n        depth,\n        value,\n        lockedRaw: true,\n        detectedCodec: autoCodec ?? undefined,\n      };\n    }\n\n    const effectiveCodec: WrapperCodecType | null =\n      override ?? autoCodec;\n\n    if (effectiveCodec && depth < options.maxDepth) {\n      const wrapped = tryBuildWrapper(\n        value,\n        effectiveCodec,\n        id,\n        path,\n        depth,\n        options,\n        Boolean(override)\n      );\n      if (wrapped) return wrapped;\n    }\n\n    return {\n      kind: 'primitive',\n      id,\n      path,\n      depth,\n      value,\n    };\n  }\n\n  return {\n    kind: 'primitive',\n    id,\n    path,\n    depth,\n    value: value as number | boolean | null,\n  };\n}\n\nfunction tryBuildWrapper(\n  rawValue: string,\n  codec: WrapperCodecType,\n  id: string,\n  path: string,\n  depth: number,\n  options: ParseOptions,\n  forced: boolean\n): WrapperAstNode | null {\n  if (codec === 'jwt') {\n    const jwt = detectJwt(rawValue);\n    if (!jwt) return null;\n    const rawCached = options.jwtMetaCache?.[id] ?? options.jwtMetaCache?.[path];\n    // Reuse cached JWT metadata only when it belongs to this exact encoded token\n    const cached =\n      rawCached && rawCached.lastEncodedToken === rawValue ? rawCached : undefined;\n    const headerNode = buildAstFromValue(\n      jwt.header,\n      `${id}.$header`,\n      `${path}.$header`,\n      depth + 1,\n      options\n    ) as ObjectAstNode;\n    const payloadNode = buildAstFromValue(\n      jwt.payload,\n      `${id}.$payload`,\n      `${path}.$payload`,\n      depth + 1,\n      options\n    ) as ObjectAstNode;\n\n    const originalAlg =\n      typeof jwt.header.alg === 'string' ? jwt.header.alg : 'HS256';\n    const inferredMode: JwtSignStrategy =\n      cached?.signatureMode ??\n      (originalAlg === 'none' && jwt.signature === '' ? 'none' : 'keep');\n\n    const jwtMeta: JwtMeta = {\n      originalSignature: cached?.originalSignature ?? jwt.signature,\n      signatureMode: inferredMode,\n      secret: cached?.secret ?? '',\n      signedSignature: cached?.signedSignature ?? jwt.signature,\n      originalAlg,\n      lastEncodedToken: rawValue,\n    };\n\n    return {\n      kind: 'wrapper',\n      codec: 'jwt',\n      id,\n      path,\n      depth,\n      rawValue,\n      jwtMeta,\n      jwtHeader: headerNode,\n      jwtPayload: payloadNode,\n    };\n  }\n\n  if (codec === 'escaped-json') {\n    const parsed = tryParseJsonContainer(rawValue);\n    if (!parsed) return null;\n    const child = buildAstFromValue(\n      parsed.parsed,\n      `${id}.$decoded`,\n      path,\n      depth + 1,\n      options,\n      false\n    );\n    return {\n      kind: 'wrapper',\n      codec: 'escaped-json',\n      id,\n      path,\n      depth,\n      rawValue,\n      escapedMeta: { indent: parsed.indent },\n      child,\n    };\n  }\n\n  // base64 or base64url\n  const decoded = decodeBase64Utf8(rawValue, {\n    minLength: options.minBase64Length,\n    force: forced,\n  });\n  if (!decoded) return null;\n\n  const isUrlSafe =\n    forced ? codec === 'base64url' : decoded.isUrlSafe;\n  const innerJson = tryParseJsonContainer(decoded.decodedText);\n  const child = innerJson\n    ? buildAstFromValue(\n        innerJson.parsed,\n        `${id}.$decoded`,\n        path,\n        depth + 1,\n        options,\n        false\n      )\n    : buildAstFromValue(\n        decoded.decodedText,\n        `${id}.$decoded`,\n        path,\n        depth + 1,\n        options,\n        false\n      );\n\n  return {\n    kind: 'wrapper',\n    codec: isUrlSafe ? 'base64url' : 'base64',\n    id,\n    path,\n    depth,\n    rawValue,\n    base64Meta: {\n      isUrlSafe,\n      hasPadding: decoded.hasPadding,\n      innerIsJson: Boolean(innerJson),\n      innerJsonIndent: innerJson ? innerJson.indent : null,\n    },\n    child,\n  };\n}\n\nexport function computeStats(root: AstNode): DocumentStats {\n  const counts: Record<WrapperCodecType, number> = {\n    'escaped-json': 0,\n    base64: 0,\n    base64url: 0,\n    jwt: 0,\n  };\n  let totalNodes = 0;\n  let maxDepth = 0;\n\n  function walk(node: AstNode) {\n    totalNodes++;\n    if (node.depth > maxDepth) maxDepth = node.depth;\n    if (node.kind === 'object') {\n      for (const entry of node.entries) walk(entry.node);\n    } else if (node.kind === 'array') {\n      for (const item of node.items) walk(item);\n    } else if (node.kind === 'wrapper') {\n      counts[node.codec]++;\n      if (node.depth + 1 > maxDepth) maxDepth = node.depth + 1;\n      if (node.child) walk(node.child);\n      if (node.jwtHeader) walk(node.jwtHeader);\n      if (node.jwtPayload) walk(node.jwtPayload);\n    }\n  }\n\n  walk(root);\n  return { totalNodes, maxDepth, counts };\n}\n\nexport function parseJsonToAst(\n  rawJsonText: string,\n  partialOptions?: Partial<ParseOptions>\n): ParsedDocument {\n  const options: ParseOptions = {\n    ...DEFAULT_PARSE_OPTIONS,\n    ...partialOptions,\n    overrides: partialOptions?.overrides ?? {},\n  };\n\n  const parsed: unknown = JSON.parse(rawJsonText);\n  const rootIndent = detectJsonIndent(rawJsonText);\n  const ast = buildAstFromValue(parsed, '$', '$', 0, options);\n  const stats = computeStats(ast);\n\n  return { ast, rootIndent, stats };\n}\n\nexport function hasHs256Jwt(node: AstNode): boolean {\n  if (node.kind === 'object') {\n    return node.entries.some((e) => hasHs256Jwt(e.node));\n  }\n  if (node.kind === 'array') {\n    return node.items.some((item) => hasHs256Jwt(item));\n  }\n  if (node.kind === 'wrapper') {\n    if (node.codec === 'jwt' && node.jwtMeta?.signatureMode === 'hs256') {\n      return true;\n    }\n    return Boolean(\n      (node.child && hasHs256Jwt(node.child)) ||\n        (node.jwtHeader && hasHs256Jwt(node.jwtHeader)) ||\n        (node.jwtPayload && hasHs256Jwt(node.jwtPayload))\n    );\n  }\n  return false;\n}\n\nexport function encodeAstToValue(node: AstNode): unknown {\n  if (node.kind === 'primitive') {\n    return node.value;\n  }\n\n  if (node.kind === 'array') {\n    return node.items.map((item) => encodeAstToValue(item));\n  }\n\n  if (node.kind === 'object') {\n    const obj: Record<string, unknown> = {};\n    for (const entry of node.entries) {\n      obj[entry.key] = encodeAstToValue(entry.node);\n    }\n    return obj;\n  }\n\n  // Wrapper node: reverse-encode from inner child/jwt parts\n  if (node.codec === 'escaped-json' && node.child) {\n    const innerValue = encodeAstToValue(node.child);\n    return formatJsonWithIndent(innerValue, node.escapedMeta?.indent ?? null);\n  }\n\n  if ((node.codec === 'base64' || node.codec === 'base64url') && node.child && node.base64Meta) {\n    const innerValue = encodeAstToValue(node.child);\n    const plainText = node.base64Meta.innerIsJson\n      ? formatJsonWithIndent(innerValue, node.base64Meta.innerJsonIndent)\n      : String(innerValue ?? '');\n    return encodeUtf8ToBase64(plainText, {\n      isUrlSafe: node.base64Meta.isUrlSafe,\n      hasPadding: node.base64Meta.hasPadding,\n    });\n  }\n\n  if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {\n    const headerObj = encodeAstToValue(node.jwtHeader) as Record<string, unknown>;\n    const payloadObj = encodeAstToValue(node.jwtPayload) as Record<string, unknown>;\n    return encodeJwtSync({\n      header: headerObj,\n      payload: payloadObj,\n      signatureMode: node.jwtMeta.signatureMode,\n      originalSignature: node.jwtMeta.originalSignature,\n      signedSignature: node.jwtMeta.signedSignature,\n    });\n  }\n\n  return node.rawValue;\n}\n\nexport function encodeAstToJson(\n  node: AstNode,\n  rootIndent: string | number | null = 2\n): string {\n  const value = encodeAstToValue(node);\n  return formatJsonWithIndent(value, rootIndent);\n}\n\nexport async function reSignJwtNodes(node: AstNode): Promise<AstNode> {\n  if (node.kind === 'primitive') return node;\n\n  if (node.kind === 'array') {\n    const items = await Promise.all(node.items.map((item) => reSignJwtNodes(item)));\n    return { ...node, items };\n  }\n\n  if (node.kind === 'object') {\n    const entries = await Promise.all(\n      node.entries.map(async (entry) => ({\n        key: entry.key,\n        node: await reSignJwtNodes(entry.node),\n      }))\n    );\n    return { ...node, entries };\n  }\n\n  if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {\n    const nextHeader = (await reSignJwtNodes(node.jwtHeader)) as ObjectAstNode;\n    const nextPayload = (await reSignJwtNodes(node.jwtPayload)) as ObjectAstNode;\n    const headerObj = encodeAstToValue(nextHeader) as Record<string, unknown>;\n    const payloadObj = encodeAstToValue(nextPayload) as Record<string, unknown>;\n    const { token, signature } = await encodeJwtAsync({\n      header: headerObj,\n      payload: payloadObj,\n      signatureMode: node.jwtMeta.signatureMode,\n      originalSignature: node.jwtMeta.originalSignature,\n      secret: node.jwtMeta.secret,\n    });\n    return {\n      ...node,\n      rawValue: token,\n      jwtHeader: nextHeader,\n      jwtPayload: nextPayload,\n      jwtMeta: {\n        ...node.jwtMeta,\n        signedSignature:\n          node.jwtMeta.signatureMode === 'hs256'\n            ? signature\n            : node.jwtMeta.signedSignature,\n        lastEncodedToken: token,\n      },\n    };\n  }\n\n  if (node.child) {\n    const nextChild = await reSignJwtNodes(node.child);\n    const updated: WrapperAstNode = { ...node, child: nextChild };\n    return {\n      ...updated,\n      rawValue: String(encodeAstToValue(updated)),\n    };\n  }\n\n  return node;\n}\n\nexport function updateNodeById(\n  root: AstNode,\n  targetId: string,\n  updater: (node: AstNode) => AstNode\n): AstNode {\n  if (root.id === targetId) {\n    return updater(root);\n  }\n\n  if (root.kind === 'object') {\n    let changed = false;\n    const entries = root.entries.map((entry) => {\n      const next = updateNodeById(entry.node, targetId, updater);\n      if (next !== entry.node) changed = true;\n      return next === entry.node ? entry : { key: entry.key, node: next };\n    });\n    return changed ? { ...root, entries } : root;\n  }\n\n  if (root.kind === 'array') {\n    let changed = false;\n    const items = root.items.map((item) => {\n      const next = updateNodeById(item, targetId, updater);\n      if (next !== item) changed = true;\n      return next;\n    });\n    return changed ? { ...root, items } : root;\n  }\n\n  if (root.kind === 'wrapper') {\n    let changed = false;\n    let nextChild = root.child;\n    let nextHeader = root.jwtHeader;\n    let nextPayload = root.jwtPayload;\n\n    if (root.child) {\n      nextChild = updateNodeById(root.child, targetId, updater);\n      if (nextChild !== root.child) changed = true;\n    }\n    if (root.jwtHeader) {\n      nextHeader = updateNodeById(root.jwtHeader, targetId, updater) as ObjectAstNode;\n      if (nextHeader !== root.jwtHeader) changed = true;\n    }\n    if (root.jwtPayload) {\n      nextPayload = updateNodeById(root.jwtPayload, targetId, updater) as ObjectAstNode;\n      if (nextPayload !== root.jwtPayload) changed = true;\n    }\n\n    if (!changed) return root;\n    const updated: WrapperAstNode = {\n      ...root,\n      child: nextChild,\n      jwtHeader: nextHeader,\n      jwtPayload: nextPayload,\n      dirty: true,\n    };\n    return {\n      ...updated,\n      rawValue: String(encodeAstToValue(updated)),\n    };\n  }\n\n  return root;\n}\n\nexport function extractJwtMetaCache(\n  root: AstNode,\n  cache: Record<string, Partial<JwtMeta>> = {}\n): Record<string, Partial<JwtMeta>> {\n  if (root.kind === 'object') {\n    for (const entry of root.entries) extractJwtMetaCache(entry.node, cache);\n  } else if (root.kind === 'array') {\n    for (const item of root.items) extractJwtMetaCache(item, cache);\n  } else if (root.kind === 'wrapper') {\n    if (root.codec === 'jwt' && root.jwtMeta) {\n      const encoded = String(encodeAstToValue(root));\n      const metaSnapshot: Partial<JwtMeta> = {\n        ...root.jwtMeta,\n        lastEncodedToken: encoded,\n      };\n      cache[root.id] = metaSnapshot;\n      cache[root.path] = metaSnapshot;\n    }\n    if (root.child) extractJwtMetaCache(root.child, cache);\n    if (root.jwtHeader) extractJwtMetaCache(root.jwtHeader, cache);\n    if (root.jwtPayload) extractJwtMetaCache(root.jwtPayload, cache);\n  }\n  return cache;\n}\n\nexport function flattenDecodedAst(node: AstNode): unknown {\n  if (node.kind === 'primitive') return node.value;\n  if (node.kind === 'array') return node.items.map((item) => flattenDecodedAst(item));\n  if (node.kind === 'object') {\n    const out: Record<string, unknown> = {};\n    for (const entry of node.entries) {\n      out[entry.key] = flattenDecodedAst(entry.node);\n    }\n    return out;\n  }\n\n  if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {\n    return {\n      $codec: 'jwt',\n      header: flattenDecodedAst(node.jwtHeader),\n      payload: flattenDecodedAst(node.jwtPayload),\n      signature:\n        node.jwtMeta.signatureMode === 'none'\n          ? ''\n          : node.jwtMeta.signatureMode === 'hs256'\n            ? node.jwtMeta.signedSignature\n            : node.jwtMeta.originalSignature,\n      signatureMode: node.jwtMeta.signatureMode,\n    };\n  }\n\n  if (node.child) {\n    return flattenDecodedAst(node.child);\n  }\n\n  return node.rawValue;\n}\n\nexport interface DecodedLineAnnotation {\n  line: number; // 1-based line number in formatted decoded JSON\n  nodeId: string;\n  path: string;\n  codec: CodecType;\n  state: 'decoded' | 'raw';\n  rawValue: string;\n  depth: number;\n  metaText: string;\n  endLine: number;\n}\n\n/**\n * Serialize AST into pretty-printed editable decoded JSON AND record exact 1-based line ranges\n * for every unwrapped wrapper so the Decoded CodeMirror Editor can apply depth-strata highlights\n * and inline codec badges.\n */\nexport function formatDecodedAstForEditor(root: AstNode): {\n  text: string;\n  annotations: DecodedLineAnnotation[];\n} {\n  const lines: string[] = [];\n  const annotations: DecodedLineAnnotation[] = [];\n\n  function indentStr(level: number): string {\n    return '  '.repeat(level);\n  }\n\n  function describeWrapper(node: WrapperAstNode): string {\n    if (node.codec === 'escaped-json') {\n      const ind = node.escapedMeta?.indent;\n      return ind === null || ind === undefined\n        ? 'minified'\n        : ind === '\\t'\n          ? 'tab'\n          : `${ind}sp`;\n    }\n    if (node.codec === 'jwt') {\n      const mode = node.jwtMeta?.signatureMode ?? 'keep';\n      return mode === 'hs256'\n        ? node.jwtMeta?.secret\n          ? 'HS256 signed'\n          : 'HS256 secret needed'\n        : mode === 'none'\n          ? 'alg:none'\n          : 'keep sig';\n    }\n    const parts: string[] = [];\n    parts.push(node.base64Meta?.isUrlSafe ? 'url-safe' : 'std');\n    parts.push(node.base64Meta?.hasPadding ? 'padded' : 'no-pad');\n    return parts.join(' · ');\n  }\n\n  function emitNode(\n    node: AstNode,\n    level: number,\n    prefix: string,\n    trailingComma: string\n  ): void {\n    if (node.kind === 'primitive') {\n      const lineNumber = lines.length + 1;\n      lines.push(`${indentStr(level)}${prefix}${JSON.stringify(node.value)}${trailingComma}`);\n      if (node.lockedRaw && typeof node.value === 'string') {\n        annotations.push({\n          line: lineNumber,\n          endLine: lineNumber,\n          nodeId: node.id,\n          path: node.path,\n          codec: node.detectedCodec ?? 'raw',\n          state: 'raw',\n          rawValue: node.value,\n          depth: node.depth,\n          metaText: 'raw',\n        });\n      }\n      return;\n    }\n\n    if (node.kind === 'wrapper') {\n      const startLine = lines.length + 1;\n      if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {\n        const sig =\n          node.jwtMeta.signatureMode === 'none'\n            ? ''\n            : node.jwtMeta.signatureMode === 'hs256'\n              ? node.jwtMeta.signedSignature\n              : node.jwtMeta.originalSignature;\n\n        lines.push(`${indentStr(level)}${prefix}{`);\n        emitNode(node.jwtHeader, level + 1, '\"header\": ', ',');\n        emitNode(node.jwtPayload, level + 1, '\"payload\": ', ',');\n        lines.push(\n          `${indentStr(level + 1)}\"signature\": ${JSON.stringify(sig)}`\n        );\n        lines.push(`${indentStr(level)}}${trailingComma}`);\n      } else if (node.child) {\n        emitNode(node.child, level, prefix, trailingComma);\n      } else {\n        lines.push(`${indentStr(level)}${prefix}${JSON.stringify(node.rawValue)}${trailingComma}`);\n      }\n      const endLine = lines.length;\n      annotations.push({\n        line: startLine,\n        endLine,\n        nodeId: node.id,\n        path: node.path,\n        codec: node.codec,\n        state: 'decoded',\n        rawValue: node.rawValue,\n        depth: node.depth + 1,\n        metaText: describeWrapper(node),\n      });\n      return;\n    }\n\n    if (node.kind === 'object') {\n      if (node.entries.length === 0) {\n        lines.push(`${indentStr(level)}${prefix}{}${trailingComma}`);\n        return;\n      }\n      lines.push(`${indentStr(level)}${prefix}{`);\n      node.entries.forEach((entry, idx) => {\n        const comma = idx < node.entries.length - 1 ? ',' : '';\n        emitNode(entry.node, level + 1, `${JSON.stringify(entry.key)}: `, comma);\n      });\n      lines.push(`${indentStr(level)}}${trailingComma}`);\n      return;\n    }\n\n    // array\n    if (node.items.length === 0) {\n      lines.push(`${indentStr(level)}${prefix}[]${trailingComma}`);\n      return;\n    }\n    lines.push(`${indentStr(level)}${prefix}[`);\n    node.items.forEach((item, idx) => {\n      const comma = idx < node.items.length - 1 ? ',' : '';\n      emitNode(item, level + 1, '', comma);\n    });\n    lines.push(`${indentStr(level)}]${trailingComma}`);\n  }\n\n  emitNode(root, 0, '', '');\n  return { text: lines.join('\\n'), annotations };\n}\n\nfunction buildFreshNodeFromDecoded(\n  value: unknown,\n  id: string,\n  path: string,\n  depth: number\n): AstNode {\n  if (Array.isArray(value)) {\n    return {\n      kind: 'array',\n      id,\n      path,\n      depth,\n      dirty: true,\n      items: value.map((item, idx) =>\n        buildFreshNodeFromDecoded(\n          item,\n          `${id}[${idx}]`,\n          formatChildPath(path, idx),\n          depth\n        )\n      ),\n    };\n  }\n  if (typeof value === 'object' && value !== null) {\n    return {\n      kind: 'object',\n      id,\n      path,\n      depth,\n      dirty: true,\n      entries: Object.entries(value as Record<string, unknown>).map(([k, v]) => ({\n        key: k,\n        node: buildFreshNodeFromDecoded(\n          v,\n          `${id}.${k}`,\n          formatChildPath(path, k),\n          depth\n        ),\n      })),\n    };\n  }\n  return {\n    kind: 'primitive',\n    id,\n    path,\n    depth,\n    dirty: true,\n    value: (value ?? null) as string | number | boolean | null,\n  };\n}\n\n/**\n * Merge a user-edited decoded JSON value back onto an existing lossless Wrapper AST,\n * preserving every wrapper's encoding metadata (padding, url-safety, indent/minify, JWT strategy)\n * while propagating leaf edits, additions, and deletions cleanly up to the outer JSON string.\n */\nexport function applyDecodedValueToAst(\n  existing: AstNode,\n  editedValue: unknown,\n  changedIds: Set<string> = new Set()\n): { ast: AstNode; changedIds: Set<string> } {\n  function merge(node: AstNode, nextVal: unknown): AstNode {\n    if (node.kind === 'wrapper') {\n      if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {\n        if (typeof nextVal === 'object' && nextVal !== null && !Array.isArray(nextVal)) {\n          const rec = nextVal as Record<string, unknown>;\n          const nextHeader =\n            'header' in rec && typeof rec.header === 'object' && rec.header !== null && !Array.isArray(rec.header)\n              ? (merge(node.jwtHeader, rec.header) as ObjectAstNode)\n              : node.jwtHeader;\n          const nextPayload =\n            'payload' in rec && typeof rec.payload === 'object' && rec.payload !== null && !Array.isArray(rec.payload)\n              ? (merge(node.jwtPayload, rec.payload) as ObjectAstNode)\n              : node.jwtPayload;\n\n          let nextMeta = node.jwtMeta;\n          if (\n            typeof rec.signature === 'string' &&\n            node.jwtMeta.signatureMode === 'keep' &&\n            rec.signature !== node.jwtMeta.originalSignature\n          ) {\n            nextMeta = { ...nextMeta, originalSignature: rec.signature };\n            changedIds.add(node.id);\n          }\n\n          const mutated =\n            nextHeader !== node.jwtHeader ||\n            nextPayload !== node.jwtPayload ||\n            nextMeta !== node.jwtMeta;\n\n          if (!mutated) return node;\n          changedIds.add(node.id);\n          const updated: WrapperAstNode = {\n            ...node,\n            jwtHeader: nextHeader,\n            jwtPayload: nextPayload,\n            jwtMeta: nextMeta,\n            dirty: true,\n          };\n          const rawValue = String(encodeAstToValue(updated));\n          return {\n            ...updated,\n            rawValue,\n            jwtMeta: { ...nextMeta, lastEncodedToken: rawValue },\n          };\n        }\n        // User replaced entire JWT object with a primitive/different type\n        changedIds.add(node.id);\n        return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);\n      }\n\n      if (node.child) {\n        const nextChild = merge(node.child, nextVal);\n        if (nextChild === node.child) return node;\n        changedIds.add(node.id);\n\n        // Update base64 innerIsJson if user changed plain text <-> object/array\n        let nextBase64Meta = node.base64Meta;\n        if (nextBase64Meta) {\n          const childIsContainer =\n            nextChild.kind === 'object' || nextChild.kind === 'array';\n          if (childIsContainer !== nextBase64Meta.innerIsJson) {\n            nextBase64Meta = { ...nextBase64Meta, innerIsJson: childIsContainer };\n          }\n        }\n\n        const updated: WrapperAstNode = {\n          ...node,\n          child: nextChild,\n          base64Meta: nextBase64Meta,\n          dirty: true,\n        };\n        return {\n          ...updated,\n          rawValue: String(encodeAstToValue(updated)),\n        };\n      }\n\n      return node;\n    }\n\n    if (node.kind === 'object') {\n      if (typeof nextVal !== 'object' || nextVal === null || Array.isArray(nextVal)) {\n        changedIds.add(node.id);\n        return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);\n      }\n      const nextRec = nextVal as Record<string, unknown>;\n      const existingMap = new Map(node.entries.map((e) => [e.key, e.node]));\n      const nextKeys = Object.keys(nextRec);\n      let mutated = nextKeys.length !== node.entries.length;\n\n      const entries = nextKeys.map((k, idx) => {\n        const prev = existingMap.get(k);\n        if (!prev) {\n          mutated = true;\n          const childId = `${node.id}.${k}`;\n          changedIds.add(childId);\n          return {\n            key: k,\n            node: buildFreshNodeFromDecoded(\n              nextRec[k],\n              childId,\n              formatChildPath(node.path, k),\n              node.depth\n            ),\n          };\n        }\n        if (node.entries[idx]?.key !== k) mutated = true;\n        const mergedChild = merge(prev, nextRec[k]);\n        if (mergedChild !== prev) mutated = true;\n        return { key: k, node: mergedChild };\n      });\n\n      if (!mutated) return node;\n      return { ...node, entries, dirty: true };\n    }\n\n    if (node.kind === 'array') {\n      if (!Array.isArray(nextVal)) {\n        changedIds.add(node.id);\n        return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);\n      }\n      let mutated = nextVal.length !== node.items.length;\n      const items = nextVal.map((itemVal, idx) => {\n        const prev = node.items[idx];\n        if (!prev) {\n          mutated = true;\n          const itemId = `${node.id}[${idx}]`;\n          changedIds.add(itemId);\n          return buildFreshNodeFromDecoded(\n            itemVal,\n            itemId,\n            formatChildPath(node.path, idx),\n            node.depth\n          );\n        }\n        const mergedItem = merge(prev, itemVal);\n        if (mergedItem !== prev) mutated = true;\n        return mergedItem;\n      });\n\n      if (!mutated) return node;\n      return { ...node, items, dirty: true };\n    }\n\n    // primitive\n    if (\n      typeof nextVal === 'object' &&\n      nextVal !== null\n    ) {\n      changedIds.add(node.id);\n      return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);\n    }\n\n    if (Object.is(node.value, nextVal)) return node;\n    changedIds.add(node.id);\n    return {\n      ...node,\n      value: (nextVal ?? null) as string | number | boolean | null,\n      dirty: true,\n    };\n  }\n\n  const ast = merge(existing, editedValue);\n  return { ast, changedIds };\n}\n\nexport interface WrapperSummaryItem {\n  id: string;\n  path: string;\n  codec: WrapperCodecType;\n  depth: number;\n  meta: Record<string, unknown>;\n}\n\nexport function listWrapperNodes(root: AstNode): WrapperSummaryItem[] {\n  const list: WrapperSummaryItem[] = [];\n  function walk(node: AstNode) {\n    if (node.kind === 'object') {\n      for (const entry of node.entries) walk(entry.node);\n    } else if (node.kind === 'array') {\n      for (const item of node.items) walk(item);\n    } else if (node.kind === 'wrapper') {\n      list.push({\n        id: node.id,\n        path: node.path,\n        codec: node.codec,\n        depth: node.depth,\n        meta:\n          node.codec === 'jwt'\n            ? {\n                signatureMode: node.jwtMeta?.signatureMode,\n                alg: node.jwtMeta?.originalAlg,\n              }\n            : node.codec === 'escaped-json'\n              ? { indent: node.escapedMeta?.indent ?? 'minified' }\n              : {\n                  isUrlSafe: node.base64Meta?.isUrlSafe,\n                  hasPadding: node.base64Meta?.hasPadding,\n                  innerIsJson: node.base64Meta?.innerIsJson,\n                },\n      });\n      if (node.child) walk(node.child);\n      if (node.jwtHeader) walk(node.jwtHeader);\n      if (node.jwtPayload) walk(node.jwtPayload);\n    }\n  }\n  walk(root);\n  return list;\n}\n\nfunction findNodeByPath(root: AstNode, targetPath: string): AstNode | null {\n  const normalized = targetPath.startsWith('$') ? targetPath : `$.${targetPath}`;\n  if (root.path === normalized || root.id === normalized) return root;\n\n  if (root.kind === 'object') {\n    for (const entry of root.entries) {\n      const found = findNodeByPath(entry.node, normalized);\n      if (found) return found;\n    }\n  } else if (root.kind === 'array') {\n    for (const item of root.items) {\n      const found = findNodeByPath(item, normalized);\n      if (found) return found;\n    }\n  } else if (root.kind === 'wrapper') {\n    if (root.child) {\n      const found = findNodeByPath(root.child, normalized);\n      if (found) return found;\n    }\n    if (root.jwtHeader) {\n      const found = findNodeByPath(root.jwtHeader, normalized);\n      if (found) return found;\n    }\n    if (root.jwtPayload) {\n      const found = findNodeByPath(root.jwtPayload, normalized);\n      if (found) return found;\n    }\n  }\n  return null;\n}\n\nexport async function patchJsonByPath(params: {\n  rawJson: string;\n  targetPath: string;\n  newValue: string | number | boolean | null;\n  parseOptions?: Partial<ParseOptions>;\n  jwtStrategy?: JwtSignStrategy;\n  jwtSecret?: string;\n}): Promise<{ raw: string; ast: AstNode; stats: DocumentStats }> {\n  const doc = parseJsonToAst(params.rawJson, params.parseOptions);\n  let target = findNodeByPath(doc.ast, params.targetPath);\n  // When targeting a wrapper whose decoded content is a plain primitive (e.g. Base64 UTF-8 text),\n  // unwrap to the innermost primitive leaf so patching reverse-encodes cleanly through the wrapper.\n  while (target && target.kind === 'wrapper' && target.child) {\n    target = target.child;\n  }\n  if (!target) {\n    throw new Error(`Path not found in decoded AST: ${params.targetPath}`);\n  }\n  if (target.kind !== 'primitive') {\n    throw new Error(`Target path \"${params.targetPath}\" is a ${target.kind}, not a primitive leaf.`);\n  }\n\n  let nextAst = updateNodeById(doc.ast, target.id, (n) => {\n    if (n.kind !== 'primitive') return n;\n    return { ...n, value: params.newValue, dirty: true };\n  });\n\n  if (params.jwtStrategy) {\n    nextAst = applyJwtStrategyToAncestors(\n      nextAst,\n      target.id,\n      params.jwtStrategy,\n      params.jwtSecret\n    );\n  }\n\n  nextAst = await reSignJwtNodes(nextAst);\n  const raw = encodeAstToJson(nextAst, doc.rootIndent);\n  return { raw, ast: nextAst, stats: computeStats(nextAst) };\n}\n\nfunction applyJwtStrategyToAncestors(\n  node: AstNode,\n  descendantId: string,\n  strategy: JwtSignStrategy,\n  secret?: string\n): AstNode {\n  if (node.kind === 'object') {\n    return {\n      ...node,\n      entries: node.entries.map((e) => ({\n        key: e.key,\n        node: applyJwtStrategyToAncestors(e.node, descendantId, strategy, secret),\n      })),\n    };\n  }\n  if (node.kind === 'array') {\n    return {\n      ...node,\n      items: node.items.map((item) =>\n        applyJwtStrategyToAncestors(item, descendantId, strategy, secret)\n      ),\n    };\n  }\n  if (node.kind === 'wrapper') {\n    const isAncestor = descendantId.startsWith(`${node.id}.`);\n    let jwtMeta = node.jwtMeta;\n    let jwtHeader = node.jwtHeader;\n    if (node.codec === 'jwt' && isAncestor && jwtMeta) {\n      jwtMeta = {\n        ...jwtMeta,\n        signatureMode: strategy,\n        secret: secret ?? jwtMeta.secret,\n      };\n      if (strategy === 'none' && jwtHeader) {\n        jwtHeader = updateJwtHeaderAlg(jwtHeader, 'none');\n      } else if (strategy === 'hs256' && jwtHeader) {\n        jwtHeader = updateJwtHeaderAlg(jwtHeader, 'HS256');\n      }\n    }\n    return {\n      ...node,\n      jwtMeta,\n      jwtHeader: jwtHeader\n        ? (applyJwtStrategyToAncestors(jwtHeader, descendantId, strategy, secret) as ObjectAstNode)\n        : undefined,\n      jwtPayload: node.jwtPayload\n        ? (applyJwtStrategyToAncestors(node.jwtPayload, descendantId, strategy, secret) as ObjectAstNode)\n        : undefined,\n      child: node.child\n        ? applyJwtStrategyToAncestors(node.child, descendantId, strategy, secret)\n        : undefined,\n    };\n  }\n  return node;\n}\n\nexport function updateJwtHeaderAlg(\n  headerNode: ObjectAstNode,\n  newAlg: string\n): ObjectAstNode {\n  let found = false;\n  const entries = headerNode.entries.map((entry) => {\n    if (entry.key === 'alg' && entry.node.kind === 'primitive') {\n      found = true;\n      return {\n        key: 'alg',\n        node: { ...entry.node, value: newAlg, dirty: true },\n      };\n    }\n    return entry;\n  });\n  if (!found) {\n    entries.unshift({\n      key: 'alg',\n      node: {\n        kind: 'primitive',\n        id: `${headerNode.id}.alg`,\n        path: `${headerNode.path}.alg`,\n        depth: headerNode.depth,\n        value: newAlg,\n        dirty: true,\n      },\n    });\n  }\n  return { ...headerNode, entries };\n}\n"
+      "sourceCode": "import { decodeBase64Utf8, encodeUtf8ToBase64 } from './base64';\nimport { detectJwt, encodeJwtAsync, encodeJwtSync } from './jwt';\nimport type {\n  AstNode,\n  CodecType,\n  DocumentStats,\n  JwtMeta,\n  JwtSignStrategy,\n  ObjectAstNode,\n  ParsedDocument,\n  ParseOptions,\n  WrapperAstNode,\n  WrapperCodecType,\n} from './types';\n\nexport const DEFAULT_PARSE_OPTIONS: ParseOptions = {\n  minBase64Length: 16,\n  maxDepth: 12,\n  overrides: {},\n};\n\nexport function detectJsonIndent(text: string): string | number | null {\n  const match = text.match(/^[\\{\\[][ \\t]*\\r?\\n([ \\t]+)\"/);\n  if (!match) {\n    // Check array of primitives / objects formatted with newlines\n    const arrMatch = text.match(/^\\[[ \\t]*\\r?\\n([ \\t]+)/);\n    if (!arrMatch) return null;\n    const indent = arrMatch[1];\n    return indent.includes('\\t') ? '\\t' : indent.length;\n  }\n  const indent = match[1];\n  return indent.includes('\\t') ? '\\t' : indent.length;\n}\n\nexport function formatJsonWithIndent(\n  value: unknown,\n  indent: string | number | null\n): string {\n  return indent === null ? JSON.stringify(value) : JSON.stringify(value, null, indent);\n}\n\nfunction tryParseJsonContainer(text: string): {\n  parsed: Record<string, unknown> | unknown[];\n  indent: string | number | null;\n} | null {\n  const trimmed = text.trim();\n  if (\n    !(trimmed.startsWith('{') && trimmed.endsWith('}')) &&\n    !(trimmed.startsWith('[') && trimmed.endsWith(']'))\n  ) {\n    return null;\n  }\n  try {\n    const parsed: unknown = JSON.parse(trimmed);\n    if (typeof parsed === 'object' && parsed !== null) {\n      return {\n        parsed: parsed as Record<string, unknown> | unknown[],\n        indent: detectJsonIndent(trimmed),\n      };\n    }\n    return null;\n  } catch {\n    return null;\n  }\n}\n\nexport function detectStringCodec(\n  str: string,\n  minBase64Length = 16\n): WrapperCodecType | null {\n  // Priority 1: JWT\n  if (detectJwt(str)) return 'jwt';\n  // Priority 2: Escaped JSON (object or array)\n  if (tryParseJsonContainer(str)) return 'escaped-json';\n  // Priority 3: Base64 / Base64URL\n  const b64 = decodeBase64Utf8(str, { minLength: minBase64Length });\n  if (b64) return b64.codec;\n  return null;\n}\n\nfunction formatChildPath(parentPath: string, key: string | number): string {\n  if (typeof key === 'number') return `${parentPath}[${key}]`;\n  if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key)) {\n    return `${parentPath}.${key}`;\n  }\n  return `${parentPath}[${JSON.stringify(key)}]`;\n}\n\nexport function canApplyCodecOverride(\n  rawValue: string,\n  codec: CodecType\n): boolean {\n  if (codec === 'raw') return true;\n  if (codec === 'jwt') return Boolean(detectJwt(rawValue));\n  if (codec === 'escaped-json') return Boolean(tryParseJsonContainer(rawValue));\n  return Boolean(decodeBase64Utf8(rawValue, { force: true }));\n}\n\nfunction buildAstFromValue(\n  value: unknown,\n  id: string,\n  path: string,\n  depth: number,\n  options: ParseOptions,\n  allowPathOverride = true\n): AstNode {\n  if (Array.isArray(value)) {\n    return {\n      kind: 'array',\n      id,\n      path,\n      depth,\n      items: value.map((item, index) =>\n        buildAstFromValue(\n          item,\n          `${id}[${index}]`,\n          formatChildPath(path, index),\n          depth,\n          options,\n          true\n        )\n      ),\n    };\n  }\n\n  if (typeof value === 'object' && value !== null) {\n    return {\n      kind: 'object',\n      id,\n      path,\n      depth,\n      entries: Object.entries(value as Record<string, unknown>).map(([k, v]) => ({\n        key: k,\n        node: buildAstFromValue(\n          v,\n          `${id}.${k}`,\n          formatChildPath(path, k),\n          depth,\n          options,\n          true\n        ),\n      })),\n    };\n  }\n\n  if (typeof value === 'string') {\n    const override: CodecType | undefined = allowPathOverride\n      ? (options.overrides[id] ?? options.overrides[path])\n      : options.overrides[id];\n    const autoCodec =\n      depth < options.maxDepth\n        ? detectStringCodec(value, options.minBase64Length)\n        : null;\n\n    if (override === 'raw') {\n      return {\n        kind: 'primitive',\n        id,\n        path,\n        depth,\n        value,\n        lockedRaw: true,\n        detectedCodec: autoCodec ?? undefined,\n      };\n    }\n\n    const effectiveCodec: WrapperCodecType | null =\n      override ?? autoCodec;\n\n    if (effectiveCodec && depth < options.maxDepth) {\n      const wrapped = tryBuildWrapper(\n        value,\n        effectiveCodec,\n        id,\n        path,\n        depth,\n        options,\n        Boolean(override)\n      );\n      if (wrapped) return wrapped;\n    }\n\n    return {\n      kind: 'primitive',\n      id,\n      path,\n      depth,\n      value,\n    };\n  }\n\n  return {\n    kind: 'primitive',\n    id,\n    path,\n    depth,\n    value: value as number | boolean | null,\n  };\n}\n\nfunction tryBuildWrapper(\n  rawValue: string,\n  codec: WrapperCodecType,\n  id: string,\n  path: string,\n  depth: number,\n  options: ParseOptions,\n  forced: boolean\n): WrapperAstNode | null {\n  if (codec === 'jwt') {\n    const jwt = detectJwt(rawValue);\n    if (!jwt) return null;\n    const rawCached = options.jwtMetaCache?.[id] ?? options.jwtMetaCache?.[path];\n    // Reuse cached JWT metadata only when it belongs to this exact encoded token\n    const cached =\n      rawCached && rawCached.lastEncodedToken === rawValue ? rawCached : undefined;\n    const headerNode = buildAstFromValue(\n      jwt.header,\n      `${id}.$header`,\n      `${path}.$header`,\n      depth + 1,\n      options\n    ) as ObjectAstNode;\n    const payloadNode = buildAstFromValue(\n      jwt.payload,\n      `${id}.$payload`,\n      `${path}.$payload`,\n      depth + 1,\n      options\n    ) as ObjectAstNode;\n\n    const originalAlg =\n      typeof jwt.header.alg === 'string' ? jwt.header.alg : 'HS256';\n    const inferredMode: JwtSignStrategy =\n      cached?.signatureMode ??\n      (originalAlg === 'none' && jwt.signature === '' ? 'none' : 'keep');\n\n    const jwtMeta: JwtMeta = {\n      originalSignature: cached?.originalSignature ?? jwt.signature,\n      signatureMode: inferredMode,\n      secret: cached?.secret ?? '',\n      signedSignature: cached?.signedSignature ?? jwt.signature,\n      originalAlg,\n      lastEncodedToken: rawValue,\n    };\n\n    return {\n      kind: 'wrapper',\n      codec: 'jwt',\n      id,\n      path,\n      depth,\n      rawValue,\n      jwtMeta,\n      jwtHeader: headerNode,\n      jwtPayload: payloadNode,\n    };\n  }\n\n  if (codec === 'escaped-json') {\n    const parsed = tryParseJsonContainer(rawValue);\n    if (!parsed) return null;\n    const child = buildAstFromValue(\n      parsed.parsed,\n      `${id}.$decoded`,\n      path,\n      depth + 1,\n      options,\n      false\n    );\n    return {\n      kind: 'wrapper',\n      codec: 'escaped-json',\n      id,\n      path,\n      depth,\n      rawValue,\n      escapedMeta: { indent: parsed.indent },\n      child,\n    };\n  }\n\n  // base64 or base64url\n  const decoded = decodeBase64Utf8(rawValue, {\n    minLength: options.minBase64Length,\n    force: forced,\n  });\n  if (!decoded) return null;\n\n  const isUrlSafe =\n    forced ? codec === 'base64url' : decoded.isUrlSafe;\n  const innerJson = tryParseJsonContainer(decoded.decodedText);\n  const child = innerJson\n    ? buildAstFromValue(\n        innerJson.parsed,\n        `${id}.$decoded`,\n        path,\n        depth + 1,\n        options,\n        false\n      )\n    : buildAstFromValue(\n        decoded.decodedText,\n        `${id}.$decoded`,\n        path,\n        depth + 1,\n        options,\n        false\n      );\n\n  return {\n    kind: 'wrapper',\n    codec: isUrlSafe ? 'base64url' : 'base64',\n    id,\n    path,\n    depth,\n    rawValue,\n    base64Meta: {\n      isUrlSafe,\n      hasPadding: decoded.hasPadding,\n      innerIsJson: Boolean(innerJson),\n      innerJsonIndent: innerJson ? innerJson.indent : null,\n    },\n    child,\n  };\n}\n\nexport function computeStats(root: AstNode): DocumentStats {\n  const counts: Record<WrapperCodecType, number> = {\n    'escaped-json': 0,\n    base64: 0,\n    base64url: 0,\n    jwt: 0,\n  };\n  let totalNodes = 0;\n  let maxDepth = 0;\n\n  function walk(node: AstNode) {\n    totalNodes++;\n    if (node.depth > maxDepth) maxDepth = node.depth;\n    if (node.kind === 'object') {\n      for (const entry of node.entries) walk(entry.node);\n    } else if (node.kind === 'array') {\n      for (const item of node.items) walk(item);\n    } else if (node.kind === 'wrapper') {\n      counts[node.codec]++;\n      if (node.depth + 1 > maxDepth) maxDepth = node.depth + 1;\n      if (node.child) walk(node.child);\n      if (node.jwtHeader) walk(node.jwtHeader);\n      if (node.jwtPayload) walk(node.jwtPayload);\n    }\n  }\n\n  walk(root);\n  return { totalNodes, maxDepth, counts };\n}\n\nexport function parseJsonToAst(\n  rawJsonText: string,\n  partialOptions?: Partial<ParseOptions>\n): ParsedDocument {\n  const options: ParseOptions = {\n    ...DEFAULT_PARSE_OPTIONS,\n    ...partialOptions,\n    overrides: partialOptions?.overrides ?? {},\n  };\n\n  const parsed: unknown = JSON.parse(rawJsonText);\n  const rootIndent = detectJsonIndent(rawJsonText);\n  const ast = buildAstFromValue(parsed, '$', '$', 0, options);\n  const stats = computeStats(ast);\n\n  return { ast, rootIndent, stats };\n}\n\nexport function hasHs256Jwt(node: AstNode): boolean {\n  if (node.kind === 'object') {\n    return node.entries.some((e) => hasHs256Jwt(e.node));\n  }\n  if (node.kind === 'array') {\n    return node.items.some((item) => hasHs256Jwt(item));\n  }\n  if (node.kind === 'wrapper') {\n    if (node.codec === 'jwt' && node.jwtMeta?.signatureMode === 'hs256') {\n      return true;\n    }\n    return Boolean(\n      (node.child && hasHs256Jwt(node.child)) ||\n        (node.jwtHeader && hasHs256Jwt(node.jwtHeader)) ||\n        (node.jwtPayload && hasHs256Jwt(node.jwtPayload))\n    );\n  }\n  return false;\n}\n\nexport function encodeAstToValue(node: AstNode): unknown {\n  if (node.kind === 'primitive') {\n    return node.value;\n  }\n\n  if (node.kind === 'array') {\n    return node.items.map((item) => encodeAstToValue(item));\n  }\n\n  if (node.kind === 'object') {\n    const obj: Record<string, unknown> = {};\n    for (const entry of node.entries) {\n      obj[entry.key] = encodeAstToValue(entry.node);\n    }\n    return obj;\n  }\n\n  // Wrapper node: reverse-encode from inner child/jwt parts\n  if (node.codec === 'escaped-json' && node.child) {\n    const innerValue = encodeAstToValue(node.child);\n    return formatJsonWithIndent(innerValue, node.escapedMeta?.indent ?? null);\n  }\n\n  if ((node.codec === 'base64' || node.codec === 'base64url') && node.child && node.base64Meta) {\n    const innerValue = encodeAstToValue(node.child);\n    const plainText = node.base64Meta.innerIsJson\n      ? formatJsonWithIndent(innerValue, node.base64Meta.innerJsonIndent)\n      : String(innerValue ?? '');\n    return encodeUtf8ToBase64(plainText, {\n      isUrlSafe: node.base64Meta.isUrlSafe,\n      hasPadding: node.base64Meta.hasPadding,\n    });\n  }\n\n  if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {\n    const headerObj = encodeAstToValue(node.jwtHeader) as Record<string, unknown>;\n    const payloadObj = encodeAstToValue(node.jwtPayload) as Record<string, unknown>;\n    return encodeJwtSync({\n      header: headerObj,\n      payload: payloadObj,\n      signatureMode: node.jwtMeta.signatureMode,\n      originalSignature: node.jwtMeta.originalSignature,\n      signedSignature: node.jwtMeta.signedSignature,\n    });\n  }\n\n  return node.rawValue;\n}\n\nexport function encodeAstToJson(\n  node: AstNode,\n  rootIndent: string | number | null = 2\n): string {\n  const value = encodeAstToValue(node);\n  return formatJsonWithIndent(value, rootIndent);\n}\n\nexport async function reSignJwtNodes(node: AstNode): Promise<AstNode> {\n  if (node.kind === 'primitive') return node;\n\n  if (node.kind === 'array') {\n    const items = await Promise.all(node.items.map((item) => reSignJwtNodes(item)));\n    return { ...node, items };\n  }\n\n  if (node.kind === 'object') {\n    const entries = await Promise.all(\n      node.entries.map(async (entry) => ({\n        key: entry.key,\n        node: await reSignJwtNodes(entry.node),\n      }))\n    );\n    return { ...node, entries };\n  }\n\n  if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {\n    const nextHeader = (await reSignJwtNodes(node.jwtHeader)) as ObjectAstNode;\n    const nextPayload = (await reSignJwtNodes(node.jwtPayload)) as ObjectAstNode;\n    const headerObj = encodeAstToValue(nextHeader) as Record<string, unknown>;\n    const payloadObj = encodeAstToValue(nextPayload) as Record<string, unknown>;\n    const { token, signature } = await encodeJwtAsync({\n      header: headerObj,\n      payload: payloadObj,\n      signatureMode: node.jwtMeta.signatureMode,\n      originalSignature: node.jwtMeta.originalSignature,\n      secret: node.jwtMeta.secret,\n    });\n    return {\n      ...node,\n      rawValue: token,\n      jwtHeader: nextHeader,\n      jwtPayload: nextPayload,\n      jwtMeta: {\n        ...node.jwtMeta,\n        signedSignature:\n          node.jwtMeta.signatureMode === 'hs256'\n            ? signature\n            : node.jwtMeta.signedSignature,\n        lastEncodedToken: token,\n      },\n    };\n  }\n\n  if (node.child) {\n    const nextChild = await reSignJwtNodes(node.child);\n    const updated: WrapperAstNode = { ...node, child: nextChild };\n    return {\n      ...updated,\n      rawValue: String(encodeAstToValue(updated)),\n    };\n  }\n\n  return node;\n}\n\nexport function updateNodeById(\n  root: AstNode,\n  targetId: string,\n  updater: (node: AstNode) => AstNode\n): AstNode {\n  if (root.id === targetId) {\n    return updater(root);\n  }\n\n  if (root.kind === 'object') {\n    let changed = false;\n    const entries = root.entries.map((entry) => {\n      const next = updateNodeById(entry.node, targetId, updater);\n      if (next !== entry.node) changed = true;\n      return next === entry.node ? entry : { key: entry.key, node: next };\n    });\n    return changed ? { ...root, entries } : root;\n  }\n\n  if (root.kind === 'array') {\n    let changed = false;\n    const items = root.items.map((item) => {\n      const next = updateNodeById(item, targetId, updater);\n      if (next !== item) changed = true;\n      return next;\n    });\n    return changed ? { ...root, items } : root;\n  }\n\n  if (root.kind === 'wrapper') {\n    let changed = false;\n    let nextChild = root.child;\n    let nextHeader = root.jwtHeader;\n    let nextPayload = root.jwtPayload;\n\n    if (root.child) {\n      nextChild = updateNodeById(root.child, targetId, updater);\n      if (nextChild !== root.child) changed = true;\n    }\n    if (root.jwtHeader) {\n      nextHeader = updateNodeById(root.jwtHeader, targetId, updater) as ObjectAstNode;\n      if (nextHeader !== root.jwtHeader) changed = true;\n    }\n    if (root.jwtPayload) {\n      nextPayload = updateNodeById(root.jwtPayload, targetId, updater) as ObjectAstNode;\n      if (nextPayload !== root.jwtPayload) changed = true;\n    }\n\n    if (!changed) return root;\n    const updated: WrapperAstNode = {\n      ...root,\n      child: nextChild,\n      jwtHeader: nextHeader,\n      jwtPayload: nextPayload,\n      dirty: true,\n    };\n    return {\n      ...updated,\n      rawValue: String(encodeAstToValue(updated)),\n    };\n  }\n\n  return root;\n}\n\nexport function extractJwtMetaCache(\n  root: AstNode,\n  cache: Record<string, Partial<JwtMeta>> = {}\n): Record<string, Partial<JwtMeta>> {\n  if (root.kind === 'object') {\n    for (const entry of root.entries) extractJwtMetaCache(entry.node, cache);\n  } else if (root.kind === 'array') {\n    for (const item of root.items) extractJwtMetaCache(item, cache);\n  } else if (root.kind === 'wrapper') {\n    if (root.codec === 'jwt' && root.jwtMeta) {\n      const encoded = String(encodeAstToValue(root));\n      const metaSnapshot: Partial<JwtMeta> = {\n        ...root.jwtMeta,\n        lastEncodedToken: encoded,\n      };\n      cache[root.id] = metaSnapshot;\n      cache[root.path] = metaSnapshot;\n    }\n    if (root.child) extractJwtMetaCache(root.child, cache);\n    if (root.jwtHeader) extractJwtMetaCache(root.jwtHeader, cache);\n    if (root.jwtPayload) extractJwtMetaCache(root.jwtPayload, cache);\n  }\n  return cache;\n}\n\nexport function flattenDecodedAst(node: AstNode): unknown {\n  if (node.kind === 'primitive') return node.value;\n  if (node.kind === 'array') return node.items.map((item) => flattenDecodedAst(item));\n  if (node.kind === 'object') {\n    const out: Record<string, unknown> = {};\n    for (const entry of node.entries) {\n      out[entry.key] = flattenDecodedAst(entry.node);\n    }\n    return out;\n  }\n\n  if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {\n    return {\n      $codec: 'jwt',\n      header: flattenDecodedAst(node.jwtHeader),\n      payload: flattenDecodedAst(node.jwtPayload),\n      signature:\n        node.jwtMeta.signatureMode === 'none'\n          ? ''\n          : node.jwtMeta.signatureMode === 'hs256'\n            ? node.jwtMeta.signedSignature\n            : node.jwtMeta.originalSignature,\n      signatureMode: node.jwtMeta.signatureMode,\n    };\n  }\n\n  if (node.child) {\n    return flattenDecodedAst(node.child);\n  }\n\n  return node.rawValue;\n}\n\nexport interface DecodedLineAnnotation {\n  line: number; // 1-based line number in formatted decoded JSON\n  nodeId: string;\n  path: string;\n  codec: CodecType;\n  state: 'decoded' | 'raw';\n  rawValue: string;\n  depth: number;\n  metaText: string;\n  endLine: number;\n}\n\n/**\n * Serialize AST into pretty-printed editable decoded JSON AND record exact 1-based line ranges\n * for every unwrapped wrapper so the Decoded CodeMirror Editor can apply depth-strata highlights\n * and inline codec badges.\n */\nexport function formatDecodedAstForEditor(root: AstNode): {\n  text: string;\n  annotations: DecodedLineAnnotation[];\n} {\n  const lines: string[] = [];\n  const annotations: DecodedLineAnnotation[] = [];\n\n  function indentStr(level: number): string {\n    return '  '.repeat(level);\n  }\n\n  function describeWrapper(node: WrapperAstNode): string {\n    if (node.codec === 'escaped-json') {\n      const ind = node.escapedMeta?.indent;\n      return ind === null || ind === undefined\n        ? 'minified'\n        : ind === '\\t'\n          ? 'tab'\n          : `${ind}sp`;\n    }\n    if (node.codec === 'jwt') {\n      const mode = node.jwtMeta?.signatureMode ?? 'keep';\n      return mode === 'hs256'\n        ? node.jwtMeta?.secret\n          ? 'HS256'\n          : 'HS256?'\n        : mode === 'none'\n          ? 'none'\n          : 'keep';\n    }\n    return node.base64Meta?.hasPadding ? 'padded' : 'no-pad';\n  }\n\n  function emitNode(\n    node: AstNode,\n    level: number,\n    prefix: string,\n    trailingComma: string\n  ): void {\n    if (node.kind === 'primitive') {\n      const lineNumber = lines.length + 1;\n      lines.push(`${indentStr(level)}${prefix}${JSON.stringify(node.value)}${trailingComma}`);\n      if (node.lockedRaw && typeof node.value === 'string') {\n        annotations.push({\n          line: lineNumber,\n          endLine: lineNumber,\n          nodeId: node.id,\n          path: node.path,\n          codec: node.detectedCodec ?? 'raw',\n          state: 'raw',\n          rawValue: node.value,\n          depth: node.depth,\n          metaText: 'raw',\n        });\n      }\n      return;\n    }\n\n    if (node.kind === 'wrapper') {\n      const startLine = lines.length + 1;\n      if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {\n        const sig =\n          node.jwtMeta.signatureMode === 'none'\n            ? ''\n            : node.jwtMeta.signatureMode === 'hs256'\n              ? node.jwtMeta.signedSignature\n              : node.jwtMeta.originalSignature;\n\n        lines.push(`${indentStr(level)}${prefix}{`);\n        emitNode(node.jwtHeader, level + 1, '\"header\": ', ',');\n        emitNode(node.jwtPayload, level + 1, '\"payload\": ', ',');\n        lines.push(\n          `${indentStr(level + 1)}\"signature\": ${JSON.stringify(sig)}`\n        );\n        lines.push(`${indentStr(level)}}${trailingComma}`);\n      } else if (node.child) {\n        emitNode(node.child, level, prefix, trailingComma);\n      } else {\n        lines.push(`${indentStr(level)}${prefix}${JSON.stringify(node.rawValue)}${trailingComma}`);\n      }\n      const endLine = lines.length;\n      annotations.push({\n        line: startLine,\n        endLine,\n        nodeId: node.id,\n        path: node.path,\n        codec: node.codec,\n        state: 'decoded',\n        rawValue: node.rawValue,\n        depth: node.depth + 1,\n        metaText: describeWrapper(node),\n      });\n      return;\n    }\n\n    if (node.kind === 'object') {\n      if (node.entries.length === 0) {\n        lines.push(`${indentStr(level)}${prefix}{}${trailingComma}`);\n        return;\n      }\n      lines.push(`${indentStr(level)}${prefix}{`);\n      node.entries.forEach((entry, idx) => {\n        const comma = idx < node.entries.length - 1 ? ',' : '';\n        emitNode(entry.node, level + 1, `${JSON.stringify(entry.key)}: `, comma);\n      });\n      lines.push(`${indentStr(level)}}${trailingComma}`);\n      return;\n    }\n\n    // array\n    if (node.items.length === 0) {\n      lines.push(`${indentStr(level)}${prefix}[]${trailingComma}`);\n      return;\n    }\n    lines.push(`${indentStr(level)}${prefix}[`);\n    node.items.forEach((item, idx) => {\n      const comma = idx < node.items.length - 1 ? ',' : '';\n      emitNode(item, level + 1, '', comma);\n    });\n    lines.push(`${indentStr(level)}]${trailingComma}`);\n  }\n\n  emitNode(root, 0, '', '');\n  return { text: lines.join('\\n'), annotations };\n}\n\nfunction buildFreshNodeFromDecoded(\n  value: unknown,\n  id: string,\n  path: string,\n  depth: number\n): AstNode {\n  if (Array.isArray(value)) {\n    return {\n      kind: 'array',\n      id,\n      path,\n      depth,\n      dirty: true,\n      items: value.map((item, idx) =>\n        buildFreshNodeFromDecoded(\n          item,\n          `${id}[${idx}]`,\n          formatChildPath(path, idx),\n          depth\n        )\n      ),\n    };\n  }\n  if (typeof value === 'object' && value !== null) {\n    return {\n      kind: 'object',\n      id,\n      path,\n      depth,\n      dirty: true,\n      entries: Object.entries(value as Record<string, unknown>).map(([k, v]) => ({\n        key: k,\n        node: buildFreshNodeFromDecoded(\n          v,\n          `${id}.${k}`,\n          formatChildPath(path, k),\n          depth\n        ),\n      })),\n    };\n  }\n  return {\n    kind: 'primitive',\n    id,\n    path,\n    depth,\n    dirty: true,\n    value: (value ?? null) as string | number | boolean | null,\n  };\n}\n\n/**\n * Merge a user-edited decoded JSON value back onto an existing lossless Wrapper AST,\n * preserving every wrapper's encoding metadata (padding, url-safety, indent/minify, JWT strategy)\n * while propagating leaf edits, additions, and deletions cleanly up to the outer JSON string.\n */\nexport function applyDecodedValueToAst(\n  existing: AstNode,\n  editedValue: unknown,\n  changedIds: Set<string> = new Set()\n): { ast: AstNode; changedIds: Set<string> } {\n  function merge(node: AstNode, nextVal: unknown): AstNode {\n    if (node.kind === 'wrapper') {\n      if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {\n        if (typeof nextVal === 'object' && nextVal !== null && !Array.isArray(nextVal)) {\n          const rec = nextVal as Record<string, unknown>;\n          const nextHeader =\n            'header' in rec && typeof rec.header === 'object' && rec.header !== null && !Array.isArray(rec.header)\n              ? (merge(node.jwtHeader, rec.header) as ObjectAstNode)\n              : node.jwtHeader;\n          const nextPayload =\n            'payload' in rec && typeof rec.payload === 'object' && rec.payload !== null && !Array.isArray(rec.payload)\n              ? (merge(node.jwtPayload, rec.payload) as ObjectAstNode)\n              : node.jwtPayload;\n\n          let nextMeta = node.jwtMeta;\n          if (\n            typeof rec.signature === 'string' &&\n            node.jwtMeta.signatureMode === 'keep' &&\n            rec.signature !== node.jwtMeta.originalSignature\n          ) {\n            nextMeta = { ...nextMeta, originalSignature: rec.signature };\n            changedIds.add(node.id);\n          }\n\n          const mutated =\n            nextHeader !== node.jwtHeader ||\n            nextPayload !== node.jwtPayload ||\n            nextMeta !== node.jwtMeta;\n\n          if (!mutated) return node;\n          changedIds.add(node.id);\n          const updated: WrapperAstNode = {\n            ...node,\n            jwtHeader: nextHeader,\n            jwtPayload: nextPayload,\n            jwtMeta: nextMeta,\n            dirty: true,\n          };\n          const rawValue = String(encodeAstToValue(updated));\n          return {\n            ...updated,\n            rawValue,\n            jwtMeta: { ...nextMeta, lastEncodedToken: rawValue },\n          };\n        }\n        // User replaced entire JWT object with a primitive/different type\n        changedIds.add(node.id);\n        return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);\n      }\n\n      if (node.child) {\n        const nextChild = merge(node.child, nextVal);\n        if (nextChild === node.child) return node;\n        changedIds.add(node.id);\n\n        // Update base64 innerIsJson if user changed plain text <-> object/array\n        let nextBase64Meta = node.base64Meta;\n        if (nextBase64Meta) {\n          const childIsContainer =\n            nextChild.kind === 'object' || nextChild.kind === 'array';\n          if (childIsContainer !== nextBase64Meta.innerIsJson) {\n            nextBase64Meta = { ...nextBase64Meta, innerIsJson: childIsContainer };\n          }\n        }\n\n        const updated: WrapperAstNode = {\n          ...node,\n          child: nextChild,\n          base64Meta: nextBase64Meta,\n          dirty: true,\n        };\n        return {\n          ...updated,\n          rawValue: String(encodeAstToValue(updated)),\n        };\n      }\n\n      return node;\n    }\n\n    if (node.kind === 'object') {\n      if (typeof nextVal !== 'object' || nextVal === null || Array.isArray(nextVal)) {\n        changedIds.add(node.id);\n        return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);\n      }\n      const nextRec = nextVal as Record<string, unknown>;\n      const existingMap = new Map(node.entries.map((e) => [e.key, e.node]));\n      const nextKeys = Object.keys(nextRec);\n      let mutated = nextKeys.length !== node.entries.length;\n\n      const entries = nextKeys.map((k, idx) => {\n        const prev = existingMap.get(k);\n        if (!prev) {\n          mutated = true;\n          const childId = `${node.id}.${k}`;\n          changedIds.add(childId);\n          return {\n            key: k,\n            node: buildFreshNodeFromDecoded(\n              nextRec[k],\n              childId,\n              formatChildPath(node.path, k),\n              node.depth\n            ),\n          };\n        }\n        if (node.entries[idx]?.key !== k) mutated = true;\n        const mergedChild = merge(prev, nextRec[k]);\n        if (mergedChild !== prev) mutated = true;\n        return { key: k, node: mergedChild };\n      });\n\n      if (!mutated) return node;\n      return { ...node, entries, dirty: true };\n    }\n\n    if (node.kind === 'array') {\n      if (!Array.isArray(nextVal)) {\n        changedIds.add(node.id);\n        return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);\n      }\n      let mutated = nextVal.length !== node.items.length;\n      const items = nextVal.map((itemVal, idx) => {\n        const prev = node.items[idx];\n        if (!prev) {\n          mutated = true;\n          const itemId = `${node.id}[${idx}]`;\n          changedIds.add(itemId);\n          return buildFreshNodeFromDecoded(\n            itemVal,\n            itemId,\n            formatChildPath(node.path, idx),\n            node.depth\n          );\n        }\n        const mergedItem = merge(prev, itemVal);\n        if (mergedItem !== prev) mutated = true;\n        return mergedItem;\n      });\n\n      if (!mutated) return node;\n      return { ...node, items, dirty: true };\n    }\n\n    // primitive\n    if (\n      typeof nextVal === 'object' &&\n      nextVal !== null\n    ) {\n      changedIds.add(node.id);\n      return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);\n    }\n\n    if (Object.is(node.value, nextVal)) return node;\n    changedIds.add(node.id);\n    return {\n      ...node,\n      value: (nextVal ?? null) as string | number | boolean | null,\n      dirty: true,\n    };\n  }\n\n  const ast = merge(existing, editedValue);\n  return { ast, changedIds };\n}\n\nexport interface WrapperSummaryItem {\n  id: string;\n  path: string;\n  codec: WrapperCodecType;\n  depth: number;\n  meta: Record<string, unknown>;\n}\n\nexport function listWrapperNodes(root: AstNode): WrapperSummaryItem[] {\n  const list: WrapperSummaryItem[] = [];\n  function walk(node: AstNode) {\n    if (node.kind === 'object') {\n      for (const entry of node.entries) walk(entry.node);\n    } else if (node.kind === 'array') {\n      for (const item of node.items) walk(item);\n    } else if (node.kind === 'wrapper') {\n      list.push({\n        id: node.id,\n        path: node.path,\n        codec: node.codec,\n        depth: node.depth,\n        meta:\n          node.codec === 'jwt'\n            ? {\n                signatureMode: node.jwtMeta?.signatureMode,\n                alg: node.jwtMeta?.originalAlg,\n              }\n            : node.codec === 'escaped-json'\n              ? { indent: node.escapedMeta?.indent ?? 'minified' }\n              : {\n                  isUrlSafe: node.base64Meta?.isUrlSafe,\n                  hasPadding: node.base64Meta?.hasPadding,\n                  innerIsJson: node.base64Meta?.innerIsJson,\n                },\n      });\n      if (node.child) walk(node.child);\n      if (node.jwtHeader) walk(node.jwtHeader);\n      if (node.jwtPayload) walk(node.jwtPayload);\n    }\n  }\n  walk(root);\n  return list;\n}\n\nfunction findNodeByPath(root: AstNode, targetPath: string): AstNode | null {\n  const normalized = targetPath.startsWith('$') ? targetPath : `$.${targetPath}`;\n  if (root.path === normalized || root.id === normalized) return root;\n\n  if (root.kind === 'object') {\n    for (const entry of root.entries) {\n      const found = findNodeByPath(entry.node, normalized);\n      if (found) return found;\n    }\n  } else if (root.kind === 'array') {\n    for (const item of root.items) {\n      const found = findNodeByPath(item, normalized);\n      if (found) return found;\n    }\n  } else if (root.kind === 'wrapper') {\n    if (root.child) {\n      const found = findNodeByPath(root.child, normalized);\n      if (found) return found;\n    }\n    if (root.jwtHeader) {\n      const found = findNodeByPath(root.jwtHeader, normalized);\n      if (found) return found;\n    }\n    if (root.jwtPayload) {\n      const found = findNodeByPath(root.jwtPayload, normalized);\n      if (found) return found;\n    }\n  }\n  return null;\n}\n\nexport async function patchJsonByPath(params: {\n  rawJson: string;\n  targetPath: string;\n  newValue: string | number | boolean | null;\n  parseOptions?: Partial<ParseOptions>;\n  jwtStrategy?: JwtSignStrategy;\n  jwtSecret?: string;\n}): Promise<{ raw: string; ast: AstNode; stats: DocumentStats }> {\n  const doc = parseJsonToAst(params.rawJson, params.parseOptions);\n  let target = findNodeByPath(doc.ast, params.targetPath);\n  // When targeting a wrapper whose decoded content is a plain primitive (e.g. Base64 UTF-8 text),\n  // unwrap to the innermost primitive leaf so patching reverse-encodes cleanly through the wrapper.\n  while (target && target.kind === 'wrapper' && target.child) {\n    target = target.child;\n  }\n  if (!target) {\n    throw new Error(`Path not found in decoded AST: ${params.targetPath}`);\n  }\n  if (target.kind !== 'primitive') {\n    throw new Error(`Target path \"${params.targetPath}\" is a ${target.kind}, not a primitive leaf.`);\n  }\n\n  let nextAst = updateNodeById(doc.ast, target.id, (n) => {\n    if (n.kind !== 'primitive') return n;\n    return { ...n, value: params.newValue, dirty: true };\n  });\n\n  if (params.jwtStrategy) {\n    nextAst = applyJwtStrategyToAncestors(\n      nextAst,\n      target.id,\n      params.jwtStrategy,\n      params.jwtSecret\n    );\n  }\n\n  nextAst = await reSignJwtNodes(nextAst);\n  const raw = encodeAstToJson(nextAst, doc.rootIndent);\n  return { raw, ast: nextAst, stats: computeStats(nextAst) };\n}\n\nfunction applyJwtStrategyToAncestors(\n  node: AstNode,\n  descendantId: string,\n  strategy: JwtSignStrategy,\n  secret?: string\n): AstNode {\n  if (node.kind === 'object') {\n    return {\n      ...node,\n      entries: node.entries.map((e) => ({\n        key: e.key,\n        node: applyJwtStrategyToAncestors(e.node, descendantId, strategy, secret),\n      })),\n    };\n  }\n  if (node.kind === 'array') {\n    return {\n      ...node,\n      items: node.items.map((item) =>\n        applyJwtStrategyToAncestors(item, descendantId, strategy, secret)\n      ),\n    };\n  }\n  if (node.kind === 'wrapper') {\n    const isAncestor = descendantId.startsWith(`${node.id}.`);\n    let jwtMeta = node.jwtMeta;\n    let jwtHeader = node.jwtHeader;\n    if (node.codec === 'jwt' && isAncestor && jwtMeta) {\n      jwtMeta = {\n        ...jwtMeta,\n        signatureMode: strategy,\n        secret: secret ?? jwtMeta.secret,\n      };\n      if (strategy === 'none' && jwtHeader) {\n        jwtHeader = updateJwtHeaderAlg(jwtHeader, 'none');\n      } else if (strategy === 'hs256' && jwtHeader) {\n        jwtHeader = updateJwtHeaderAlg(jwtHeader, 'HS256');\n      }\n    }\n    return {\n      ...node,\n      jwtMeta,\n      jwtHeader: jwtHeader\n        ? (applyJwtStrategyToAncestors(jwtHeader, descendantId, strategy, secret) as ObjectAstNode)\n        : undefined,\n      jwtPayload: node.jwtPayload\n        ? (applyJwtStrategyToAncestors(node.jwtPayload, descendantId, strategy, secret) as ObjectAstNode)\n        : undefined,\n      child: node.child\n        ? applyJwtStrategyToAncestors(node.child, descendantId, strategy, secret)\n        : undefined,\n    };\n  }\n  return node;\n}\n\nexport function updateJwtHeaderAlg(\n  headerNode: ObjectAstNode,\n  newAlg: string\n): ObjectAstNode {\n  let found = false;\n  const entries = headerNode.entries.map((entry) => {\n    if (entry.key === 'alg' && entry.node.kind === 'primitive') {\n      found = true;\n      return {\n        key: 'alg',\n        node: { ...entry.node, value: newAlg, dirty: true },\n      };\n    }\n    return entry;\n  });\n  if (!found) {\n    entries.unshift({\n      key: 'alg',\n      node: {\n        kind: 'primitive',\n        id: `${headerNode.id}.alg`,\n        path: `${headerNode.path}.alg`,\n        depth: headerNode.depth,\n        value: newAlg,\n        dirty: true,\n      },\n    });\n  }\n  return { ...headerNode, entries };\n}\n"
     },
     "src/core/index.ts": {
       "path": "src/core/index.ts",
@@ -7458,7 +7445,7 @@
           "hits": 4
         }
       ],
-      "sourceCode": "export type Locale = 'zh-TW' | 'en' | 'ja' | 'ko';\n\nexport const LOCALES: Array<{ code: Locale; label: string; nativeName: string }> = [\n  { code: 'zh-TW', label: '繁中', nativeName: '繁體中文' },\n  { code: 'en', label: 'EN', nativeName: 'English' },\n  { code: 'ja', label: '日本語', nativeName: '日本語' },\n  { code: 'ko', label: '한국어', nativeName: '한국어' },\n];\n\nexport interface TranslationStrings {\n  appTagline: string;\n  localOnlyBadge: string;\n  sampleLabel: string;\n  sampleWebhook: string;\n  sampleOidc: string;\n  sampleEventLog: string;\n  formatJson: string;\n  minifyJson: string;\n  copyRaw: string;\n  copiedRaw: string;\n  copyDecoded: string;\n  copiedDecoded: string;\n  vimHint: string;\n  themeLight: string;\n  themeDark: string;\n  rawPaneTitle: string;\n  decodedEditorTitle: string;\n  treePaneTitle: string;\n  viewEditor: string;\n  viewTree: string;\n  decodedInvalidBanner: string;\n  jumpToWrapper: string;\n  clickToSwitchRaw: string;\n  clickToSwitchDecoded: string;\n  validJson: string;\n  invalidJson: string;\n  depthLabel: string;\n  wrappersLabel: string;\n  minBase64Label: string;\n  searchPlaceholder: string;\n  expandAll: string;\n  collapseAll: string;\n  filterAll: string;\n  codecEscapedJson: string;\n  codecBase64: string;\n  codecBase64Url: string;\n  codecJwt: string;\n  codecRaw: string;\n  metaMinified: string;\n  metaPretty: string;\n  metaPadded: string;\n  metaNoPadding: string;\n  metaUrlSafe: string;\n  metaStdCharset: string;\n  metaUtf8Text: string;\n  metaInnerJson: string;\n  jwtHeader: string;\n  jwtPayload: string;\n  jwtSignatureStrategy: string;\n  jwtKeepSig: string;\n  jwtClearNone: string;\n  jwtResignHs256: string;\n  jwtSecretPlaceholder: string;\n  jwtSignedBadge: string;\n  jwtUnsignedBadge: string;\n  jwtKeptBadge: string;\n  lockAsRaw: string;\n  unlockAuto: string;\n  overrideCodec: string;\n  modifiedBadge: string;\n  emptyTreeTitle: string;\n  emptyTreeDescription: string;\n  invalidJsonBanner: string;\n  syncStatus: string;\n  mcpPagesLink: string;\n  covpagesLink: string;\n  privacyNote: string;\n  copyNodeValue: string;\n  copiedNode: string;\n  languageLabel: string;\n  resetOverrides: string;\n  vimHelpTitle: string;\n  vimHelpRaw: string;\n  vimHelpTree: string;\n  copyFailed: string;\n  workbenchActions: string;\n  resizePanes: string;\n  expandNode: string;\n  collapseNode: string;\n  showSecret: string;\n  hideSecret: string;\n  jwtPendingSecret: string;\n  booleanValue: string;\n  fieldValue: string;\n  invalidNumber: string;\n}\n\nexport const TRANSLATIONS: Record<Locale, TranslationStrings> = {\n  'zh-TW': {\n    appTagline: '遞迴解碼與雙向反向編碼 JSON 工作台',\n    localOnlyBadge: '純本機執行 · 零外傳',\n    sampleLabel: '範例載入',\n    sampleWebhook: 'API Webhook（三層巢狀）',\n    sampleOidc: 'OIDC Token 交換',\n    sampleEventLog: '格式化事件日誌',\n    formatJson: '格式化',\n    minifyJson: '壓縮',\n    copyRaw: '複製 Raw JSON',\n    copiedRaw: '已複製 Raw JSON',\n    copyDecoded: '複製解碼 JSON',\n    copiedDecoded: '已複製解碼 JSON',\n    vimHint: 'j/k 移動 · h/l 收合展開 · e 編輯 · y 複製 · / 搜尋',\n    themeLight: '淺色主題',\n    themeDark: '深色主題',\n    rawPaneTitle: 'Raw JSON 原始字串',\n    decodedEditorTitle: '遞迴解碼編輯器',\n    treePaneTitle: '遞迴樹狀檢視',\n    viewEditor: '編輯器',\n    viewTree: '樹狀',\n    decodedInvalidBanner: '右側解碼 JSON 語法尚未完整，請修正後將自動無損反向編碼回左側。',\n    jumpToWrapper: '跳至編碼區段',\n    clickToSwitchRaw: '點擊切換為 Raw 原始字串',\n    clickToSwitchDecoded: '點擊切換回 Decoded 解碼展開',\n    validJson: 'JSON 格式正確',\n    invalidJson: 'JSON 語法錯誤',\n    depthLabel: '深度',\n    wrappersLabel: '編碼節點',\n    minBase64Label: 'Base64 最小長度',\n    searchPlaceholder: '搜尋鍵名、路徑或值…（快捷鍵 /）',\n    expandAll: '全部展開',\n    collapseAll: '全部收合',\n    filterAll: '全部',\n    codecEscapedJson: 'Escaped JSON',\n    codecBase64: 'Base64',\n    codecBase64Url: 'Base64URL',\n    codecJwt: 'JWT',\n    codecRaw: '純文字',\n    metaMinified: '壓縮格式',\n    metaPretty: '縮排格式',\n    metaPadded: '含 = 補齊',\n    metaNoPadding: '無補齊',\n    metaUrlSafe: 'URL-Safe (-_)',\n    metaStdCharset: '標準 (+/)',\n    metaUtf8Text: 'UTF-8 文字',\n    metaInnerJson: '內含 JSON',\n    jwtHeader: 'Header',\n    jwtPayload: 'Payload',\n    jwtSignatureStrategy: 'JWT 簽章策略',\n    jwtKeepSig: '保留原簽章',\n    jwtClearNone: '清空 / alg:none',\n    jwtResignHs256: 'HS256 即時重簽',\n    jwtSecretPlaceholder: '輸入 HS256 Secret（僅留存於本機記憶體）',\n    jwtSignedBadge: 'HS256 已重簽',\n    jwtUnsignedBadge: '未簽章 (none)',\n    jwtKeptBadge: '保留原簽章',\n    lockAsRaw: '鎖定為純文字',\n    unlockAuto: '恢復自動偵測',\n    overrideCodec: '切換編碼型別',\n    modifiedBadge: '已修改',\n    emptyTreeTitle: '找不到符合條件的節點',\n    emptyTreeDescription: '請清除搜尋關鍵字或調整編碼篩選條件。',\n    invalidJsonBanner: '左側 Raw JSON 語法尚未完整，請修正後將自動重新解析。',\n    syncStatus: '無損 AST 雙向同步',\n    mcpPagesLink: 'MCP Pages',\n    covpagesLink: '測試覆蓋率',\n    privacyNote: 'Web Crypto HS256 本機計算 · 資料永不上傳',\n    copyNodeValue: '複製此節點值',\n    copiedNode: '已複製節點值',\n    languageLabel: '介面語言',\n    resetOverrides: '重設手動鎖定',\n    vimHelpTitle: 'Vim 快捷鍵',\n    vimHelpRaw: '左側編輯器：標準 Vim（h/j/k/l, i, v, dd, yy, :w 格式化）',\n    vimHelpTree: '右側樹狀：j/k 上下 · h/l 收合展開 · gg/G 首尾 · e/Enter 編輯 · y 複製 · / 搜尋',\n    copyFailed: '複製失敗',\n    workbenchActions: 'rejson 工作台操作',\n    resizePanes: '調整左右面板寬度',\n    expandNode: '展開節點',\n    collapseNode: '收合節點',\n    showSecret: '顯示密鑰',\n    hideSecret: '隱藏密鑰',\n    jwtPendingSecret: '待輸入密鑰',\n    booleanValue: '布林值',\n    fieldValue: '欄位值',\n    invalidNumber: '請輸入有效數值',\n  },\n  en: {\n    appTagline: 'Recursive JSON / JWT / Base64 Bidirectional Editor',\n    localOnlyBadge: '100% Local · Zero Network',\n    sampleLabel: 'Samples',\n    sampleWebhook: 'API Webhook (3-Layer Deep)',\n    sampleOidc: 'OIDC Token Exchange',\n    sampleEventLog: 'Formatted Event Log',\n    formatJson: 'Format',\n    minifyJson: 'Minify',\n    copyRaw: 'Copy Raw JSON',\n    copiedRaw: 'Copied Raw JSON',\n    copyDecoded: 'Copy Decoded',\n    copiedDecoded: 'Copied Decoded JSON',\n    vimHint: 'j/k move · h/l fold · e edit · y yank · / filter',\n    themeLight: 'Light theme',\n    themeDark: 'Dark theme',\n    rawPaneTitle: 'Raw JSON Input',\n    decodedEditorTitle: 'Decoded JSON Editor',\n    treePaneTitle: 'Recursive Tree',\n    viewEditor: 'Editor',\n    viewTree: 'Tree',\n    decodedInvalidBanner: 'Decoded JSON has a syntax error. Fix it to resume lossless reverse-encoding.',\n    jumpToWrapper: 'Jump to wrapper',\n    clickToSwitchRaw: 'Click to switch to Raw string',\n    clickToSwitchDecoded: 'Click to switch back to Decoded view',\n    validJson: 'Valid JSON',\n    invalidJson: 'Invalid JSON',\n    depthLabel: 'Depth',\n    wrappersLabel: 'Wrappers',\n    minBase64Label: 'Min Base64 Len',\n    searchPlaceholder: 'Filter keys, paths, or values… (press /)',\n    expandAll: 'Expand all',\n    collapseAll: 'Collapse all',\n    filterAll: 'All',\n    codecEscapedJson: 'Escaped JSON',\n    codecBase64: 'Base64',\n    codecBase64Url: 'Base64URL',\n    codecJwt: 'JWT',\n    codecRaw: 'Raw Text',\n    metaMinified: 'minified',\n    metaPretty: 'indented',\n    metaPadded: 'padded (=)',\n    metaNoPadding: 'no-pad',\n    metaUrlSafe: 'url-safe (-_)',\n    metaStdCharset: 'std (+/)',\n    metaUtf8Text: 'UTF-8 text',\n    metaInnerJson: 'inner JSON',\n    jwtHeader: 'Header',\n    jwtPayload: 'Payload',\n    jwtSignatureStrategy: 'JWT Signature Strategy',\n    jwtKeepSig: 'Keep Original',\n    jwtClearNone: 'Clear / alg:none',\n    jwtResignHs256: 'HS256 Re-sign',\n    jwtSecretPlaceholder: 'Enter HS256 secret (in-memory only)',\n    jwtSignedBadge: 'HS256 Signed',\n    jwtUnsignedBadge: 'Unsigned (none)',\n    jwtKeptBadge: 'Original Sig',\n    lockAsRaw: 'Lock as raw text',\n    unlockAuto: 'Restore auto-detect',\n    overrideCodec: 'Override codec',\n    modifiedBadge: 'edited',\n    emptyTreeTitle: 'No matching nodes',\n    emptyTreeDescription: 'Clear your search query or switch codec filter to view nodes.',\n    invalidJsonBanner: 'Raw JSON has a syntax error. Fix it on the left to resume live AST sync.',\n    syncStatus: 'Lossless AST Sync',\n    mcpPagesLink: 'MCP Pages',\n    covpagesLink: 'Coverage',\n    privacyNote: 'Web Crypto HS256 local · Payloads never leave your browser',\n    copyNodeValue: 'Copy node value',\n    copiedNode: 'Node copied',\n    languageLabel: 'Language',\n    resetOverrides: 'Reset overrides',\n    vimHelpTitle: 'Vim Keybindings',\n    vimHelpRaw: 'Raw pane: full Vim (h/j/k/l, i, v, dd, yy, :w format)',\n    vimHelpTree: 'Tree pane: j/k move · h/l fold · gg/G top/bottom · e/Enter edit · y yank · / filter',\n    copyFailed: 'Copy failed',\n    workbenchActions: 'rejson workbench actions',\n    resizePanes: 'Resize editor panes',\n    expandNode: 'Expand node',\n    collapseNode: 'Collapse node',\n    showSecret: 'Show secret',\n    hideSecret: 'Hide secret',\n    jwtPendingSecret: 'secret required',\n    booleanValue: 'boolean value',\n    fieldValue: 'value',\n    invalidNumber: 'Enter a valid number',\n  },\n  ja: {\n    appTagline: '再帰的 JSON / JWT / Base64 双方向エンコードエディタ',\n    localOnlyBadge: '完全ローカル · 外部送信なし',\n    sampleLabel: 'サンプル',\n    sampleWebhook: 'API Webhook（3層ネスト）',\n    sampleOidc: 'OIDC トークン交換',\n    sampleEventLog: '整形済みイベントログ',\n    formatJson: '整形',\n    minifyJson: '圧縮',\n    copyRaw: 'Raw JSON をコピー',\n    copiedRaw: 'Raw JSON をコピーしました',\n    copyDecoded: 'デコード結果をコピー',\n    copiedDecoded: 'デコード結果をコピーしました',\n    vimHint: 'j/k 移動 · h/l 折りたたみ · e 編集 · y コピー · / 検索',\n    themeLight: 'ライトテーマ',\n    themeDark: 'ダークテーマ',\n    rawPaneTitle: 'Raw JSON 入力',\n    decodedEditorTitle: '再帰デコード・エディタ',\n    treePaneTitle: '再帰ツリー',\n    viewEditor: 'エディタ',\n    viewTree: 'ツリー',\n    decodedInvalidBanner: 'デコード側 JSON に構文エラーがあります。修正すると左側へ自動再エンコードされます。',\n    jumpToWrapper: 'ラッパーへ移動',\n    clickToSwitchRaw: 'クリックで Raw 文字列に切替',\n    clickToSwitchDecoded: 'クリックで Decoded 展開に戻す',\n    validJson: '有効な JSON',\n    invalidJson: 'JSON 構文エラー',\n    depthLabel: '深度',\n    wrappersLabel: 'エンコード層',\n    minBase64Label: 'Base64 最小長',\n    searchPlaceholder: 'キー・パス・値を検索…（/ キー）',\n    expandAll: 'すべて展開',\n    collapseAll: 'すべて折りたたむ',\n    filterAll: 'すべて',\n    codecEscapedJson: 'Escaped JSON',\n    codecBase64: 'Base64',\n    codecBase64Url: 'Base64URL',\n    codecJwt: 'JWT',\n    codecRaw: 'プレーンテキスト',\n    metaMinified: '圧縮',\n    metaPretty: 'インデント',\n    metaPadded: '= パディング有',\n    metaNoPadding: 'パディング無',\n    metaUrlSafe: 'URLセーフ (-_)',\n    metaStdCharset: '標準 (+/)',\n    metaUtf8Text: 'UTF-8 文字列',\n    metaInnerJson: 'ネスト JSON',\n    jwtHeader: 'Header',\n    jwtPayload: 'Payload',\n    jwtSignatureStrategy: 'JWT 署名ポリシー',\n    jwtKeepSig: '元の署名を保持',\n    jwtClearNone: 'クリア / alg:none',\n    jwtResignHs256: 'HS256 再署名',\n    jwtSecretPlaceholder: 'HS256 シークレットを入力（メモリ内のみ保持）',\n    jwtSignedBadge: 'HS256 署名済',\n    jwtUnsignedBadge: '未署名 (none)',\n    jwtKeptBadge: '元署名保持',\n    lockAsRaw: 'プレーンテキストに固定',\n    unlockAuto: '自動検出に戻す',\n    overrideCodec: 'コーデック変更',\n    modifiedBadge: '編集済',\n    emptyTreeTitle: '一致するノードがありません',\n    emptyTreeDescription: '検索キーワードやコーデックフィルタを変更してください。',\n    invalidJsonBanner: 'Raw JSON に構文エラーがあります。修正すると自動的に再解析されます。',\n    syncStatus: 'ロスレス AST 双方向同期',\n    mcpPagesLink: 'MCP Pages',\n    covpagesLink: 'カバレッジ',\n    privacyNote: 'Web Crypto HS256 ローカル実行 · データはブラウザ外に送信されません',\n    copyNodeValue: 'ノード値をコピー',\n    copiedNode: 'コピーしました',\n    languageLabel: '言語',\n    resetOverrides: '手動固定をリセット',\n    vimHelpTitle: 'Vim キーバインド',\n    vimHelpRaw: '左側エディタ: 標準 Vim（h/j/k/l, i, v, dd, yy, :w で整形）',\n    vimHelpTree: '右側ツリー: j/k 移動 · h/l 展開切替 · gg/G 先頭末尾 · e/Enter 編集 · y コピー · / 検索',\n    copyFailed: 'コピーに失敗しました',\n    workbenchActions: 'rejson ワークベンチ操作',\n    resizePanes: '左右ペインの幅を調整',\n    expandNode: 'ノードを展開',\n    collapseNode: 'ノードを折りたたむ',\n    showSecret: 'シークレットを表示',\n    hideSecret: 'シークレットを非表示',\n    jwtPendingSecret: 'シークレット未入力',\n    booleanValue: '真偽値',\n    fieldValue: '値',\n    invalidNumber: '有効な数値を入力してください',\n  },\n  ko: {\n    appTagline: '재귀 JSON / JWT / Base64 양방향 역인코딩 편집기',\n    localOnlyBadge: '100% 로컬 · 외부 전송 없음',\n    sampleLabel: '샘플 불러오기',\n    sampleWebhook: 'API Webhook (3단계 중첩)',\n    sampleOidc: 'OIDC 토큰 교환',\n    sampleEventLog: '포맷된 이벤트 로그',\n    formatJson: '정렬',\n    minifyJson: '압축',\n    copyRaw: 'Raw JSON 복사',\n    copiedRaw: 'Raw JSON 복사됨',\n    copyDecoded: '디코드 JSON 복사',\n    copiedDecoded: '디코드 JSON 복사됨',\n    vimHint: 'j/k 이동 · h/l 접기/펼치기 · e 편집 · y 복사 · / 검색',\n    themeLight: '라이트 테마',\n    themeDark: '다크 테마',\n    rawPaneTitle: 'Raw JSON 원본 입력',\n    decodedEditorTitle: '재귀 디코드 편집기',\n    treePaneTitle: '재귀 트리',\n    viewEditor: '편집기',\n    viewTree: '트리',\n    decodedInvalidBanner: '디코드 JSON에 문법 오류가 있습니다. 수정하면 왼쪽으로 무손실 역인코딩이 재개됩니다.',\n    jumpToWrapper: '래퍼로 이동',\n    clickToSwitchRaw: '클릭하여 Raw 원본 문자열로 전환',\n    clickToSwitchDecoded: '클릭하여 Decoded 디코드 보기로 전환',\n    validJson: '유효한 JSON',\n    invalidJson: 'JSON 문법 오류',\n    depthLabel: '깊이',\n    wrappersLabel: '인코딩 노드',\n    minBase64Label: 'Base64 최소 길이',\n    searchPlaceholder: '키, 경로 또는 값 검색… (/ 단축키)',\n    expandAll: '모두 펼치기',\n    collapseAll: '모두 접기',\n    filterAll: '전체',\n    codecEscapedJson: 'Escaped JSON',\n    codecBase64: 'Base64',\n    codecBase64Url: 'Base64URL',\n    codecJwt: 'JWT',\n    codecRaw: '일반 텍스트',\n    metaMinified: '압축됨',\n    metaPretty: '들여쓰기',\n    metaPadded: '= 패딩 포함',\n    metaNoPadding: '패딩 없음',\n    metaUrlSafe: 'URL-Safe (-_)',\n    metaStdCharset: '표준 (+/)',\n    metaUtf8Text: 'UTF-8 텍스트',\n    metaInnerJson: '내부 JSON',\n    jwtHeader: 'Header',\n    jwtPayload: 'Payload',\n    jwtSignatureStrategy: 'JWT 서명 전략',\n    jwtKeepSig: '기존 서명 유지',\n    jwtClearNone: '제거 / alg:none',\n    jwtResignHs256: 'HS256 재서명',\n    jwtSecretPlaceholder: 'HS256 시크릿 입력 (메모리에만 유지)',\n    jwtSignedBadge: 'HS256 서명됨',\n    jwtUnsignedBadge: '서명 없음 (none)',\n    jwtKeptBadge: '기존 서명',\n    lockAsRaw: '일반 텍스트로 고정',\n    unlockAuto: '자동 감지 복원',\n    overrideCodec: '코덱 수동 전환',\n    modifiedBadge: '수정됨',\n    emptyTreeTitle: '일치하는 노드가 없습니다',\n    emptyTreeDescription: '검색어를 지우거나 코덱 필터를 변경해 주세요.',\n    invalidJsonBanner: 'Raw JSON에 문법 오류가 있습니다. 수정하면 실시간 AST 동기화가 재개됩니다.',\n    syncStatus: '무손실 AST 양방향 동기화',\n    mcpPagesLink: 'MCP Pages',\n    covpagesLink: '커버리지',\n    privacyNote: 'Web Crypto HS256 로컬 연산 · 데이터는 브라우저를 떠나지 않습니다',\n    copyNodeValue: '노드 값 복사',\n    copiedNode: '복사됨',\n    languageLabel: '언어',\n    resetOverrides: '수동 고정 초기화',\n    vimHelpTitle: 'Vim 단축키',\n    vimHelpRaw: '왼쪽 편집기: 표준 Vim (h/j/k/l, i, v, dd, yy, :w 정렬)',\n    vimHelpTree: '오른쪽 트리: j/k 이동 · h/l 접기/펼치기 · gg/G 처음/끝 · e/Enter 편집 · y 복사 · / 검색',\n    copyFailed: '복사 실패',\n    workbenchActions: 'rejson 워크벤치 작업',\n    resizePanes: '편집기 패널 크기 조절',\n    expandNode: '노드 펼치기',\n    collapseNode: '노드 접기',\n    showSecret: '시크릿 표시',\n    hideSecret: '시크릿 숨기기',\n    jwtPendingSecret: '시크릿 필요',\n    booleanValue: '불리언 값',\n    fieldValue: '값',\n    invalidNumber: '유효한 숫자를 입력하세요',\n  },\n};\n\nexport function detectBrowserLocale(lang?: string): Locale {\n  const raw = (lang ?? (typeof navigator !== 'undefined' ? navigator.language : 'en')).toLowerCase();\n  if (raw.startsWith('zh')) return 'zh-TW';\n  if (raw.startsWith('ja')) return 'ja';\n  if (raw.startsWith('ko')) return 'ko';\n  return 'en';\n}\n"
+      "sourceCode": "export type Locale = 'zh-TW' | 'en' | 'ja' | 'ko';\n\nexport const LOCALES: Array<{ code: Locale; label: string; nativeName: string }> = [\n  { code: 'zh-TW', label: '繁中', nativeName: '繁體中文' },\n  { code: 'en', label: 'EN', nativeName: 'English' },\n  { code: 'ja', label: '日本語', nativeName: '日本語' },\n  { code: 'ko', label: '한국어', nativeName: '한국어' },\n];\n\nexport interface TranslationStrings {\n  appTagline: string;\n  localOnlyBadge: string;\n  sampleLabel: string;\n  sampleWebhook: string;\n  sampleOidc: string;\n  sampleEventLog: string;\n  formatJson: string;\n  minifyJson: string;\n  copyRaw: string;\n  copiedRaw: string;\n  copyDecoded: string;\n  copiedDecoded: string;\n  vimHint: string;\n  themeLight: string;\n  themeDark: string;\n  rawPaneTitle: string;\n  decodedEditorTitle: string;\n  treePaneTitle: string;\n  viewEditor: string;\n  viewTree: string;\n  decodedInvalidBanner: string;\n  jumpToWrapper: string;\n  clickToSwitchRaw: string;\n  clickToSwitchDecoded: string;\n  validJson: string;\n  invalidJson: string;\n  depthLabel: string;\n  wrappersLabel: string;\n  minBase64Label: string;\n  searchPlaceholder: string;\n  expandAll: string;\n  collapseAll: string;\n  filterAll: string;\n  codecEscapedJson: string;\n  codecBase64: string;\n  codecBase64Url: string;\n  codecJwt: string;\n  codecRaw: string;\n  metaMinified: string;\n  metaPretty: string;\n  metaPadded: string;\n  metaNoPadding: string;\n  metaUrlSafe: string;\n  metaStdCharset: string;\n  metaUtf8Text: string;\n  metaInnerJson: string;\n  jwtHeader: string;\n  jwtPayload: string;\n  jwtSignatureStrategy: string;\n  jwtKeepSig: string;\n  jwtClearNone: string;\n  jwtResignHs256: string;\n  jwtSecretPlaceholder: string;\n  jwtSignedBadge: string;\n  jwtUnsignedBadge: string;\n  jwtKeptBadge: string;\n  lockAsRaw: string;\n  unlockAuto: string;\n  overrideCodec: string;\n  modifiedBadge: string;\n  emptyTreeTitle: string;\n  emptyTreeDescription: string;\n  invalidJsonBanner: string;\n  syncStatus: string;\n  mcpPagesLink: string;\n  covpagesLink: string;\n  privacyNote: string;\n  copyNodeValue: string;\n  copiedNode: string;\n  languageLabel: string;\n  resetOverrides: string;\n  vimHelpTitle: string;\n  vimHelpRaw: string;\n  vimHelpTree: string;\n  copyFailed: string;\n  workbenchActions: string;\n  resizePanes: string;\n  expandNode: string;\n  collapseNode: string;\n  showSecret: string;\n  hideSecret: string;\n  jwtPendingSecret: string;\n  booleanValue: string;\n  fieldValue: string;\n  invalidNumber: string;\n}\n\nexport const TRANSLATIONS: Record<Locale, TranslationStrings> = {\n  'zh-TW': {\n    appTagline: '遞迴解碼與雙向反向編碼 JSON 工作台',\n    localOnlyBadge: '純本機執行 · 零外傳',\n    sampleLabel: '範例載入',\n    sampleWebhook: 'API Webhook（三層巢狀）',\n    sampleOidc: 'OIDC Token 交換',\n    sampleEventLog: '格式化事件日誌',\n    formatJson: '格式化',\n    minifyJson: '壓縮',\n    copyRaw: '複製 Raw JSON',\n    copiedRaw: '已複製 Raw JSON',\n    copyDecoded: '複製解碼 JSON',\n    copiedDecoded: '已複製解碼 JSON',\n    vimHint: 'j/k 移動 · h/l 收合展開 · e 編輯 · y 複製 · / 搜尋',\n    themeLight: '淺色主題',\n    themeDark: '深色主題',\n    rawPaneTitle: 'Raw JSON 原始字串',\n    decodedEditorTitle: '遞迴解碼編輯器',\n    treePaneTitle: '遞迴樹狀檢視',\n    viewEditor: '編輯器',\n    viewTree: '樹狀',\n    decodedInvalidBanner: '右側解碼 JSON 語法尚未完整，請修正後將自動無損反向編碼回左側。',\n    jumpToWrapper: '跳至編碼區段',\n    clickToSwitchRaw: '點擊切換為 Raw 原始字串',\n    clickToSwitchDecoded: '點擊切換回 Decoded 解碼展開',\n    validJson: 'JSON 格式正確',\n    invalidJson: 'JSON 語法錯誤',\n    depthLabel: '深度',\n    wrappersLabel: '編碼節點',\n    minBase64Label: 'Base64 最小長度',\n    searchPlaceholder: '搜尋鍵名、路徑或值…（快捷鍵 /）',\n    expandAll: '全部展開',\n    collapseAll: '全部收合',\n    filterAll: '全部',\n    codecEscapedJson: 'json',\n    codecBase64: 'base64',\n    codecBase64Url: 'base64url',\n    codecJwt: 'jwt',\n    codecRaw: 'raw',\n    metaMinified: '壓縮格式',\n    metaPretty: '縮排格式',\n    metaPadded: '含 = 補齊',\n    metaNoPadding: '無補齊',\n    metaUrlSafe: 'URL-Safe (-_)',\n    metaStdCharset: '標準 (+/)',\n    metaUtf8Text: 'UTF-8 文字',\n    metaInnerJson: '內含 JSON',\n    jwtHeader: 'Header',\n    jwtPayload: 'Payload',\n    jwtSignatureStrategy: 'JWT 簽章策略',\n    jwtKeepSig: '保留原簽章',\n    jwtClearNone: '清空 / alg:none',\n    jwtResignHs256: 'HS256 即時重簽',\n    jwtSecretPlaceholder: '輸入 HS256 Secret（僅留存於本機記憶體）',\n    jwtSignedBadge: 'HS256 已重簽',\n    jwtUnsignedBadge: '未簽章 (none)',\n    jwtKeptBadge: '保留原簽章',\n    lockAsRaw: '鎖定為純文字',\n    unlockAuto: '恢復自動偵測',\n    overrideCodec: '切換編碼型別',\n    modifiedBadge: '已修改',\n    emptyTreeTitle: '找不到符合條件的節點',\n    emptyTreeDescription: '請清除搜尋關鍵字或調整編碼篩選條件。',\n    invalidJsonBanner: '左側 Raw JSON 語法尚未完整，請修正後將自動重新解析。',\n    syncStatus: '無損 AST 雙向同步',\n    mcpPagesLink: 'MCP Pages',\n    covpagesLink: '測試覆蓋率',\n    privacyNote: 'Web Crypto HS256 本機計算 · 資料永不上傳',\n    copyNodeValue: '複製此節點值',\n    copiedNode: '已複製節點值',\n    languageLabel: '介面語言',\n    resetOverrides: '重設手動鎖定',\n    vimHelpTitle: 'Vim 快捷鍵',\n    vimHelpRaw: '左側編輯器：標準 Vim（h/j/k/l, i, v, dd, yy, :w 格式化）',\n    vimHelpTree: '右側樹狀：j/k 上下 · h/l 收合展開 · gg/G 首尾 · e/Enter 編輯 · y 複製 · / 搜尋',\n    copyFailed: '複製失敗',\n    workbenchActions: 'rejson 工作台操作',\n    resizePanes: '調整左右面板寬度',\n    expandNode: '展開節點',\n    collapseNode: '收合節點',\n    showSecret: '顯示密鑰',\n    hideSecret: '隱藏密鑰',\n    jwtPendingSecret: '待輸入密鑰',\n    booleanValue: '布林值',\n    fieldValue: '欄位值',\n    invalidNumber: '請輸入有效數值',\n  },\n  en: {\n    appTagline: 'Recursive JSON / JWT / Base64 Bidirectional Editor',\n    localOnlyBadge: '100% Local · Zero Network',\n    sampleLabel: 'Samples',\n    sampleWebhook: 'API Webhook (3-Layer Deep)',\n    sampleOidc: 'OIDC Token Exchange',\n    sampleEventLog: 'Formatted Event Log',\n    formatJson: 'Format',\n    minifyJson: 'Minify',\n    copyRaw: 'Copy Raw JSON',\n    copiedRaw: 'Copied Raw JSON',\n    copyDecoded: 'Copy Decoded',\n    copiedDecoded: 'Copied Decoded JSON',\n    vimHint: 'j/k move · h/l fold · e edit · y yank · / filter',\n    themeLight: 'Light theme',\n    themeDark: 'Dark theme',\n    rawPaneTitle: 'Raw JSON Input',\n    decodedEditorTitle: 'Decoded JSON Editor',\n    treePaneTitle: 'Recursive Tree',\n    viewEditor: 'Editor',\n    viewTree: 'Tree',\n    decodedInvalidBanner: 'Decoded JSON has a syntax error. Fix it to resume lossless reverse-encoding.',\n    jumpToWrapper: 'Jump to wrapper',\n    clickToSwitchRaw: 'Click to switch to Raw string',\n    clickToSwitchDecoded: 'Click to switch back to Decoded view',\n    validJson: 'Valid JSON',\n    invalidJson: 'Invalid JSON',\n    depthLabel: 'Depth',\n    wrappersLabel: 'Wrappers',\n    minBase64Label: 'Min Base64 Len',\n    searchPlaceholder: 'Filter keys, paths, or values… (press /)',\n    expandAll: 'Expand all',\n    collapseAll: 'Collapse all',\n    filterAll: 'All',\n    codecEscapedJson: 'json',\n    codecBase64: 'base64',\n    codecBase64Url: 'base64url',\n    codecJwt: 'jwt',\n    codecRaw: 'raw',\n    metaMinified: 'minified',\n    metaPretty: 'indented',\n    metaPadded: 'padded (=)',\n    metaNoPadding: 'no-pad',\n    metaUrlSafe: 'url-safe (-_)',\n    metaStdCharset: 'std (+/)',\n    metaUtf8Text: 'UTF-8 text',\n    metaInnerJson: 'inner JSON',\n    jwtHeader: 'Header',\n    jwtPayload: 'Payload',\n    jwtSignatureStrategy: 'JWT Signature Strategy',\n    jwtKeepSig: 'Keep Original',\n    jwtClearNone: 'Clear / alg:none',\n    jwtResignHs256: 'HS256 Re-sign',\n    jwtSecretPlaceholder: 'Enter HS256 secret (in-memory only)',\n    jwtSignedBadge: 'HS256 Signed',\n    jwtUnsignedBadge: 'Unsigned (none)',\n    jwtKeptBadge: 'Original Sig',\n    lockAsRaw: 'Lock as raw text',\n    unlockAuto: 'Restore auto-detect',\n    overrideCodec: 'Override codec',\n    modifiedBadge: 'edited',\n    emptyTreeTitle: 'No matching nodes',\n    emptyTreeDescription: 'Clear your search query or switch codec filter to view nodes.',\n    invalidJsonBanner: 'Raw JSON has a syntax error. Fix it on the left to resume live AST sync.',\n    syncStatus: 'Lossless AST Sync',\n    mcpPagesLink: 'MCP Pages',\n    covpagesLink: 'Coverage',\n    privacyNote: 'Web Crypto HS256 local · Payloads never leave your browser',\n    copyNodeValue: 'Copy node value',\n    copiedNode: 'Node copied',\n    languageLabel: 'Language',\n    resetOverrides: 'Reset overrides',\n    vimHelpTitle: 'Vim Keybindings',\n    vimHelpRaw: 'Raw pane: full Vim (h/j/k/l, i, v, dd, yy, :w format)',\n    vimHelpTree: 'Tree pane: j/k move · h/l fold · gg/G top/bottom · e/Enter edit · y yank · / filter',\n    copyFailed: 'Copy failed',\n    workbenchActions: 'rejson workbench actions',\n    resizePanes: 'Resize editor panes',\n    expandNode: 'Expand node',\n    collapseNode: 'Collapse node',\n    showSecret: 'Show secret',\n    hideSecret: 'Hide secret',\n    jwtPendingSecret: 'secret required',\n    booleanValue: 'boolean value',\n    fieldValue: 'value',\n    invalidNumber: 'Enter a valid number',\n  },\n  ja: {\n    appTagline: '再帰的 JSON / JWT / Base64 双方向エンコードエディタ',\n    localOnlyBadge: '完全ローカル · 外部送信なし',\n    sampleLabel: 'サンプル',\n    sampleWebhook: 'API Webhook（3層ネスト）',\n    sampleOidc: 'OIDC トークン交換',\n    sampleEventLog: '整形済みイベントログ',\n    formatJson: '整形',\n    minifyJson: '圧縮',\n    copyRaw: 'Raw JSON をコピー',\n    copiedRaw: 'Raw JSON をコピーしました',\n    copyDecoded: 'デコード結果をコピー',\n    copiedDecoded: 'デコード結果をコピーしました',\n    vimHint: 'j/k 移動 · h/l 折りたたみ · e 編集 · y コピー · / 検索',\n    themeLight: 'ライトテーマ',\n    themeDark: 'ダークテーマ',\n    rawPaneTitle: 'Raw JSON 入力',\n    decodedEditorTitle: '再帰デコード・エディタ',\n    treePaneTitle: '再帰ツリー',\n    viewEditor: 'エディタ',\n    viewTree: 'ツリー',\n    decodedInvalidBanner: 'デコード側 JSON に構文エラーがあります。修正すると左側へ自動再エンコードされます。',\n    jumpToWrapper: 'ラッパーへ移動',\n    clickToSwitchRaw: 'クリックで Raw 文字列に切替',\n    clickToSwitchDecoded: 'クリックで Decoded 展開に戻す',\n    validJson: '有効な JSON',\n    invalidJson: 'JSON 構文エラー',\n    depthLabel: '深度',\n    wrappersLabel: 'エンコード層',\n    minBase64Label: 'Base64 最小長',\n    searchPlaceholder: 'キー・パス・値を検索…（/ キー）',\n    expandAll: 'すべて展開',\n    collapseAll: 'すべて折りたたむ',\n    filterAll: 'すべて',\n    codecEscapedJson: 'json',\n    codecBase64: 'base64',\n    codecBase64Url: 'base64url',\n    codecJwt: 'jwt',\n    codecRaw: 'raw',\n    metaMinified: '圧縮',\n    metaPretty: 'インデント',\n    metaPadded: '= パディング有',\n    metaNoPadding: 'パディング無',\n    metaUrlSafe: 'URLセーフ (-_)',\n    metaStdCharset: '標準 (+/)',\n    metaUtf8Text: 'UTF-8 文字列',\n    metaInnerJson: 'ネスト JSON',\n    jwtHeader: 'Header',\n    jwtPayload: 'Payload',\n    jwtSignatureStrategy: 'JWT 署名ポリシー',\n    jwtKeepSig: '元の署名を保持',\n    jwtClearNone: 'クリア / alg:none',\n    jwtResignHs256: 'HS256 再署名',\n    jwtSecretPlaceholder: 'HS256 シークレットを入力（メモリ内のみ保持）',\n    jwtSignedBadge: 'HS256 署名済',\n    jwtUnsignedBadge: '未署名 (none)',\n    jwtKeptBadge: '元署名保持',\n    lockAsRaw: 'プレーンテキストに固定',\n    unlockAuto: '自動検出に戻す',\n    overrideCodec: 'コーデック変更',\n    modifiedBadge: '編集済',\n    emptyTreeTitle: '一致するノードがありません',\n    emptyTreeDescription: '検索キーワードやコーデックフィルタを変更してください。',\n    invalidJsonBanner: 'Raw JSON に構文エラーがあります。修正すると自動的に再解析されます。',\n    syncStatus: 'ロスレス AST 双方向同期',\n    mcpPagesLink: 'MCP Pages',\n    covpagesLink: 'カバレッジ',\n    privacyNote: 'Web Crypto HS256 ローカル実行 · データはブラウザ外に送信されません',\n    copyNodeValue: 'ノード値をコピー',\n    copiedNode: 'コピーしました',\n    languageLabel: '言語',\n    resetOverrides: '手動固定をリセット',\n    vimHelpTitle: 'Vim キーバインド',\n    vimHelpRaw: '左側エディタ: 標準 Vim（h/j/k/l, i, v, dd, yy, :w で整形）',\n    vimHelpTree: '右側ツリー: j/k 移動 · h/l 展開切替 · gg/G 先頭末尾 · e/Enter 編集 · y コピー · / 検索',\n    copyFailed: 'コピーに失敗しました',\n    workbenchActions: 'rejson ワークベンチ操作',\n    resizePanes: '左右ペインの幅を調整',\n    expandNode: 'ノードを展開',\n    collapseNode: 'ノードを折りたたむ',\n    showSecret: 'シークレットを表示',\n    hideSecret: 'シークレットを非表示',\n    jwtPendingSecret: 'シークレット未入力',\n    booleanValue: '真偽値',\n    fieldValue: '値',\n    invalidNumber: '有効な数値を入力してください',\n  },\n  ko: {\n    appTagline: '재귀 JSON / JWT / Base64 양방향 역인코딩 편집기',\n    localOnlyBadge: '100% 로컬 · 외부 전송 없음',\n    sampleLabel: '샘플 불러오기',\n    sampleWebhook: 'API Webhook (3단계 중첩)',\n    sampleOidc: 'OIDC 토큰 교환',\n    sampleEventLog: '포맷된 이벤트 로그',\n    formatJson: '정렬',\n    minifyJson: '압축',\n    copyRaw: 'Raw JSON 복사',\n    copiedRaw: 'Raw JSON 복사됨',\n    copyDecoded: '디코드 JSON 복사',\n    copiedDecoded: '디코드 JSON 복사됨',\n    vimHint: 'j/k 이동 · h/l 접기/펼치기 · e 편집 · y 복사 · / 검색',\n    themeLight: '라이트 테마',\n    themeDark: '다크 테마',\n    rawPaneTitle: 'Raw JSON 원본 입력',\n    decodedEditorTitle: '재귀 디코드 편집기',\n    treePaneTitle: '재귀 트리',\n    viewEditor: '편집기',\n    viewTree: '트리',\n    decodedInvalidBanner: '디코드 JSON에 문법 오류가 있습니다. 수정하면 왼쪽으로 무손실 역인코딩이 재개됩니다.',\n    jumpToWrapper: '래퍼로 이동',\n    clickToSwitchRaw: '클릭하여 Raw 원본 문자열로 전환',\n    clickToSwitchDecoded: '클릭하여 Decoded 디코드 보기로 전환',\n    validJson: '유효한 JSON',\n    invalidJson: 'JSON 문법 오류',\n    depthLabel: '깊이',\n    wrappersLabel: '인코딩 노드',\n    minBase64Label: 'Base64 최소 길이',\n    searchPlaceholder: '키, 경로 또는 값 검색… (/ 단축키)',\n    expandAll: '모두 펼치기',\n    collapseAll: '모두 접기',\n    filterAll: '전체',\n    codecEscapedJson: 'json',\n    codecBase64: 'base64',\n    codecBase64Url: 'base64url',\n    codecJwt: 'jwt',\n    codecRaw: 'raw',\n    metaMinified: '압축됨',\n    metaPretty: '들여쓰기',\n    metaPadded: '= 패딩 포함',\n    metaNoPadding: '패딩 없음',\n    metaUrlSafe: 'URL-Safe (-_)',\n    metaStdCharset: '표준 (+/)',\n    metaUtf8Text: 'UTF-8 텍스트',\n    metaInnerJson: '내부 JSON',\n    jwtHeader: 'Header',\n    jwtPayload: 'Payload',\n    jwtSignatureStrategy: 'JWT 서명 전략',\n    jwtKeepSig: '기존 서명 유지',\n    jwtClearNone: '제거 / alg:none',\n    jwtResignHs256: 'HS256 재서명',\n    jwtSecretPlaceholder: 'HS256 시크릿 입력 (메모리에만 유지)',\n    jwtSignedBadge: 'HS256 서명됨',\n    jwtUnsignedBadge: '서명 없음 (none)',\n    jwtKeptBadge: '기존 서명',\n    lockAsRaw: '일반 텍스트로 고정',\n    unlockAuto: '자동 감지 복원',\n    overrideCodec: '코덱 수동 전환',\n    modifiedBadge: '수정됨',\n    emptyTreeTitle: '일치하는 노드가 없습니다',\n    emptyTreeDescription: '검색어를 지우거나 코덱 필터를 변경해 주세요.',\n    invalidJsonBanner: 'Raw JSON에 문법 오류가 있습니다. 수정하면 실시간 AST 동기화가 재개됩니다.',\n    syncStatus: '무손실 AST 양방향 동기화',\n    mcpPagesLink: 'MCP Pages',\n    covpagesLink: '커버리지',\n    privacyNote: 'Web Crypto HS256 로컬 연산 · 데이터는 브라우저를 떠나지 않습니다',\n    copyNodeValue: '노드 값 복사',\n    copiedNode: '복사됨',\n    languageLabel: '언어',\n    resetOverrides: '수동 고정 초기화',\n    vimHelpTitle: 'Vim 단축키',\n    vimHelpRaw: '왼쪽 편집기: 표준 Vim (h/j/k/l, i, v, dd, yy, :w 정렬)',\n    vimHelpTree: '오른쪽 트리: j/k 이동 · h/l 접기/펼치기 · gg/G 처음/끝 · e/Enter 편집 · y 복사 · / 검색',\n    copyFailed: '복사 실패',\n    workbenchActions: 'rejson 워크벤치 작업',\n    resizePanes: '편집기 패널 크기 조절',\n    expandNode: '노드 펼치기',\n    collapseNode: '노드 접기',\n    showSecret: '시크릿 표시',\n    hideSecret: '시크릿 숨기기',\n    jwtPendingSecret: '시크릿 필요',\n    booleanValue: '불리언 값',\n    fieldValue: '값',\n    invalidNumber: '유효한 숫자를 입력하세요',\n  },\n};\n\nexport function detectBrowserLocale(lang?: string): Locale {\n  const raw = (lang ?? (typeof navigator !== 'undefined' ? navigator.language : 'en')).toLowerCase();\n  if (raw.startsWith('zh')) return 'zh-TW';\n  if (raw.startsWith('ja')) return 'ja';\n  if (raw.startsWith('ko')) return 'ko';\n  return 'en';\n}\n"
     }
   },
   "folderChildren": {
@@ -8194,11 +8181,245 @@
           }
         }
       }
+    },
+    {
+      "commit": {
+        "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+        "shortSha": "18ab631",
+        "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
+        "author": "Yongjhih Chen",
+        "date": "2026-12-22T12:05:21.000Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 1819,
+          "covered": 1635,
+          "skipped": 184,
+          "pct": 89.88
+        },
+        "functions": {
+          "total": 44,
+          "covered": 41,
+          "skipped": 3,
+          "pct": 93.18
+        },
+        "branches": {
+          "total": 477,
+          "covered": 380,
+          "skipped": 97,
+          "pct": 79.66
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 1819,
+            "covered": 1635,
+            "skipped": 184,
+            "pct": 89.88
+          },
+          "functions": {
+            "total": 44,
+            "covered": 41,
+            "skipped": 3,
+            "pct": 93.18
+          },
+          "branches": {
+            "total": 477,
+            "covered": 380,
+            "skipped": 97,
+            "pct": 79.66
+          }
+        },
+        "src": {
+          "lines": {
+            "total": 1819,
+            "covered": 1635,
+            "skipped": 184,
+            "pct": 89.88
+          },
+          "functions": {
+            "total": 44,
+            "covered": 41,
+            "skipped": 3,
+            "pct": 93.18
+          },
+          "branches": {
+            "total": 477,
+            "covered": 380,
+            "skipped": 97,
+            "pct": 79.66
+          }
+        },
+        "src/core": {
+          "lines": {
+            "total": 1456,
+            "covered": 1272,
+            "skipped": 184,
+            "pct": 87.36
+          },
+          "functions": {
+            "total": 43,
+            "covered": 40,
+            "skipped": 3,
+            "pct": 93.02
+          },
+          "branches": {
+            "total": 470,
+            "covered": 374,
+            "skipped": 96,
+            "pct": 79.57
+          }
+        },
+        "src/i18n": {
+          "lines": {
+            "total": 363,
+            "covered": 363,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 1,
+            "covered": 1,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 7,
+            "covered": 6,
+            "skipped": 1,
+            "pct": 85.71
+          }
+        }
+      },
+      "fileSummaries": {
+        "src/core/base64.ts": {
+          "lines": {
+            "total": 142,
+            "covered": 134,
+            "skipped": 8,
+            "pct": 94.37
+          },
+          "functions": {
+            "total": 5,
+            "covered": 5,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 76,
+            "covered": 61,
+            "skipped": 15,
+            "pct": 80.26
+          }
+        },
+        "src/core/codec.ts": {
+          "lines": {
+            "total": 1049,
+            "covered": 883,
+            "skipped": 166,
+            "pct": 84.18
+          },
+          "functions": {
+            "total": 31,
+            "covered": 28,
+            "skipped": 3,
+            "pct": 90.32
+          },
+          "branches": {
+            "total": 349,
+            "covered": 279,
+            "skipped": 70,
+            "pct": 79.94
+          }
+        },
+        "src/core/index.ts": {
+          "lines": {
+            "total": 5,
+            "covered": 5,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "src/core/jwt.ts": {
+          "lines": {
+            "total": 119,
+            "covered": 109,
+            "skipped": 10,
+            "pct": 91.6
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 44,
+            "covered": 33,
+            "skipped": 11,
+            "pct": 75
+          }
+        },
+        "src/core/samples.ts": {
+          "lines": {
+            "total": 141,
+            "covered": 141,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 1,
+            "covered": 1,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 1,
+            "covered": 1,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "src/i18n/translations.ts": {
+          "lines": {
+            "total": 363,
+            "covered": 363,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 1,
+            "covered": 1,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 7,
+            "covered": 6,
+            "skipped": 1,
+            "pct": 85.71
+          }
+        }
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "3652cdee7f6f9fcbfa200a8ec0859b010f824165"
+      "main": "18ab631852c6ec7d86e2325bf99ab0efe467f594"
     },
     "tags": {}
   },
@@ -8242,6 +8463,19 @@
         "branchesPct": 79.79,
         "linesCovered": 1638,
         "linesTotal": 1822
+      },
+      {
+        "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+        "shortSha": "18ab631",
+        "date": "2026-12-22T12:05:21.000Z",
+        "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
+        "author": "Yongjhih Chen",
+        "branch": "main",
+        "linesPct": 89.88,
+        "functionsPct": 93.18,
+        "branchesPct": 79.66,
+        "linesCovered": 1635,
+        "linesTotal": 1819
       }
     ],
     "folders": {
@@ -8284,6 +8518,19 @@
           "branchesPct": 79.79,
           "linesCovered": 1638,
           "linesTotal": 1822
+        },
+        {
+          "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+          "shortSha": "18ab631",
+          "date": "2026-12-22T12:05:21.000Z",
+          "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 89.88,
+          "functionsPct": 93.18,
+          "branchesPct": 79.66,
+          "linesCovered": 1635,
+          "linesTotal": 1819
         }
       ],
       "src": [
@@ -8325,6 +8572,19 @@
           "branchesPct": 79.79,
           "linesCovered": 1638,
           "linesTotal": 1822
+        },
+        {
+          "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+          "shortSha": "18ab631",
+          "date": "2026-12-22T12:05:21.000Z",
+          "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 89.88,
+          "functionsPct": 93.18,
+          "branchesPct": 79.66,
+          "linesCovered": 1635,
+          "linesTotal": 1819
         }
       ],
       "src/core": [
@@ -8366,6 +8626,19 @@
           "branchesPct": 79.7,
           "linesCovered": 1275,
           "linesTotal": 1459
+        },
+        {
+          "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+          "shortSha": "18ab631",
+          "date": "2026-12-22T12:05:21.000Z",
+          "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 87.36,
+          "functionsPct": 93.02,
+          "branchesPct": 79.57,
+          "linesCovered": 1272,
+          "linesTotal": 1456
         }
       ],
       "src/i18n": [
@@ -8400,6 +8673,19 @@
           "shortSha": "3652cde",
           "date": "2026-12-22T11:53:47.000Z",
           "message": "feat: add syntax-highlighted DecodedJsonEditor with Vim mode and inline codec decorations",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 85.71,
+          "linesCovered": 363,
+          "linesTotal": 363
+        },
+        {
+          "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+          "shortSha": "18ab631",
+          "date": "2026-12-22T12:05:21.000Z",
+          "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
           "author": "Yongjhih Chen",
           "branch": "main",
           "linesPct": 100,
@@ -8450,6 +8736,19 @@
           "branchesPct": 80.26,
           "linesCovered": 134,
           "linesTotal": 142
+        },
+        {
+          "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+          "shortSha": "18ab631",
+          "date": "2026-12-22T12:05:21.000Z",
+          "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 94.37,
+          "functionsPct": 100,
+          "branchesPct": 80.26,
+          "linesCovered": 134,
+          "linesTotal": 142
         }
       ],
       "src/core/codec.ts": [
@@ -8491,6 +8790,19 @@
           "branchesPct": 80.11,
           "linesCovered": 886,
           "linesTotal": 1052
+        },
+        {
+          "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+          "shortSha": "18ab631",
+          "date": "2026-12-22T12:05:21.000Z",
+          "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 84.18,
+          "functionsPct": 90.32,
+          "branchesPct": 79.94,
+          "linesCovered": 883,
+          "linesTotal": 1049
         }
       ],
       "src/core/index.ts": [
@@ -8525,6 +8837,19 @@
           "shortSha": "3652cde",
           "date": "2026-12-22T11:53:47.000Z",
           "message": "feat: add syntax-highlighted DecodedJsonEditor with Vim mode and inline codec decorations",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 5,
+          "linesTotal": 5
+        },
+        {
+          "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+          "shortSha": "18ab631",
+          "date": "2026-12-22T12:05:21.000Z",
+          "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
           "author": "Yongjhih Chen",
           "branch": "main",
           "linesPct": 100,
@@ -8573,6 +8898,19 @@
           "branchesPct": 75,
           "linesCovered": 109,
           "linesTotal": 119
+        },
+        {
+          "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+          "shortSha": "18ab631",
+          "date": "2026-12-22T12:05:21.000Z",
+          "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 91.6,
+          "functionsPct": 100,
+          "branchesPct": 75,
+          "linesCovered": 109,
+          "linesTotal": 119
         }
       ],
       "src/core/samples.ts": [
@@ -8614,6 +8952,19 @@
           "branchesPct": 100,
           "linesCovered": 141,
           "linesTotal": 141
+        },
+        {
+          "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+          "shortSha": "18ab631",
+          "date": "2026-12-22T12:05:21.000Z",
+          "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 141,
+          "linesTotal": 141
         }
       ],
       "src/i18n/translations.ts": [
@@ -8648,6 +8999,19 @@
           "shortSha": "3652cde",
           "date": "2026-12-22T11:53:47.000Z",
           "message": "feat: add syntax-highlighted DecodedJsonEditor with Vim mode and inline codec decorations",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 85.71,
+          "linesCovered": 363,
+          "linesTotal": 363
+        },
+        {
+          "sha": "18ab631852c6ec7d86e2325bf99ab0efe467f594",
+          "shortSha": "18ab631",
+          "date": "2026-12-22T12:05:21.000Z",
+          "message": "style: keep identical codec pill text across raw/decoded and distinguish by filled vs dashed style",
           "author": "Yongjhih Chen",
           "branch": "main",
           "linesPct": 100,

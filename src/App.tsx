@@ -67,32 +67,27 @@ import {
   type Locale,
 } from '@/i18n/translations';
 import { cn } from '@/lib/utils';
+import {
+  loadTabSessionSnapshot,
+  loadUiPreferences,
+  sanitizeJwtMetaForPersistence,
+  saveTabSessionSnapshot,
+  saveUiPreferences,
+  type InspectorMode,
+  type ThemeMode,
+} from '@/lib/persistence';
 
-type ThemeMode = 'light' | 'dark';
-
-function detectInitialTheme(): ThemeMode {
+function detectInitialTheme(saved?: ThemeMode): ThemeMode {
+  if (saved) return saved;
   if (typeof window === 'undefined') return 'light';
-  try {
-    const saved = window.localStorage.getItem('rejson-theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // Ignore restricted storage contexts
-  }
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches
     ? 'dark'
     : 'light';
 }
 
-function detectInitialLocale(): Locale {
+function detectInitialLocale(saved?: Locale): Locale {
+  if (saved) return saved;
   if (typeof window === 'undefined') return 'zh-TW';
-  try {
-    const saved = window.localStorage.getItem('rejson-locale');
-    if (saved === 'zh-TW' || saved === 'en' || saved === 'ja' || saved === 'ko') {
-      return saved;
-    }
-  } catch {
-    // Ignore restricted storage contexts
-  }
   return detectBrowserLocale();
 }
 
@@ -128,31 +123,72 @@ function collectAncestorIds(nodeId: string): string[] {
 }
 
 export default function App() {
+  const initialPrefs = useMemo(() => loadUiPreferences(), []);
+  const initialSession = useMemo(() => loadTabSessionSnapshot(), []);
+
+  const initialSampleId =
+    initialSession.sampleId &&
+    SAMPLE_PAYLOADS.some((s) => s.id === initialSession.sampleId)
+      ? initialSession.sampleId
+      : SAMPLE_PAYLOADS[0].id;
+  const initialSampleRaw =
+    SAMPLE_PAYLOADS.find((s) => s.id === initialSampleId)?.raw ??
+    SAMPLE_PAYLOADS[0].raw;
+  const initialRawJson = initialSession.rawJson ?? initialSampleRaw;
+  const initialMinB64 = initialPrefs.minBase64Length ?? 16;
+  const initialOverrides = initialSession.overrides ?? {};
+
   const isDesktop = useIsDesktop();
-  const [locale, setLocale] = useState<Locale>(detectInitialLocale);
-  const [theme, setTheme] = useState<ThemeMode>(detectInitialTheme);
-  const [vimEnabled, setVimEnabled] = useState<boolean>(false);
+  const [locale, setLocale] = useState<Locale>(() =>
+    detectInitialLocale(initialPrefs.locale)
+  );
+  const [theme, setTheme] = useState<ThemeMode>(() =>
+    detectInitialTheme(initialPrefs.theme)
+  );
+  const [vimEnabled, setVimEnabled] = useState<boolean>(
+    initialPrefs.vimEnabled ?? false
+  );
   const [vimMode, setVimMode] = useState<VimModeState>('normal');
-  const [sampleId, setSampleId] = useState<string>(SAMPLE_PAYLOADS[0].id);
-  const [rawJson, setRawJson] = useState<string>(SAMPLE_PAYLOADS[0].raw);
-  const [minBase64Length, setMinBase64Length] = useState<number>(16);
-  const [overrides, setOverrides] = useState<Record<string, CodecType>>({});
+  const [sampleId, setSampleId] = useState<string>(initialSampleId);
+  const [rawJson, setRawJson] = useState<string>(initialRawJson);
+  const [minBase64Length, setMinBase64Length] = useState<number>(initialMinB64);
+  const [overrides, setOverrides] =
+    useState<Record<string, CodecType>>(initialOverrides);
   const [dirtyIds, setDirtyIds] = useState<Set<string>>(() => new Set());
-  const [codecFilter, setCodecFilter] = useState<CodecFilter>('all');
-  const [inspectorMode, setInspectorMode] = useState<'editor' | 'tree'>('editor');
+  const [codecFilter, setCodecFilter] = useState<CodecFilter>(
+    initialSession.codecFilter ?? 'all'
+  );
+  const [inspectorMode, setInspectorMode] = useState<InspectorMode>(
+    initialPrefs.inspectorMode ?? 'editor'
+  );
+  const [selectedWrapperId, setSelectedWrapperId] = useState<string | null>(
+    initialSession.selectedWrapperId ?? null
+  );
   const [decodedDraft, setDecodedDraft] = useState<string>(() => {
-    const initial = parseJsonToAst(SAMPLE_PAYLOADS[0].raw);
-    return formatDecodedAstForEditor(initial.ast).text;
+    try {
+      const initial = parseJsonToAst(initialRawJson, {
+        minBase64Length: initialMinB64,
+        overrides: initialOverrides,
+        jwtMetaCache: initialSession.jwtMetaPublic,
+      });
+      return formatDecodedAstForEditor(initial.ast).text;
+    } catch {
+      return '';
+    }
   });
   const [decodedError, setDecodedError] = useState<string | null>(null);
-  const [splitPercent, setSplitPercent] = useState<number>(45);
+  const [splitPercent, setSplitPercent] = useState<number>(
+    initialPrefs.splitPercent ?? 45
+  );
   const [isDraggingSplit, setIsDraggingSplit] = useState<boolean>(false);
   const [liveStatus, setLiveStatus] = useState<string>('');
   const [copiedAction, setCopiedAction] = useState<'raw' | 'decoded' | null>(null);
   const [syncMs, setSyncMs] = useState<number>(0.2);
 
-  const jwtMetaCacheRef = useRef<Record<string, Partial<JwtMeta>>>({});
-  const isCustomRawRef = useRef<boolean>(false);
+  const jwtMetaCacheRef = useRef<Record<string, Partial<JwtMeta>>>(
+    initialSession.jwtMetaPublic ? { ...initialSession.jwtMetaPublic } : {}
+  );
+  const isCustomRawRef = useRef<boolean>(initialSession.isCustomRaw ?? false);
   const isDecodedEditSourceRef = useRef<boolean>(false);
   const commitSeqRef = useRef<number>(0);
   const isDraggingRef = useRef<boolean>(false);
@@ -165,23 +201,35 @@ export default function App() {
     LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-    try {
-      window.localStorage.setItem('rejson-theme', theme);
-    } catch {
-      // Ignore restricted storage environments
-    }
+    document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
   useEffect(() => {
     document.documentElement.lang = locale === 'zh-TW' ? 'zh-Hant' : locale;
-    try {
-      window.localStorage.setItem('rejson-locale', locale);
-    } catch {
-      // Ignore restricted storage environments
-    }
   }, [locale]);
+
+  useEffect(() => {
+    saveUiPreferences({
+      theme,
+      locale,
+      vimEnabled,
+      inspectorMode,
+      splitPercent,
+      minBase64Length,
+    });
+  }, [theme, locale, vimEnabled, inspectorMode, splitPercent, minBase64Length]);
+
+  useEffect(() => {
+    saveTabSessionSnapshot({
+      sampleId,
+      rawJson,
+      isCustomRaw: isCustomRawRef.current,
+      overrides,
+      codecFilter,
+      selectedWrapperId,
+      jwtMetaPublic: sanitizeJwtMetaForPersistence(jwtMetaCacheRef.current),
+    });
+  }, [sampleId, rawJson, overrides, codecFilter, selectedWrapperId]);
 
   const parsedResult = useMemo(() => {
     const start = performance.now();
@@ -203,9 +251,17 @@ export default function App() {
     }
   }, [rawJson, minBase64Length, overrides]);
 
-  const [lastValidAst, setLastValidAst] = useState<AstNode | null>(() =>
-    parseJsonToAst(SAMPLE_PAYLOADS[0].raw).ast
-  );
+  const [lastValidAst, setLastValidAst] = useState<AstNode | null>(() => {
+    try {
+      return parseJsonToAst(initialRawJson, {
+        minBase64Length: initialMinB64,
+        overrides: initialOverrides,
+        jwtMetaCache: initialSession.jwtMetaPublic,
+      }).ast;
+    } catch {
+      return parseJsonToAst(SAMPLE_PAYLOADS[0].raw).ast;
+    }
+  });
   const [lastValidIndent, setLastValidIndent] = useState<string | number | null>(2);
 
   useEffect(() => {
@@ -432,6 +488,7 @@ export default function App() {
     setOverrides({});
     setDirtyIds(new Set());
     setCodecFilter('all');
+    setSelectedWrapperId(null);
     setRawJson(found.raw);
   };
 
@@ -629,6 +686,8 @@ export default function App() {
             onOverrideCodec={handleOverrideCodec}
             overrideCount={Object.keys(overrides).length}
             onResetOverrides={() => setOverrides({})}
+            selectedWrapperId={selectedWrapperId}
+            onSelectWrapperId={setSelectedWrapperId}
             t={t}
           />
         ) : (

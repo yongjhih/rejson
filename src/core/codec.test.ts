@@ -16,6 +16,7 @@ import {
   SAMPLE_PAYLOADS,
 } from './index';
 import { detectBrowserLocale, LOCALES, TRANSLATIONS } from '../i18n/translations';
+import { sanitizeJwtMetaForPersistence } from '../lib/persistence';
 
 describe('base64 lossless codec', () => {
   it('preserves UTF-8 CJK text, padding, and URL-safe alphabet', () => {
@@ -310,5 +311,28 @@ describe('i18n coverage (zh-TW / en / ja / ko)', () => {
     expect(detectBrowserLocale('ja-JP')).toBe('ja');
     expect(detectBrowserLocale('ko-KR')).toBe('ko');
     expect(detectBrowserLocale('en-US')).toBe('en');
+  });
+});
+
+describe('session persistence safety', () => {
+  it('strips HS256 secrets from persisted JWT metadata while keeping mode and signature', () => {
+    const sanitized = sanitizeJwtMetaForPersistence({
+      '$.auth_token': {
+        signatureMode: 'hs256',
+        originalSignature: 'orig-sig',
+        signedSignature: 'signed-sig',
+        secret: 'super-sensitive-key',
+        originalAlg: 'HS256',
+        lastEncodedToken: 'h.p.s',
+      },
+    });
+    expect(sanitized['$.auth_token']).toEqual({
+      signatureMode: 'hs256',
+      originalSignature: 'orig-sig',
+      signedSignature: 'signed-sig',
+      originalAlg: 'HS256',
+      lastEncodedToken: 'h.p.s',
+    });
+    expect('secret' in sanitized['$.auth_token']).toBe(false);
   });
 });
