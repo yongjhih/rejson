@@ -466,5 +466,239 @@
         }
       }
     }
+  },
+  {
+    "commit": {
+      "sha": "3652cdee7f6f9fcbfa200a8ec0859b010f824165",
+      "shortSha": "3652cde",
+      "message": "feat: add syntax-highlighted DecodedJsonEditor with Vim mode and inline codec decorations",
+      "author": "Yongjhih Chen",
+      "date": "2026-12-22T11:53:47.000Z",
+      "branch": "main"
+    },
+    "summary": {
+      "lines": {
+        "total": 1822,
+        "covered": 1638,
+        "skipped": 184,
+        "pct": 89.9
+      },
+      "functions": {
+        "total": 44,
+        "covered": 41,
+        "skipped": 3,
+        "pct": 93.18
+      },
+      "branches": {
+        "total": 480,
+        "covered": 383,
+        "skipped": 97,
+        "pct": 79.79
+      }
+    },
+    "folderSummaries": {
+      "": {
+        "lines": {
+          "total": 1822,
+          "covered": 1638,
+          "skipped": 184,
+          "pct": 89.9
+        },
+        "functions": {
+          "total": 44,
+          "covered": 41,
+          "skipped": 3,
+          "pct": 93.18
+        },
+        "branches": {
+          "total": 480,
+          "covered": 383,
+          "skipped": 97,
+          "pct": 79.79
+        }
+      },
+      "src": {
+        "lines": {
+          "total": 1822,
+          "covered": 1638,
+          "skipped": 184,
+          "pct": 89.9
+        },
+        "functions": {
+          "total": 44,
+          "covered": 41,
+          "skipped": 3,
+          "pct": 93.18
+        },
+        "branches": {
+          "total": 480,
+          "covered": 383,
+          "skipped": 97,
+          "pct": 79.79
+        }
+      },
+      "src/core": {
+        "lines": {
+          "total": 1459,
+          "covered": 1275,
+          "skipped": 184,
+          "pct": 87.39
+        },
+        "functions": {
+          "total": 43,
+          "covered": 40,
+          "skipped": 3,
+          "pct": 93.02
+        },
+        "branches": {
+          "total": 473,
+          "covered": 377,
+          "skipped": 96,
+          "pct": 79.7
+        }
+      },
+      "src/i18n": {
+        "lines": {
+          "total": 363,
+          "covered": 363,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 1,
+          "covered": 1,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 7,
+          "covered": 6,
+          "skipped": 1,
+          "pct": 85.71
+        }
+      }
+    },
+    "fileSummaries": {
+      "src/core/base64.ts": {
+        "lines": {
+          "total": 142,
+          "covered": 134,
+          "skipped": 8,
+          "pct": 94.37
+        },
+        "functions": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 76,
+          "covered": 61,
+          "skipped": 15,
+          "pct": 80.26
+        }
+      },
+      "src/core/codec.ts": {
+        "lines": {
+          "total": 1052,
+          "covered": 886,
+          "skipped": 166,
+          "pct": 84.22
+        },
+        "functions": {
+          "total": 31,
+          "covered": 28,
+          "skipped": 3,
+          "pct": 90.32
+        },
+        "branches": {
+          "total": 352,
+          "covered": 282,
+          "skipped": 70,
+          "pct": 80.11
+        }
+      },
+      "src/core/index.ts": {
+        "lines": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/core/jwt.ts": {
+        "lines": {
+          "total": 119,
+          "covered": 109,
+          "skipped": 10,
+          "pct": 91.6
+        },
+        "functions": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 44,
+          "covered": 33,
+          "skipped": 11,
+          "pct": 75
+        }
+      },
+      "src/core/samples.ts": {
+        "lines": {
+          "total": 141,
+          "covered": 141,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 1,
+          "covered": 1,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 1,
+          "covered": 1,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/i18n/translations.ts": {
+        "lines": {
+          "total": 363,
+          "covered": 363,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 1,
+          "covered": 1,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 7,
+          "covered": 6,
+          "skipped": 1,
+          "pct": 85.71
+        }
+      }
+    }
   }
 ]

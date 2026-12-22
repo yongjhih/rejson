@@ -29,16 +29,13 @@ import {
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
 import { getCM, vim } from '@replit/codemirror-vim';
 import {
-  primerHighlightStyle,
-  registerVimWriteHandler,
-} from '@/components/codemirror-shared';
-import {
   AlertCircle,
   Eye,
   EyeOff,
   KeyRound,
   Lock,
   RotateCcw,
+  Unlock,
 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -46,12 +43,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { VimModeState } from '@/components/RawJsonEditor';
+import {
+  primerHighlightStyle,
+  registerVimWriteHandler,
+} from '@/components/codemirror-shared';
 import type {
   AstNode,
   CodecType,
   JwtSignStrategy,
+  PrimitiveAstNode,
   WrapperAstNode,
-  WrapperCodecType,
 } from '@/core/types';
 import type { DecodedLineAnnotation } from '@/core/codec';
 import type { TranslationStrings } from '@/i18n/translations';
@@ -74,40 +75,81 @@ interface DecodedJsonEditorProps {
   t: TranslationStrings;
 }
 
-class CodecBadgeWidget extends WidgetType {
-  readonly codec: WrapperCodecType;
-  readonly depth: number;
-  readonly metaText: string;
+interface WidgetStrings {
+  toRawTitle: string;
+  toDecodedTitle: string;
+}
 
-  constructor(codec: WrapperCodecType, depth: number, metaText: string) {
+function formatCodecShortLabel(codec: CodecType): string {
+  switch (codec) {
+    case 'escaped-json':
+      return 'Escaped JSON';
+    case 'base64url':
+      return 'Base64URL';
+    case 'base64':
+      return 'Base64';
+    case 'jwt':
+      return 'JWT';
+    default:
+      return 'Raw';
+  }
+}
+
+class CodecBadgeWidget extends WidgetType {
+  readonly annotation: DecodedLineAnnotation;
+  readonly strings: WidgetStrings;
+
+  constructor(annotation: DecodedLineAnnotation, strings: WidgetStrings) {
     super();
-    this.codec = codec;
-    this.depth = depth;
-    this.metaText = metaText;
+    this.annotation = annotation;
+    this.strings = strings;
   }
 
   eq(other: CodecBadgeWidget): boolean {
+    const a = this.annotation;
+    const b = other.annotation;
     return (
-      other.codec === this.codec &&
-      other.depth === this.depth &&
-      other.metaText === this.metaText
+      a.nodeId === b.nodeId &&
+      a.codec === b.codec &&
+      a.state === b.state &&
+      a.depth === b.depth &&
+      a.metaText === b.metaText &&
+      this.strings.toRawTitle === other.strings.toRawTitle &&
+      this.strings.toDecodedTitle === other.strings.toDecodedTitle
     );
   }
 
   toDOM(): HTMLElement {
-    const span = document.createElement('span');
-    span.className = `cm-codec-pill cm-codec-pill-${this.codec === 'escaped-json' ? 'json' : this.codec === 'jwt' ? 'jwt' : 'b64'}`;
-    const label =
-      this.codec === 'escaped-json'
-        ? 'Escaped JSON'
-        : this.codec === 'base64url'
-          ? 'Base64URL'
-          : this.codec === 'base64'
-            ? 'Base64'
-            : 'JWT';
-    span.textContent = `${label} · D${this.depth} · ${this.metaText}`;
-    span.setAttribute('aria-hidden', 'true');
-    return span;
+    const ann = this.annotation;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.rejsonToggleId = ann.nodeId;
+    btn.dataset.rejsonToggleState = ann.state;
+
+    const tone =
+      ann.state === 'raw'
+        ? 'raw'
+        : ann.codec === 'escaped-json'
+          ? 'json'
+          : ann.codec === 'jwt'
+            ? 'jwt'
+            : 'b64';
+    btn.className = `cm-codec-pill cm-codec-pill-${tone}`;
+
+    const codecLabel = formatCodecShortLabel(ann.codec);
+    if (ann.state === 'raw') {
+      btn.textContent = `RAW (${codecLabel}) ⇄ Decoded`;
+      btn.title = this.strings.toDecodedTitle;
+      btn.setAttribute('aria-label', `${ann.path}: ${this.strings.toDecodedTitle}`);
+      btn.setAttribute('aria-pressed', 'true');
+    } else {
+      btn.textContent = `${codecLabel} · D${ann.depth} · ${ann.metaText} ⇄ Raw`;
+      btn.title = this.strings.toRawTitle;
+      btn.setAttribute('aria-label', `${ann.path}: ${this.strings.toRawTitle}`);
+      btn.setAttribute('aria-pressed', 'false');
+    }
+
+    return btn;
   }
 
   ignoreEvent(): boolean {
@@ -115,22 +157,29 @@ class CodecBadgeWidget extends WidgetType {
   }
 }
 
-const setAnnotationsEffect = StateEffect.define<DecodedLineAnnotation[]>();
+interface AnnotationPayload {
+  annotations: DecodedLineAnnotation[];
+  strings: WidgetStrings;
+}
+
+const setAnnotationsEffect = StateEffect.define<AnnotationPayload>();
 
 function buildAnnotationDecorations(
   doc: EditorState['doc'],
-  annotations: DecodedLineAnnotation[]
+  payload: AnnotationPayload
 ): DecorationSet {
   const lineDepth = new Map<number, number>();
   const lineWidget = new Map<number, DecodedLineAnnotation>();
 
-  for (const ann of annotations) {
-    const clampedDepth = Math.min(Math.max(ann.depth, 1), 3);
-    for (let ln = ann.line; ln <= ann.endLine; ln++) {
-      if (ln >= 1 && ln <= doc.lines) {
-        const prev = lineDepth.get(ln) ?? 0;
-        if (clampedDepth > prev) {
-          lineDepth.set(ln, clampedDepth);
+  for (const ann of payload.annotations) {
+    if (ann.state === 'decoded') {
+      const clampedDepth = Math.min(Math.max(ann.depth, 1), 3);
+      for (let ln = ann.line; ln <= ann.endLine; ln++) {
+        if (ln >= 1 && ln <= doc.lines) {
+          const prev = lineDepth.get(ln) ?? 0;
+          if (clampedDepth > prev) {
+            lineDepth.set(ln, clampedDepth);
+          }
         }
       }
     }
@@ -159,11 +208,7 @@ function buildAnnotationDecorations(
         lineInfo.to,
         lineInfo.to,
         Decoration.widget({
-          widget: new CodecBadgeWidget(
-            widgetAnn.codec,
-            widgetAnn.depth,
-            widgetAnn.metaText
-          ),
+          widget: new CodecBadgeWidget(widgetAnn, payload.strings),
           side: 1,
         })
       );
@@ -187,16 +232,22 @@ const annotationsField = StateField.define<DecorationSet>({
   provide: (f) => EditorView.decorations.from(f),
 });
 
-function collectWrapperNodes(node: AstNode, out: WrapperAstNode[] = []): WrapperAstNode[] {
+type BarChipNode =
+  | { kind: 'wrapper'; node: WrapperAstNode }
+  | { kind: 'locked-raw'; node: PrimitiveAstNode };
+
+function collectBarChipNodes(node: AstNode, out: BarChipNode[] = []): BarChipNode[] {
   if (node.kind === 'object') {
-    for (const e of node.entries) collectWrapperNodes(e.node, out);
+    for (const e of node.entries) collectBarChipNodes(e.node, out);
   } else if (node.kind === 'array') {
-    for (const item of node.items) collectWrapperNodes(item, out);
+    for (const item of node.items) collectBarChipNodes(item, out);
   } else if (node.kind === 'wrapper') {
-    out.push(node);
-    if (node.child) collectWrapperNodes(node.child, out);
-    if (node.jwtHeader) collectWrapperNodes(node.jwtHeader, out);
-    if (node.jwtPayload) collectWrapperNodes(node.jwtPayload, out);
+    out.push({ kind: 'wrapper', node });
+    if (node.child) collectBarChipNodes(node.child, out);
+    if (node.jwtHeader) collectBarChipNodes(node.jwtHeader, out);
+    if (node.jwtPayload) collectBarChipNodes(node.jwtPayload, out);
+  } else if (node.kind === 'primitive' && node.lockedRaw) {
+    out.push({ kind: 'locked-raw', node });
   }
   return out;
 }
@@ -224,28 +275,44 @@ export function DecodedJsonEditor({
   const onChangeRef = useRef(onChange);
   const onVimModeChangeRef = useRef(onVimModeChange);
   const onFormatRef = useRef(onFormatRequest);
+  const onOverrideCodecRef = useRef(onOverrideCodec);
+  const annotationsMapRef = useRef<Map<string, DecodedLineAnnotation>>(new Map());
   const isExternalSyncRef = useRef(false);
 
-  const [selectedWrapperId, setSelectedWrapperId] = useState<string | null>(null);
+  const [selectedChipId, setSelectedChipId] = useState<string | null>(null);
   const [revealSecret, setRevealSecret] = useState<boolean>(false);
 
   onChangeRef.current = onChange;
   onVimModeChangeRef.current = onVimModeChange;
   onFormatRef.current = onFormatRequest;
+  onOverrideCodecRef.current = onOverrideCodec;
 
-  const wrappers = useMemo(() => collectWrapperNodes(ast), [ast]);
+  const chipNodes = useMemo(() => collectBarChipNodes(ast), [ast]);
   const annotationById = useMemo(
     () => new Map(annotations.map((a) => [a.nodeId, a])),
     [annotations]
   );
+  annotationsMapRef.current = annotationById;
 
-  const activeWrapper = useMemo(() => {
-    if (selectedWrapperId) {
-      const found = wrappers.find((w) => w.id === selectedWrapperId);
+  const widgetStrings = useMemo<WidgetStrings>(
+    () => ({
+      toRawTitle: t.clickToSwitchRaw,
+      toDecodedTitle: t.clickToSwitchDecoded,
+    }),
+    [t.clickToSwitchRaw, t.clickToSwitchDecoded]
+  );
+
+  const activeChip = useMemo(() => {
+    if (selectedChipId) {
+      const found = chipNodes.find((c) => c.node.id === selectedChipId);
       if (found) return found;
     }
-    return wrappers.find((w) => w.codec === 'jwt') ?? wrappers[0] ?? null;
-  }, [wrappers, selectedWrapperId]);
+    return (
+      chipNodes.find((c) => c.kind === 'wrapper' && c.node.codec === 'jwt') ??
+      chipNodes[0] ??
+      null
+    );
+  }, [chipNodes, selectedChipId]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -293,14 +360,16 @@ export function DecodedJsonEditor({
     const unregisterWrite = registerVimWriteHandler(view, () =>
       onFormatRef.current()
     );
-    view.dispatch({ effects: setAnnotationsEffect.of(annotations) });
+    view.dispatch({
+      effects: setAnnotationsEffect.of({ annotations, strings: widgetStrings }),
+    });
 
     return () => {
       unregisterWrite();
       view.destroy();
       viewRef.current = null;
     };
-    // Initialize CodeMirror once; value, annotations, vimEnabled, and ariaLabel sync below
+    // Initialize CodeMirror once; dynamic props sync via dedicated effects below
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -345,22 +414,23 @@ export function DecodedJsonEditor({
     const view = viewRef.current;
     if (!view) return;
     const current = view.state.doc.toString();
+    const payload: AnnotationPayload = { annotations, strings: widgetStrings };
     if (current !== value) {
       isExternalSyncRef.current = true;
       const head = Math.min(view.state.selection.main.head, value.length);
       view.dispatch({
         changes: { from: 0, to: current.length, insert: value },
         selection: { anchor: head },
-        effects: setAnnotationsEffect.of(annotations),
+        effects: setAnnotationsEffect.of(payload),
       });
       isExternalSyncRef.current = false;
     } else {
-      view.dispatch({ effects: setAnnotationsEffect.of(annotations) });
+      view.dispatch({ effects: setAnnotationsEffect.of(payload) });
     }
-  }, [value, annotations]);
+  }, [value, annotations, widgetStrings]);
 
-  const jumpToWrapper = (nodeId: string) => {
-    setSelectedWrapperId(nodeId);
+  const jumpToNode = (nodeId: string) => {
+    setSelectedChipId(nodeId);
     const ann = annotationById.get(nodeId);
     const view = viewRef.current;
     if (!ann || !view) return;
@@ -373,29 +443,51 @@ export function DecodedJsonEditor({
     view.focus();
   };
 
+  const handleToggleChipMode = (chip: BarChipNode) => {
+    if (chip.kind === 'locked-raw') {
+      onOverrideCodec(chip.node.id, null);
+    } else {
+      onOverrideCodec(chip.node.id, 'raw', chip.node.rawValue);
+    }
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      {/* Compact Wrapper Jump & JWT Strategy Bar */}
-      {(wrappers.length > 0 || overrideCount > 0) && (
+      {/* Compact Wrapper Jump, Raw/Decoded Toggle & JWT Strategy Bar */}
+      {(chipNodes.length > 0 || overrideCount > 0) && (
         <div className="flex shrink-0 flex-col gap-1.5 border-b border-border bg-muted/60 px-3 py-1.5">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex flex-wrap items-center gap-1">
-              {wrappers.map((w) => {
-                const isSelected = activeWrapper?.id === w.id;
-                const badgeTone =
-                  w.codec === 'escaped-json'
+              {chipNodes.map((chip) => {
+                const isSelected = activeChip?.node.id === chip.node.id;
+                const isRaw = chip.kind === 'locked-raw';
+                const badgeTone = isRaw
+                  ? 'border-border border-dashed bg-muted text-muted-foreground'
+                  : chip.node.codec === 'escaped-json'
                     ? 'border-codec-json-border bg-codec-json-bg text-codec-json'
-                    : w.codec === 'jwt'
+                    : chip.node.codec === 'jwt'
                       ? 'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt'
                       : 'border-codec-b64-border bg-codec-b64-bg text-codec-b64';
-                const shortName = w.path.replace(/^\$\./, '');
+                const shortName = chip.node.path.replace(/^\$\./, '');
                 return (
                   <button
-                    key={w.id}
+                    key={chip.node.id}
                     type="button"
                     aria-pressed={isSelected}
-                    onClick={() => jumpToWrapper(w.id)}
-                    title={`${t.jumpToWrapper}: ${w.path}`}
+                    onClick={() => {
+                      if (isSelected) {
+                        handleToggleChipMode(chip);
+                      } else {
+                        jumpToNode(chip.node.id);
+                      }
+                    }}
+                    title={
+                      isSelected
+                        ? isRaw
+                          ? t.clickToSwitchDecoded
+                          : t.clickToSwitchRaw
+                        : `${t.jumpToWrapper}: ${chip.node.path}`
+                    }
                     className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <Badge
@@ -406,7 +498,7 @@ export function DecodedJsonEditor({
                         isSelected && 'ring-2 ring-ring/50 font-semibold'
                       )}
                     >
-                      {shortName} · D{w.depth + 1}
+                      {shortName} · {isRaw ? 'RAW' : `D${chip.node.depth + 1}`}
                     </Badge>
                   </button>
                 );
@@ -414,18 +506,28 @@ export function DecodedJsonEditor({
             </div>
 
             <div className="flex items-center gap-1">
-              {activeWrapper && (
+              {activeChip && (
                 <Button
                   variant="outline"
                   size="xs"
-                  onClick={() =>
-                    onOverrideCodec(activeWrapper.id, 'raw', activeWrapper.rawValue)
+                  onClick={() => handleToggleChipMode(activeChip)}
+                  aria-label={
+                    activeChip.kind === 'locked-raw'
+                      ? `${t.unlockAuto} (${activeChip.node.path})`
+                      : `${t.lockAsRaw} (${activeChip.node.path})`
                   }
-                  aria-label={`${t.lockAsRaw} (${activeWrapper.path})`}
-                  title={t.lockAsRaw}
+                  title={
+                    activeChip.kind === 'locked-raw' ? t.unlockAuto : t.lockAsRaw
+                  }
                 >
-                  <Lock data-icon="inline-start" />
-                  <span className="hidden sm:inline">{t.lockAsRaw}</span>
+                  {activeChip.kind === 'locked-raw' ? (
+                    <Unlock data-icon="inline-start" />
+                  ) : (
+                    <Lock data-icon="inline-start" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {activeChip.kind === 'locked-raw' ? t.unlockAuto : t.lockAsRaw}
+                  </span>
                 </Button>
               )}
 
@@ -444,59 +546,61 @@ export function DecodedJsonEditor({
             </div>
           </div>
 
-          {activeWrapper?.codec === 'jwt' && activeWrapper.jwtMeta && (
-            <div className="flex flex-wrap items-center gap-2 border-t border-border/80 pt-1.5">
-              <span className="flex items-center gap-1 font-mono text-[11px] font-semibold text-foreground">
-                <KeyRound className="size-3 text-codec-jwt" />
-                {activeWrapper.path.replace(/^\$\./, '')}
-              </span>
+          {activeChip?.kind === 'wrapper' &&
+            activeChip.node.codec === 'jwt' &&
+            activeChip.node.jwtMeta && (
+              <div className="flex flex-wrap items-center gap-2 border-t border-border/80 pt-1.5">
+                <span className="flex items-center gap-1 font-mono text-[11px] font-semibold text-foreground">
+                  <KeyRound className="size-3 text-codec-jwt" />
+                  {activeChip.node.path.replace(/^\$\./, '')}
+                </span>
 
-              <ToggleGroup
-                variant="outline"
-                size="sm"
-                spacing={0}
-                value={[activeWrapper.jwtMeta.signatureMode]}
-                onValueChange={(vals) => {
-                  const next = vals[0] as JwtSignStrategy | undefined;
-                  if (next) onJwtStrategyChange(activeWrapper.id, next);
-                }}
-              >
-                <ToggleGroupItem value="keep" className="h-6 px-2 text-[11px]">
-                  {t.jwtKeepSig}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="none" className="h-6 px-2 text-[11px]">
-                  {t.jwtClearNone}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="hs256" className="h-6 px-2 text-[11px]">
-                  {t.jwtResignHs256}
-                </ToggleGroupItem>
-              </ToggleGroup>
+                <ToggleGroup
+                  variant="outline"
+                  size="sm"
+                  spacing={0}
+                  value={[activeChip.node.jwtMeta.signatureMode]}
+                  onValueChange={(vals) => {
+                    const next = vals[0] as JwtSignStrategy | undefined;
+                    if (next) onJwtStrategyChange(activeChip.node.id, next);
+                  }}
+                >
+                  <ToggleGroupItem value="keep" className="h-6 px-2 text-[11px]">
+                    {t.jwtKeepSig}
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="none" className="h-6 px-2 text-[11px]">
+                    {t.jwtClearNone}
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="hs256" className="h-6 px-2 text-[11px]">
+                    {t.jwtResignHs256}
+                  </ToggleGroupItem>
+                </ToggleGroup>
 
-              {activeWrapper.jwtMeta.signatureMode === 'hs256' && (
-                <div className="flex min-w-44 flex-1 items-center gap-1">
-                  <Input
-                    type={revealSecret ? 'text' : 'password'}
-                    value={activeWrapper.jwtMeta.secret}
-                    onChange={(e) =>
-                      onJwtSecretChange(activeWrapper.id, e.target.value)
-                    }
-                    placeholder={t.jwtSecretPlaceholder}
-                    aria-label={`${t.jwtSecretPlaceholder} (${activeWrapper.path})`}
-                    className="h-6 flex-1 bg-background font-mono text-[11px]"
-                  />
-                  <Button
-                    variant="outline"
-                    size="icon-xs"
-                    onClick={() => setRevealSecret((v) => !v)}
-                    aria-label={revealSecret ? t.hideSecret : t.showSecret}
-                    title={revealSecret ? t.hideSecret : t.showSecret}
-                  >
-                    {revealSecret ? <EyeOff /> : <Eye />}
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
+                {activeChip.node.jwtMeta.signatureMode === 'hs256' && (
+                  <div className="flex min-w-44 flex-1 items-center gap-1">
+                    <Input
+                      type={revealSecret ? 'text' : 'password'}
+                      value={activeChip.node.jwtMeta.secret}
+                      onChange={(e) =>
+                        onJwtSecretChange(activeChip.node.id, e.target.value)
+                      }
+                      placeholder={t.jwtSecretPlaceholder}
+                      aria-label={`${t.jwtSecretPlaceholder} (${activeChip.node.path})`}
+                      className="h-6 flex-1 bg-background font-mono text-[11px]"
+                    />
+                    <Button
+                      variant="outline"
+                      size="icon-xs"
+                      onClick={() => setRevealSecret((v) => !v)}
+                      aria-label={revealSecret ? t.hideSecret : t.showSecret}
+                      title={revealSecret ? t.hideSecret : t.showSecret}
+                    >
+                      {revealSecret ? <EyeOff /> : <Eye />}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
         </div>
       )}
 
@@ -513,6 +617,29 @@ export function DecodedJsonEditor({
 
       <div
         ref={containerRef}
+        onMouseDown={(e) => {
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('[data-rejson-toggle-id]')) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+        onClick={(e) => {
+          const target = e.target as HTMLElement | null;
+          const btn = target?.closest<HTMLButtonElement>('[data-rejson-toggle-id]');
+          if (!btn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const nodeId = btn.dataset.rejsonToggleId;
+          const currentState = btn.dataset.rejsonToggleState;
+          if (!nodeId) return;
+          const ann = annotationsMapRef.current.get(nodeId);
+          if (currentState === 'raw') {
+            onOverrideCodecRef.current(nodeId, null);
+          } else {
+            onOverrideCodecRef.current(nodeId, 'raw', ann?.rawValue);
+          }
+        }}
         className="rejson-cm-host min-h-0 flex-1 overflow-hidden focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring"
       />
     </div>

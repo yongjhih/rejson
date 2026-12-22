@@ -297,17 +297,32 @@
 }
 
 .rejson-cm-host .cm-codec-pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-left: 10px;
-  padding: 0 6px;
+  padding: 0 7px;
   border-radius: 4px;
   border: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.6;
   vertical-align: middle;
   user-select: none;
+  cursor: pointer;
+  transition: filter 140ms ease, box-shadow 140ms ease;
+}
+.rejson-cm-host .cm-codec-pill:hover {
+  filter: brightness(0.95);
+  box-shadow: 0 0 0 1px currentColor;
+}
+.dark .rejson-cm-host .cm-codec-pill:hover {
+  filter: brightness(1.15);
+}
+.rejson-cm-host .cm-codec-pill:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 .rejson-cm-host .cm-codec-pill-json {
   color: var(--codec-json);
@@ -323,6 +338,12 @@
   color: var(--codec-jwt);
   background-color: var(--codec-jwt-bg);
   border-color: var(--codec-jwt-border);
+}
+.rejson-cm-host .cm-codec-pill-raw {
+  color: var(--muted-foreground);
+  background-color: var(--muted);
+  border-color: var(--border);
+  border-style: dashed;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -242,7 +242,22 @@ describe('recursive AST lossless round-trip and patching', () => {
     const parsed = parseJsonToAst(webhook.raw);
     const formatted = formatDecodedAstForEditor(parsed.ast);
     expect(formatted.annotations.length).toBe(5);
-    expect(formatted.annotations.some((a) => a.codec === 'jwt' && a.depth === 3)).toBe(true);
+    expect(
+      formatted.annotations.some(
+        (a) => a.codec === 'jwt' && a.depth === 3 && a.state === 'decoded'
+      )
+    ).toBe(true);
+
+    // Locked-raw nodes also emit clickable 'raw' annotations for inline raw <-> decoded toggling
+    const lockedParsed = parseJsonToAst(webhook.raw, {
+      overrides: { '$.auth_token': 'raw' },
+    });
+    const lockedFormatted = formatDecodedAstForEditor(lockedParsed.ast);
+    expect(
+      lockedFormatted.annotations.some(
+        (a) => a.path === '$.auth_token' && a.state === 'raw' && a.codec === 'jwt'
+      )
+    ).toBe(true);
 
     const decodedObj = JSON.parse(formatted.text) as {
       envelope: {

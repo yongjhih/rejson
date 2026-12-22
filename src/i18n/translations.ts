@@ -30,6 +30,8 @@ export interface TranslationStrings {
   viewTree: string;
   decodedInvalidBanner: string;
   jumpToWrapper: string;
+  clickToSwitchRaw: string;
+  clickToSwitchDecoded: string;
   validJson: string;
   invalidJson: string;
   depthLabel: string;
@@ -117,6 +119,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     viewTree: '樹狀',
     decodedInvalidBanner: '右側解碼 JSON 語法尚未完整，請修正後將自動無損反向編碼回左側。',
     jumpToWrapper: '跳至編碼區段',
+    clickToSwitchRaw: '點擊切換為 Raw 原始字串',
+    clickToSwitchDecoded: '點擊切換回 Decoded 解碼展開',
     validJson: 'JSON 格式正確',
     invalidJson: 'JSON 語法錯誤',
     depthLabel: '深度',
@@ -202,6 +206,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     viewTree: 'Tree',
     decodedInvalidBanner: 'Decoded JSON has a syntax error. Fix it to resume lossless reverse-encoding.',
     jumpToWrapper: 'Jump to wrapper',
+    clickToSwitchRaw: 'Click to switch to Raw string',
+    clickToSwitchDecoded: 'Click to switch back to Decoded view',
     validJson: 'Valid JSON',
     invalidJson: 'Invalid JSON',
     depthLabel: 'Depth',
@@ -287,6 +293,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     viewTree: 'ツリー',
     decodedInvalidBanner: 'デコード側 JSON に構文エラーがあります。修正すると左側へ自動再エンコードされます。',
     jumpToWrapper: 'ラッパーへ移動',
+    clickToSwitchRaw: 'クリックで Raw 文字列に切替',
+    clickToSwitchDecoded: 'クリックで Decoded 展開に戻す',
     validJson: '有効な JSON',
     invalidJson: 'JSON 構文エラー',
     depthLabel: '深度',
@@ -372,6 +380,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     viewTree: '트리',
     decodedInvalidBanner: '디코드 JSON에 문법 오류가 있습니다. 수정하면 왼쪽으로 무손실 역인코딩이 재개됩니다.',
     jumpToWrapper: '래퍼로 이동',
+    clickToSwitchRaw: '클릭하여 Raw 원본 문자열로 전환',
+    clickToSwitchDecoded: '클릭하여 Decoded 디코드 보기로 전환',
     validJson: '유효한 JSON',
     invalidJson: 'JSON 문법 오류',
     depthLabel: '깊이',

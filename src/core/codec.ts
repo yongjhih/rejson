@@ -635,7 +635,9 @@ export interface DecodedLineAnnotation {
   line: number; // 1-based line number in formatted decoded JSON
   nodeId: string;
   path: string;
-  codec: WrapperCodecType;
+  codec: CodecType;
+  state: 'decoded' | 'raw';
+  rawValue: string;
   depth: number;
   metaText: string;
   endLine: number;
@@ -689,7 +691,21 @@ export function formatDecodedAstForEditor(root: AstNode): {
     trailingComma: string
   ): void {
     if (node.kind === 'primitive') {
+      const lineNumber = lines.length + 1;
       lines.push(`${indentStr(level)}${prefix}${JSON.stringify(node.value)}${trailingComma}`);
+      if (node.lockedRaw && typeof node.value === 'string') {
+        annotations.push({
+          line: lineNumber,
+          endLine: lineNumber,
+          nodeId: node.id,
+          path: node.path,
+          codec: node.detectedCodec ?? 'raw',
+          state: 'raw',
+          rawValue: node.value,
+          depth: node.depth,
+          metaText: 'raw',
+        });
+      }
       return;
     }
 
@@ -722,6 +738,8 @@ export function formatDecodedAstForEditor(root: AstNode): {
         nodeId: node.id,
         path: node.path,
         codec: node.codec,
+        state: 'decoded',
+        rawValue: node.rawValue,
         depth: node.depth + 1,
         metaText: describeWrapper(node),
       });
