@@ -1,0 +1,14 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const cliBundle = path.resolve(__dirname, '../dist/cli.mjs');
+
+if (!fs.existsSync(cliBundle)) {
+  console.error('Error: dist/cli.mjs not found. Run `npm run build:cli` first.');
+  process.exit(1);
+}
+
+await import(pathToFileURL(cliBundle).href);

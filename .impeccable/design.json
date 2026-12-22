@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T11:36:00Z",
+  "title": "Design System: rejson",
+  "extensions": {
+    "colorMeta": {
+      "primer-blue-light": {
+        "role": "primary",
+        "displayName": "Primer Action Blue (Light)",
+        "canonical": "#0969da",
+        "tonalRamp": ["#031b38", "#053063", "#074999", "#0969da", "#2f81f7", "#58a6ff", "#a5d6ff", "#ddf4ff"]
+      },
+      "primer-blue-dark": {
+        "role": "primary",
+        "displayName": "Primer Action Blue (Dark Fill)",
+        "canonical": "#1f6feb",
+        "tonalRamp": ["#051d4d", "#0c2d6b", "#1158c7", "#1f6feb", "#388bfd", "#58a6ff", "#79c0ff", "#cae8ff"]
+      },
+      "codec-json-light": {
+        "role": "secondary",
+        "displayName": "Escaped JSON Green",
+        "canonical": "#1a7f37",
+        "tonalRamp": ["#04260f", "#0d441d", "#116329", "#1a7f37", "#2da44e", "#4ac26b", "#82e596", "#dafbe1"]
+      },
+      "codec-b64-light": {
+        "role": "secondary",
+        "displayName": "Base64 Attention Amber",
+        "canonical": "#9a6700",
+        "tonalRamp": ["#3b2300", "#5e3800", "#7d4e00", "#9a6700", "#bf8700", "#d4a72c", "#eac54f", "#fff8c5"]
+      },
+      "codec-jwt-light": {
+        "role": "secondary",
+        "displayName": "JWT Crimson",
+        "canonical": "#cf222e",
+        "tonalRamp": ["#4c0008", "#82071e", "#a40e26", "#cf222e", "#fa4549", "#ff8182", "#ffb1b0", "#ffebe9"]
+      },
+      "codec-dirty-light": {
+        "role": "secondary",
+        "displayName": "Mutation Violet",
+        "canonical": "#8250df",
+        "tonalRamp": ["#271052", "#46238a", "#6639ba", "#8250df", "#a475f9", "#c297ff", "#d8b9ff", "#fbefff"]
+      },
+      "canvas-light": {
+        "role": "neutral",
+        "displayName": "Primer Canvas Light",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#1f2328", "#424a53", "#59636e", "#6e7781", "#afb8c1", "#d0d7de", "#f6f8fa", "#ffffff"]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Primer Canvas Dark",
+        "canonical": "#0d1117",
+        "tonalRamp": ["#010409", "#0d1117", "#161b22", "#21262d", "#30363d", "#6e7681", "#8b949e", "#e6edf3"]
+      }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Brand Title", "purpose": "Top Primer header brand mark." },
+      "body": { "displayName": "UI Body", "purpose": "Menus, labels, alerts, and multilingual copy (zh-TW/EN/JA/KO)." },
+      "code": { "displayName": "Code Editor", "purpose": "CodeMirror 6 raw JSON source with tabular line numbers." },
+      "label": { "displayName": "Pane Label", "purpose": "Pane headers and primary tree keys (12px)." },
+      "meta": { "displayName": "Metadata Readout", "purpose": "Lossless encoding metadata, byte size, and status bar telemetry (11px)." },
+      "micro": { "displayName": "Codec Badge", "purpose": "Compact codec, depth, and dirty badges (10px)." }
+    },
+    "shadows": [
+      { "name": "overlay-popover", "value": "0 4px 12px rgba(31, 35, 40, 0.12)", "purpose": "Transient portal menus, selects, and popovers only." }
+    ],
+    "motion": [
+      { "name": "state-fast", "value": "150ms cubic-bezier(0.2, 0, 0, 1)", "purpose": "Button, toggle, and focus state transitions." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action button used for Copy Raw JSON and active VIM mode toggle.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Copy Raw JSON</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; background: var(--primary, #0969da); color: var(--primary-foreground, #ffffff); font: 500 12px/1 Geist Variable, -apple-system, sans-serif; cursor: pointer; transition: opacity 150ms ease; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:focus-visible { outline: 2px solid var(--ring, #0969da); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Toolbar Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action button for Format, Minify, Copy Decoded, and Theme Toggle.",
+      "html": "<button type=\"button\" class=\"ds-btn-outline\">Format</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--border, #d0d7de); border-radius: 6px; background: var(--background, #ffffff); color: var(--foreground, #1f2328); font: 500 12px/1 Geist Variable, -apple-system, sans-serif; cursor: pointer; transition: background 150ms ease; } .ds-btn-outline:hover { background: var(--accent, #eaeef2); } .ds-btn-outline:focus-visible { outline: 2px solid var(--ring, #0969da); outline-offset: 2px; }"
+    },
+    {
+      "name": "Codec Semantic Badges",
+      "kind": "chip",
+      "refersTo": "badge-jwt",
+      "description": "Dual-cue codec badges distinguishing Escaped JSON, Base64URL, JWT, and Modified state.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge ds-json\">Escaped JSON · D1</span><span class=\"ds-badge ds-b64\">Base64URL · D2</span><span class=\"ds-badge ds-jwt\">JWT · HS256</span><span class=\"ds-badge ds-dirty\">edited</span></div>",
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 6px; } .ds-badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; border: 1px solid; font: 600 10px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; } .ds-json { color: var(--codec-json, #1a7f37); background: var(--codec-json-bg, #dafbe1); border-color: var(--codec-json-border, #82e596); } .ds-b64 { color: var(--codec-b64, #9a6700); background: var(--codec-b64-bg, #fff8c5); border-color: var(--codec-b64-border, #e3b341); } .ds-jwt { color: var(--codec-jwt, #cf222e); background: var(--codec-jwt-bg, #ffebe9); border-color: var(--codec-jwt-border, #ff8182); } .ds-dirty { color: var(--codec-dirty, #8250df); background: var(--codec-dirty-bg, #fbefff); border-color: var(--codec-dirty-border, #d8b9ff); }"
+    },
+    {
+      "name": "Leaf Value Input",
+      "kind": "input",
+      "refersTo": "input-leaf",
+      "description": "Inline monospace editor for string, number, and null leaf nodes inside the recursive tree.",
+      "html": "<input class=\"ds-input\" value=\"billing_operator\" aria-label=\"role value\" />",
+      "css": ".ds-input { height: 28px; width: 220px; padding: 4px 8px; border: 1px solid var(--input, #d0d7de); border-radius: 6px; background: var(--background, #ffffff); color: var(--foreground, #1f2328); font: 400 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; } .ds-input:focus-visible { outline: none; border-color: var(--ring, #0969da); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring, #0969da) 25%, transparent); }"
+    },
+    {
+      "name": "Recursive Wrapper Strata Card",
+      "kind": "custom",
+      "description": "Depth-stepped Primer container wrapping an unwrapped Escaped JSON, Base64, or JWT node.",
+      "html": "<div class=\"ds-strata\"><div class=\"ds-strata-head\"><strong>access_token</strong><span class=\"ds-strata-tag\">JWT · D3</span></div><div class=\"ds-strata-meta\">HS256 Signed · sig: 40OVEP3W…</div></div>",
+      "css": ".ds-strata { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--border, #d0d7de); border-radius: 6px; background: var(--strata-1, #f6f8fa); color: var(--foreground, #1f2328); font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; } .ds-strata-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-strata-tag { padding: 2px 6px; border-radius: 999px; border: 1px solid var(--codec-jwt-border, #ff8182); background: var(--codec-jwt-bg, #ffebe9); color: var(--codec-jwt, #cf222e); font-size: 10px; font-weight: 600; } .ds-strata-meta { font-size: 11px; color: var(--muted-foreground, #59636e); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calibrated Primer Strata Workbench",
+    "overview": "rejson is a zero-backend developer tool built in the visual grammar of GitHub Primer and implemented strictly through shadcn/ui (Base UI base-nova) semantic tokens. Recursive encoding depth is communicated through stepped tonal surface strata paired with color-coded semantic codec badges and structural metadata pills.",
+    "keyCharacteristics": [
+      "Authentic GitHub Primer light and dark canvases with 1px hairline borders.",
+      "Stepped tonal depth strata (strata-0 to strata-3) without thick colored left-border stripes.",
+      "High-contrast semantic codec roles separating Escaped JSON, Base64/URL, JWT, and Modified states.",
+      "Full WCAG 2.1 AA contrast compliance across both light and dark themes."
+    ],
+    "rules": [
+      {
+        "name": "The Action-Color Discipline Rule",
+        "body": "Saturated blue (--primary) appears exclusively on actionable primary buttons, active toggles, active selections, and focus rings—never on decorative containers or passive headings.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Cue State Rule",
+        "body": "Every codec type, JWT signing strategy, raw-lock state, and edit state carries an explicit textual badge alongside its semantic hue so information remains legible in monochrome or color-vision deficiency.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Numerals Rule",
+        "body": "Every numeric counter, line gutter, byte readout, depth marker, and millisecond timing uses tabular-nums so live updates never cause horizontal layout jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Strata-Not-Shadow Rule",
+        "body": "Convey recursive nesting through subtle stepped background tints and 1px hairline borders—never stacked drop shadows or colored border-left stripes thicker than 1px.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use semantic CSS variables so Light and Dark Primer themes stay automatically synchronized.",
+      "Do wrap all Base UI SelectItem and DropdownMenuItem elements inside SelectGroup / DropdownMenuGroup and pass explicit localized children to SelectValue.",
+      "Do preserve lossless encoding metadata and expose it as compact monospace metadata on every wrapper node.",
+      "Do maintain >= 4.5:1 WCAG AA contrast on all interactive buttons, badges, tabs, and status indicators across both Light and Dark themes.",
+      "Do honor prefers-reduced-motion: reduce and keep keyboard focus rings clearly visible on every interactive element."
+    ],
+    "donts": [
+      "Don't add thick colored border-left stripes (> 1px), neon glows, gradient text, or kickers/eyebrows above headings.",
+      "Don't use raw Tailwind palette utilities or manual dark: color overrides in component JSX.",
+      "Don't use space-x-* or space-y-*; always use flex / grid with gap-*.",
+      "Don't persist JWT secrets, pasted payloads, or MCP keys to localStorage, sessionStorage, IndexedDB, or cookies.",
+      "Don't mount duplicate editor or tree instances across responsive breakpoints; switch cleanly via matchMedia."
+    ]
+  }
+}

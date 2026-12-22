@@ -1,0 +1,32 @@
+#!/usr/bin/env sh
+set -eu
+
+IMAGE_NAME="${REJSON_IMAGE:-rejson:local}"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
+if command -v docker >/dev/null 2>&1; then
+  RUNTIME="docker"
+elif command -v podman >/dev/null 2>&1; then
+  RUNTIME="podman"
+else
+  echo "Error: neither docker nor podman is installed or in PATH." >&2
+  exit 1
+fi
+
+REBUILD=0
+if [ "${1:-}" = "--rebuild" ]; then
+  REBUILD=1
+  shift
+fi
+
+if [ "$REBUILD" -eq 1 ] || ! "$RUNTIME" image inspect "$IMAGE_NAME" >/dev/null 2>&1; then
+  echo "Building $IMAGE_NAME with $RUNTIME..." >&2
+  "$RUNTIME" build -t "$IMAGE_NAME" "$SCRIPT_DIR" >&2
+fi
+
+TTY_FLAGS="-i"
+if [ -t 0 ] && [ -t 1 ]; then
+  TTY_FLAGS="-it"
+fi
+
+exec "$RUNTIME" run --rm $TTY_FLAGS -v "$PWD:/work" -w /work "$IMAGE_NAME" "$@"

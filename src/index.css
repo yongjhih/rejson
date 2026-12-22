@@ -1,0 +1,297 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Noto Sans JP", "Noto Sans KR", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-codec-json: var(--codec-json);
+  --color-codec-json-bg: var(--codec-json-bg);
+  --color-codec-json-border: var(--codec-json-border);
+  --color-codec-b64: var(--codec-b64);
+  --color-codec-b64-bg: var(--codec-b64-bg);
+  --color-codec-b64-border: var(--codec-b64-border);
+  --color-codec-jwt: var(--codec-jwt);
+  --color-codec-jwt-bg: var(--codec-jwt-bg);
+  --color-codec-jwt-border: var(--codec-jwt-border);
+  --color-codec-dirty: var(--codec-dirty);
+  --color-codec-dirty-bg: var(--codec-dirty-bg);
+  --color-codec-dirty-border: var(--codec-dirty-border);
+  --radius-sm: calc(var(--radius) * 0.65);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.25);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+}
+
+:root {
+  /* GitHub Primer Light tokens mapped onto shadcn semantic roles */
+  --background: #ffffff;
+  --foreground: #1f2328;
+  --card: #ffffff;
+  --card-foreground: #1f2328;
+  --popover: #ffffff;
+  --popover-foreground: #1f2328;
+  --primary: #0969da;
+  --primary-text: #0969da;
+  --primary-foreground: #ffffff;
+  --secondary: #f6f8fa;
+  --secondary-foreground: #1f2328;
+  --muted: #f6f8fa;
+  --muted-foreground: #59636e;
+  --accent: #eaeef2;
+  --accent-foreground: #1f2328;
+  --destructive: #cf222e;
+  --border: #d0d7de;
+  --input: #d0d7de;
+  --ring: #0969da;
+  --radius: 0.375rem;
+
+  /* Primer semantic codec tokens */
+  --codec-json: #1a7f37;
+  --codec-json-bg: #dafbe1;
+  --codec-json-border: #82e596;
+  --codec-b64: #9a6700;
+  --codec-b64-bg: #fff8c5;
+  --codec-b64-border: #e3b341;
+  --codec-jwt: #cf222e;
+  --codec-jwt-bg: #ffebe9;
+  --codec-jwt-border: #ff8182;
+  --codec-dirty: #8250df;
+  --codec-dirty-bg: #fbefff;
+  --codec-dirty-border: #d8b9ff;
+
+  --strata-0: #ffffff;
+  --strata-1: #f6f8fa;
+  --strata-2: #eff3f7;
+  --strata-3: #e8eef5;
+
+  --chart-1: #0969da;
+  --chart-2: #1a7f37;
+  --chart-3: #9a6700;
+  --chart-4: #cf222e;
+  --chart-5: #8250df;
+
+  --sidebar: #f6f8fa;
+  --sidebar-foreground: #1f2328;
+  --sidebar-primary: #0969da;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eaeef2;
+  --sidebar-accent-foreground: #1f2328;
+  --sidebar-border: #d0d7de;
+  --sidebar-ring: #0969da;
+}
+
+.dark {
+  /* GitHub Primer Dark tokens mapped onto shadcn semantic roles */
+  --background: #0d1117;
+  --foreground: #e6edf3;
+  --card: #161b22;
+  --card-foreground: #e6edf3;
+  --popover: #161b22;
+  --popover-foreground: #e6edf3;
+  --primary: #1f6feb;
+  --primary-text: #58a6ff;
+  --primary-foreground: #ffffff;
+  --secondary: #21262d;
+  --secondary-foreground: #e6edf3;
+  --muted: #161b22;
+  --muted-foreground: #8b949e;
+  --accent: #21262d;
+  --accent-foreground: #e6edf3;
+  --destructive: #ff7b72;
+  --border: #30363d;
+  --input: #30363d;
+  --ring: #58a6ff;
+
+  /* Primer Dark semantic codec tokens */
+  --codec-json: #3fb950;
+  --codec-json-bg: #12261e;
+  --codec-json-border: #238636;
+  --codec-b64: #e3b341;
+  --codec-b64-bg: #272115;
+  --codec-b64-border: #9e6a03;
+  --codec-jwt: #ff7b72;
+  --codec-jwt-bg: #2c1619;
+  --codec-jwt-border: #da3633;
+  --codec-dirty: #d2a8ff;
+  --codec-dirty-bg: #221a33;
+  --codec-dirty-border: #8957e5;
+
+  --strata-0: #0d1117;
+  --strata-1: #131922;
+  --strata-2: #18202c;
+  --strata-3: #1e2837;
+
+  --chart-1: #2f81f7;
+  --chart-2: #3fb950;
+  --chart-3: #e3b341;
+  --chart-4: #ff7b72;
+  --chart-5: #d2a8ff;
+
+  --sidebar: #161b22;
+  --sidebar-foreground: #e6edf3;
+  --sidebar-primary: #2f81f7;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #21262d;
+  --sidebar-accent-foreground: #e6edf3;
+  --sidebar-border: #30363d;
+  --sidebar-ring: #2f81f7;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans antialiased;
+    color-scheme: light dark;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    caret-color: var(--primary);
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--primary) 24%, transparent);
+    color: var(--foreground);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle Primer-aligned scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Depth strata surfaces for recursive wrapper nesting */
+.strata-0 {
+  background-color: var(--strata-0);
+}
+.strata-1 {
+  background-color: var(--strata-1);
+}
+.strata-2 {
+  background-color: var(--strata-2);
+}
+.strata-3 {
+  background-color: var(--strata-3);
+}
+
+/* CodeMirror 6 Primer integration */
+.rejson-cm-host .cm-editor {
+  height: 100%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.rejson-cm-host .cm-editor.cm-focused {
+  outline: none;
+}
+
+.rejson-cm-host .cm-scroller {
+  overflow: auto;
+  font-family: var(--font-mono);
+}
+
+.rejson-cm-host .cm-gutters {
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  border-right: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.rejson-cm-host .cm-activeLine {
+  background-color: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+
+.rejson-cm-host .cm-activeLineGutter {
+  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--foreground);
+}
+
+.rejson-cm-host .cm-selectionBackground,
+.rejson-cm-host .cm-content ::selection {
+  background-color: color-mix(in srgb, var(--primary) 24%, transparent) !important;
+}
+
+.rejson-cm-host .cm-cursor,
+.rejson-cm-host .cm-dropCursor {
+  border-left-color: var(--primary);
+}
+
+.rejson-cm-host .cm-fat-cursor {
+  background: color-mix(in srgb, var(--primary) 75%, transparent) !important;
+  color: var(--primary-foreground) !important;
+}
+
+.rejson-cm-host .cm-vim-panel {
+  background-color: var(--muted);
+  color: var(--foreground);
+  border-top: 1px solid var(--border);
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.rejson-cm-host .cm-vim-panel input {
+  color: var(--foreground);
+  background: transparent;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

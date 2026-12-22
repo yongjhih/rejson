@@ -1,0 +1,919 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Check,
+  Copy,
+  FileCode2,
+  Globe,
+  Keyboard,
+  Layers,
+  Minimize2,
+  Moon,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  Terminal,
+  AlertCircle,
+  ExternalLink,
+} from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { RawJsonEditor, type VimModeState } from '@/components/RawJsonEditor';
+import {
+  RecursiveTreeInspector,
+  type CodecFilter,
+} from '@/components/RecursiveTreeInspector';
+import {
+  canApplyCodecOverride,
+  computeStats,
+  encodeAstToJson,
+  extractJwtMetaCache,
+  flattenDecodedAst,
+  hasHs256Jwt,
+  parseJsonToAst,
+  reSignJwtNodes,
+  SAMPLE_PAYLOADS,
+  updateJwtHeaderAlg,
+  updateNodeById,
+} from '@/core';
+import type { AstNode, CodecType, JwtMeta, JwtSignStrategy } from '@/core/types';
+import {
+  detectBrowserLocale,
+  LOCALES,
+  TRANSLATIONS,
+  type Locale,
+} from '@/i18n/translations';
+import { cn } from '@/lib/utils';
+
+type ThemeMode = 'light' | 'dark';
+
+function detectInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const saved = window.localStorage.getItem('rejson-theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Ignore restricted storage contexts
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+
+function detectInitialLocale(): Locale {
+  if (typeof window === 'undefined') return 'zh-TW';
+  try {
+    const saved = window.localStorage.getItem('rejson-locale');
+    if (saved === 'zh-TW' || saved === 'en' || saved === 'ja' || saved === 'ko') {
+      return saved;
+    }
+  } catch {
+    // Ignore restricted storage contexts
+  }
+  return detectBrowserLocale();
+}
+
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1024px)').matches
+      : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return isDesktop;
+}
+
+function collectAncestorIds(nodeId: string): string[] {
+  const ids = [nodeId];
+  let cursor = nodeId;
+  while (cursor.includes('.')) {
+    const idx = cursor.lastIndexOf('.');
+    cursor = cursor.slice(0, idx);
+    if (cursor && cursor !== '$') {
+      ids.push(cursor);
+    }
+  }
+  return ids;
+}
+
+export default function App() {
+  const isDesktop = useIsDesktop();
+  const [locale, setLocale] = useState<Locale>(detectInitialLocale);
+  const [theme, setTheme] = useState<ThemeMode>(detectInitialTheme);
+  const [vimEnabled, setVimEnabled] = useState<boolean>(false);
+  const [vimMode, setVimMode] = useState<VimModeState>('normal');
+  const [sampleId, setSampleId] = useState<string>(SAMPLE_PAYLOADS[0].id);
+  const [rawJson, setRawJson] = useState<string>(SAMPLE_PAYLOADS[0].raw);
+  const [minBase64Length, setMinBase64Length] = useState<number>(16);
+  const [overrides, setOverrides] = useState<Record<string, CodecType>>({});
+  const [dirtyIds, setDirtyIds] = useState<Set<string>>(() => new Set());
+  const [codecFilter, setCodecFilter] = useState<CodecFilter>('all');
+  const [splitPercent, setSplitPercent] = useState<number>(45);
+  const [isDraggingSplit, setIsDraggingSplit] = useState<boolean>(false);
+  const [liveStatus, setLiveStatus] = useState<string>('');
+  const [copiedAction, setCopiedAction] = useState<'raw' | 'decoded' | null>(null);
+  const [syncMs, setSyncMs] = useState<number>(0.2);
+
+  const jwtMetaCacheRef = useRef<Record<string, Partial<JwtMeta>>>({});
+  const isCustomRawRef = useRef<boolean>(false);
+  const commitSeqRef = useRef<number>(0);
+  const isDraggingRef = useRef<boolean>(false);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const t = TRANSLATIONS[locale];
+  const currentSample =
+    SAMPLE_PAYLOADS.find((s) => s.id === sampleId) ?? SAMPLE_PAYLOADS[0];
+  const currentLocaleObj =
+    LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    try {
+      window.localStorage.setItem('rejson-theme', theme);
+    } catch {
+      // Ignore restricted storage environments
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale === 'zh-TW' ? 'zh-Hant' : locale;
+    try {
+      window.localStorage.setItem('rejson-locale', locale);
+    } catch {
+      // Ignore restricted storage environments
+    }
+  }, [locale]);
+
+  const parsedResult = useMemo(() => {
+    const start = performance.now();
+    try {
+      const doc = parseJsonToAst(rawJson, {
+        minBase64Length,
+        overrides,
+        jwtMetaCache: jwtMetaCacheRef.current,
+      });
+      const elapsed = Math.max(0.1, Number((performance.now() - start).toFixed(1)));
+      return { ok: true as const, doc, elapsed, error: null };
+    } catch (err) {
+      return {
+        ok: false as const,
+        doc: null,
+        elapsed: 0,
+        error: err instanceof Error ? err.message : String(err),
+      };
+    }
+  }, [rawJson, minBase64Length, overrides]);
+
+  const [lastValidAst, setLastValidAst] = useState<AstNode | null>(() =>
+    parseJsonToAst(SAMPLE_PAYLOADS[0].raw).ast
+  );
+  const [lastValidIndent, setLastValidIndent] = useState<string | number | null>(2);
+
+  useEffect(() => {
+    if (parsedResult.ok) {
+      setLastValidAst(parsedResult.doc.ast);
+      setLastValidIndent(parsedResult.doc.rootIndent);
+      setSyncMs(parsedResult.elapsed);
+      jwtMetaCacheRef.current = extractJwtMetaCache(
+        parsedResult.doc.ast,
+        jwtMetaCacheRef.current
+      );
+    }
+  }, [parsedResult]);
+
+  const activeAst = parsedResult.ok ? parsedResult.doc.ast : lastValidAst;
+  const activeStats = useMemo(
+    () => (activeAst ? computeStats(activeAst) : null),
+    [activeAst]
+  );
+
+  const announce = useCallback((msg: string) => {
+    setLiveStatus(msg);
+  }, []);
+
+  const handleRawEditorChange = useCallback((next: string) => {
+    isCustomRawRef.current = true;
+    jwtMetaCacheRef.current = {};
+    setRawJson(next);
+  }, []);
+
+  const commitAstUpdate = useCallback(
+    async (nextAst: AstNode, editedNodeId?: string) => {
+      const seq = ++commitSeqRef.current;
+      const start = performance.now();
+      try {
+        const finalAst = hasHs256Jwt(nextAst)
+          ? await reSignJwtNodes(nextAst)
+          : nextAst;
+        if (seq !== commitSeqRef.current) return;
+
+        jwtMetaCacheRef.current = extractJwtMetaCache(
+          finalAst,
+          jwtMetaCacheRef.current
+        );
+        const nextRaw = encodeAstToJson(finalAst, lastValidIndent);
+        setLastValidAst(finalAst);
+        setRawJson(nextRaw);
+        if (editedNodeId) {
+          setDirtyIds((prev) => {
+            const next = new Set(prev);
+            for (const id of collectAncestorIds(editedNodeId)) {
+              next.add(id);
+            }
+            return next;
+          });
+        }
+        setSyncMs(Math.max(0.1, Number((performance.now() - start).toFixed(1))));
+      } catch (err) {
+        if (seq !== commitSeqRef.current) return;
+        announce(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [lastValidIndent, announce]
+  );
+
+  const handleEditPrimitive = useCallback(
+    (nodeId: string, nextValue: string | number | boolean | null) => {
+      if (!activeAst) return;
+      const updated = updateNodeById(activeAst, nodeId, (node) => {
+        if (node.kind !== 'primitive') return node;
+        return { ...node, value: nextValue, dirty: true };
+      });
+      void commitAstUpdate(updated, nodeId);
+    },
+    [activeAst, commitAstUpdate]
+  );
+
+  const handleOverrideCodec = useCallback(
+    (nodeId: string, codec: CodecType | null, rawValue?: string) => {
+      if (codec !== null && rawValue !== undefined && !canApplyCodecOverride(rawValue, codec)) {
+        return;
+      }
+      setOverrides((prev) => {
+        const next = { ...prev };
+        if (codec === null) {
+          delete next[nodeId];
+        } else {
+          next[nodeId] = codec;
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleJwtStrategyChange = useCallback(
+    (nodeId: string, strategy: JwtSignStrategy) => {
+      if (!activeAst) return;
+      const updated = updateNodeById(activeAst, nodeId, (node) => {
+        if (node.kind !== 'wrapper' || node.codec !== 'jwt' || !node.jwtMeta) {
+          return node;
+        }
+        const nextHeader =
+          node.jwtHeader && strategy === 'none'
+            ? updateJwtHeaderAlg(node.jwtHeader, 'none')
+            : node.jwtHeader && strategy === 'hs256'
+              ? updateJwtHeaderAlg(node.jwtHeader, 'HS256')
+              : node.jwtHeader && strategy === 'keep'
+                ? updateJwtHeaderAlg(node.jwtHeader, node.jwtMeta.originalAlg || 'HS256')
+                : node.jwtHeader;
+
+        const nextSecret =
+          strategy === 'hs256' && !node.jwtMeta.secret && !isCustomRawRef.current
+            ? currentSample.demoSecret ?? ''
+            : node.jwtMeta.secret;
+
+        return {
+          ...node,
+          dirty: true,
+          jwtHeader: nextHeader,
+          jwtMeta: {
+            ...node.jwtMeta,
+            signatureMode: strategy,
+            secret: nextSecret,
+          },
+        };
+      });
+      void commitAstUpdate(updated, nodeId);
+    },
+    [activeAst, commitAstUpdate, currentSample.demoSecret]
+  );
+
+  const handleJwtSecretChange = useCallback(
+    (nodeId: string, secret: string) => {
+      if (!activeAst) return;
+      const updated = updateNodeById(activeAst, nodeId, (node) => {
+        if (node.kind !== 'wrapper' || node.codec !== 'jwt' || !node.jwtMeta) {
+          return node;
+        }
+        return {
+          ...node,
+          dirty: true,
+          jwtMeta: {
+            ...node.jwtMeta,
+            secret,
+          },
+        };
+      });
+      void commitAstUpdate(updated, nodeId);
+    },
+    [activeAst, commitAstUpdate]
+  );
+
+  const handleSelectSample = (nextId: string | null) => {
+    if (!nextId) return;
+    const found = SAMPLE_PAYLOADS.find((s) => s.id === nextId);
+    if (!found) return;
+    commitSeqRef.current++;
+    isCustomRawRef.current = false;
+    setSampleId(found.id);
+    jwtMetaCacheRef.current = {};
+    setOverrides({});
+    setDirtyIds(new Set());
+    setCodecFilter('all');
+    setRawJson(found.raw);
+  };
+
+  const handleFormatRaw = useCallback(() => {
+    try {
+      const formatted = JSON.stringify(JSON.parse(rawJson), null, 2);
+      setRawJson(formatted);
+      setLastValidIndent(2);
+      announce(t.formatJson);
+    } catch {
+      announce(t.invalidJson);
+    }
+  }, [rawJson, announce, t.formatJson, t.invalidJson]);
+
+  const handleMinifyRaw = () => {
+    try {
+      const minified = JSON.stringify(JSON.parse(rawJson));
+      setRawJson(minified);
+      setLastValidIndent(null);
+      announce(t.minifyJson);
+    } catch {
+      announce(t.invalidJson);
+    }
+  };
+
+  const handleCopyRaw = async () => {
+    try {
+      await navigator.clipboard.writeText(rawJson);
+      setCopiedAction('raw');
+      announce(t.copiedRaw);
+      setTimeout(() => setCopiedAction((c) => (c === 'raw' ? null : c)), 1500);
+    } catch {
+      announce(t.copyFailed);
+    }
+  };
+
+  const handleCopyDecoded = async () => {
+    if (!activeAst) return;
+    try {
+      const decodedStr = JSON.stringify(flattenDecodedAst(activeAst), null, 2);
+      await navigator.clipboard.writeText(decodedStr);
+      setCopiedAction('decoded');
+      announce(t.copiedDecoded);
+      setTimeout(() => setCopiedAction((c) => (c === 'decoded' ? null : c)), 1500);
+    } catch {
+      announce(t.copyFailed);
+    }
+  };
+
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      if (!isDraggingRef.current || !splitContainerRef.current) return;
+      const rect = splitContainerRef.current.getBoundingClientRect();
+      const pct = ((e.clientX - rect.left) / rect.width) * 100;
+      setSplitPercent(Math.min(72, Math.max(28, pct)));
+    };
+    const endDrag = () => {
+      if (!isDraggingRef.current) return;
+      isDraggingRef.current = false;
+      setIsDraggingSplit(false);
+    };
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
+    };
+  }, []);
+
+  const byteSize = useMemo(() => {
+    const bytes = new TextEncoder().encode(rawJson).length;
+    return bytes >= 1024 ? `${(bytes / 1024).toFixed(2)} KB` : `${bytes} B`;
+  }, [rawJson]);
+
+  const totalWrappers = activeStats
+    ? activeStats.counts['escaped-json'] +
+      activeStats.counts.base64 +
+      activeStats.counts.base64url +
+      activeStats.counts.jwt
+    : 0;
+
+  const base64Count = activeStats
+    ? activeStats.counts.base64 + activeStats.counts.base64url
+    : 0;
+
+  const rawPane = (
+    <section className="flex h-full min-h-0 flex-col bg-background">
+      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border bg-muted px-3">
+        <div className="flex items-center gap-2">
+          <FileCode2 className="size-3.5 text-muted-foreground" />
+          <h2 className="font-mono text-xs font-semibold text-foreground">
+            {t.rawPaneTitle}
+          </h2>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+            {byteSize}
+          </span>
+          <Badge
+            variant="outline"
+            className={cn(
+              'font-mono text-[10px]',
+              parsedResult.ok
+                ? 'border-codec-json-border bg-codec-json-bg text-codec-json'
+                : 'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt'
+            )}
+          >
+            {parsedResult.ok ? t.validJson : t.invalidJson}
+          </Badge>
+        </div>
+      </div>
+
+      {!parsedResult.ok && (
+        <div className="border-b border-border p-2">
+          <Alert variant="destructive" className="py-2">
+            <AlertCircle className="size-4" />
+            <AlertDescription className="font-mono text-xs">
+              {t.invalidJsonBanner} ({parsedResult.error})
+            </AlertDescription>
+          </Alert>
+        </div>
+      )}
+
+      <div className="min-h-0 flex-1">
+        <RawJsonEditor
+          value={rawJson}
+          onChange={handleRawEditorChange}
+          vimEnabled={vimEnabled}
+          onVimModeChange={setVimMode}
+          onFormatRequest={handleFormatRaw}
+          ariaLabel={t.rawPaneTitle}
+        />
+      </div>
+    </section>
+  );
+
+  const treePane = (
+    <section className="flex h-full min-h-0 flex-col bg-background">
+      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border bg-muted px-3">
+        <div className="flex items-center gap-2">
+          <Layers className="size-3.5 text-muted-foreground" />
+          <h2 className="font-mono text-xs font-semibold text-foreground">
+            {t.treePaneTitle}
+          </h2>
+        </div>
+        <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+          <span>
+            {t.depthLabel} {activeStats?.maxDepth ?? 0}
+          </span>
+          <span>·</span>
+          <span>
+            {totalWrappers} {t.wrappersLabel}
+          </span>
+        </div>
+      </div>
+
+      {activeAst && (
+        <RecursiveTreeInspector
+          ast={activeAst}
+          dirtyIds={dirtyIds}
+          t={t}
+          codecFilter={codecFilter}
+          onCodecFilterChange={setCodecFilter}
+          minBase64Length={minBase64Length}
+          onMinBase64LengthChange={setMinBase64Length}
+          overrideCount={Object.keys(overrides).length}
+          onResetOverrides={() => setOverrides({})}
+          vimEnabled={vimEnabled}
+          onEditPrimitive={handleEditPrimitive}
+          onOverrideCodec={handleOverrideCodec}
+          onJwtStrategyChange={handleJwtStrategyChange}
+          onJwtSecretChange={handleJwtSecretChange}
+          onAnnounce={announce}
+        />
+      )}
+    </section>
+  );
+
+  return (
+    <div
+      className={cn(
+        'flex h-dvh flex-col overflow-hidden bg-background text-foreground',
+        isDraggingSplit && 'select-none'
+      )}
+    >
+      {/* Primer Top Navigation & Action Bar */}
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-muted px-3 py-2">
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0 text-primary-text"
+            >
+              <rect
+                x="2"
+                y="2"
+                width="20"
+                height="20"
+                rx="4"
+                stroke="currentColor"
+                strokeWidth="1.75"
+              />
+              <path
+                d="M9 7.5C7.8 7.5 7.5 8.1 7.5 9.2V10.6C7.5 11.4 7 12 6.2 12C7 12 7.5 12.6 7.5 13.4V14.8C7.5 15.9 7.8 16.5 9 16.5"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+              />
+              <path
+                d="M15 7.5C16.2 7.5 16.5 8.1 16.5 9.2V10.6C16.5 11.4 17 12 17.8 12C17 12 16.5 12.6 16.5 13.4V14.8C16.5 15.9 16.2 16.5 15 16.5"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+              />
+              <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+            </svg>
+            <h1 className="font-mono text-base font-bold tracking-tight text-foreground">
+              rejson
+            </h1>
+          </div>
+
+          <Badge
+            variant="outline"
+            className="hidden border-codec-json-border bg-codec-json-bg text-codec-json font-mono text-[11px] md:inline-flex"
+          >
+            <ShieldCheck className="size-3" />
+            {t.localOnlyBadge}
+          </Badge>
+        </div>
+
+        <div
+          role="toolbar"
+          aria-label={t.workbenchActions}
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {/* Sample Payload Selector */}
+          <Select value={sampleId} onValueChange={handleSelectSample}>
+            <SelectTrigger
+              size="sm"
+              className="h-7 max-w-44 bg-background text-xs sm:max-w-52"
+              aria-label={t.sampleLabel}
+            >
+              <SelectValue>{t[currentSample.labelKey]}</SelectValue>
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectGroup>
+                {SAMPLE_PAYLOADS.map((s) => (
+                  <SelectItem key={s.id} value={s.id} className="text-xs">
+                    {t[s.labelKey]}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+
+          <Separator orientation="vertical" className="hidden h-5 sm:block" />
+
+          <Button
+            variant="outline"
+            size="xs"
+            onClick={handleFormatRaw}
+            aria-label={t.formatJson}
+            title={t.formatJson}
+          >
+            <Sparkles data-icon="inline-start" />
+            <span className="hidden sm:inline">{t.formatJson}</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            size="xs"
+            onClick={handleMinifyRaw}
+            aria-label={t.minifyJson}
+            title={t.minifyJson}
+          >
+            <Minimize2 data-icon="inline-start" />
+            <span className="hidden sm:inline">{t.minifyJson}</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            size="xs"
+            onClick={() => void handleCopyDecoded()}
+            aria-label={t.copyDecoded}
+            title={t.copyDecoded}
+          >
+            {copiedAction === 'decoded' ? (
+              <Check data-icon="inline-start" />
+            ) : (
+              <Copy data-icon="inline-start" />
+            )}
+            <span className="hidden md:inline">
+              {copiedAction === 'decoded' ? t.copiedDecoded : t.copyDecoded}
+            </span>
+          </Button>
+
+          <Button size="xs" onClick={() => void handleCopyRaw()}>
+            {copiedAction === 'raw' ? (
+              <Check data-icon="inline-start" />
+            ) : (
+              <Copy data-icon="inline-start" />
+            )}
+            <span>{copiedAction === 'raw' ? t.copiedRaw : t.copyRaw}</span>
+          </Button>
+
+          <Separator orientation="vertical" className="hidden h-5 sm:block" />
+
+          {/* Vim Mode Toggle + Keymap Help Popover */}
+          <div className="flex items-center gap-1">
+            <Button
+              variant={vimEnabled ? 'default' : 'outline'}
+              size="xs"
+              aria-pressed={vimEnabled}
+              onClick={() => setVimEnabled((v) => !v)}
+            >
+              <Terminal data-icon="inline-start" />
+              <span>VIM</span>
+            </Button>
+            <Popover>
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={t.vimHelpTitle}
+                    title={t.vimHelpTitle}
+                  />
+                }
+              >
+                <Keyboard />
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80">
+                <PopoverHeader>
+                  <PopoverTitle>{t.vimHelpTitle}</PopoverTitle>
+                </PopoverHeader>
+                <div className="flex flex-col gap-1.5 font-mono text-xs text-muted-foreground">
+                  <p>{t.vimHelpRaw}</p>
+                  <p>{t.vimHelpTree}</p>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          {/* 4-Language Switcher (zh-TW / en / ja / ko) */}
+          <Select
+            value={locale}
+            onValueChange={(val) => {
+              if (val === 'zh-TW' || val === 'en' || val === 'ja' || val === 'ko') {
+                setLocale(val);
+              }
+            }}
+          >
+            <SelectTrigger
+              size="sm"
+              className="h-7 bg-background text-xs"
+              aria-label={t.languageLabel}
+            >
+              <Globe className="size-3.5 text-muted-foreground" />
+              <SelectValue>{currentLocaleObj.nativeName}</SelectValue>
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectGroup>
+                {LOCALES.map((loc) => (
+                  <SelectItem key={loc.code} value={loc.code} className="text-xs">
+                    {loc.nativeName}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+
+          {/* Light / Dark Theme Toggle */}
+          <Button
+            variant="outline"
+            size="icon-xs"
+            onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+            aria-label={theme === 'dark' ? t.themeLight : t.themeDark}
+            title={theme === 'dark' ? t.themeLight : t.themeDark}
+          >
+            {theme === 'dark' ? <Sun /> : <Moon />}
+          </Button>
+        </div>
+      </header>
+
+      {/* Compact Codec Telemetry Strip */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-3 py-1.5 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            aria-pressed={codecFilter === 'escaped-json'}
+            onClick={() =>
+              setCodecFilter((cur) => (cur === 'escaped-json' ? 'all' : 'escaped-json'))
+            }
+            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <Badge
+              variant="outline"
+              className={cn(
+                'cursor-pointer border-codec-json-border bg-codec-json-bg text-codec-json font-mono text-[11px] tabular-nums',
+                codecFilter === 'escaped-json' && 'ring-2 ring-codec-json/50 font-semibold'
+              )}
+            >
+              {t.codecEscapedJson} · {activeStats?.counts['escaped-json'] ?? 0}
+            </Badge>
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={codecFilter === 'base64'}
+            onClick={() =>
+              setCodecFilter((cur) => (cur === 'base64' ? 'all' : 'base64'))
+            }
+            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <Badge
+              variant="outline"
+              className={cn(
+                'cursor-pointer border-codec-b64-border bg-codec-b64-bg text-codec-b64 font-mono text-[11px] tabular-nums',
+                codecFilter === 'base64' && 'ring-2 ring-codec-b64/50 font-semibold'
+              )}
+            >
+              {t.codecBase64} / URL · {base64Count}
+            </Badge>
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={codecFilter === 'jwt'}
+            onClick={() => setCodecFilter((cur) => (cur === 'jwt' ? 'all' : 'jwt'))}
+            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <Badge
+              variant="outline"
+              className={cn(
+                'cursor-pointer border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt font-mono text-[11px] tabular-nums',
+                codecFilter === 'jwt' && 'ring-2 ring-codec-jwt/50 font-semibold'
+              )}
+            >
+              {t.codecJwt} · {activeStats?.counts.jwt ?? 0}
+            </Badge>
+          </button>
+        </div>
+
+        <span className="hidden font-mono text-[11px] text-muted-foreground lg:inline">
+          {t.appTagline}
+        </span>
+      </div>
+
+      {/* Main Split Workbench (Single-Mounted Desktop Split or Mobile Tabs) */}
+      <main className="min-h-0 flex-1 overflow-hidden">
+        {isDesktop ? (
+          <div ref={splitContainerRef} className="flex h-full min-h-0">
+            <div
+              style={{ width: `${splitPercent}%` }}
+              className="h-full min-h-0 shrink-0 overflow-hidden"
+            >
+              {rawPane}
+            </div>
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label={t.resizePanes}
+              aria-valuenow={Math.round(splitPercent)}
+              aria-valuemin={28}
+              aria-valuemax={72}
+              tabIndex={0}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                isDraggingRef.current = true;
+                setIsDraggingSplit(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  setSplitPercent((p) => Math.max(28, p - 3));
+                } else if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  setSplitPercent((p) => Math.min(72, p + 3));
+                }
+              }}
+              className="w-1.5 shrink-0 cursor-col-resize border-x border-border bg-muted transition-colors hover:bg-primary/25 focus-visible:bg-primary/35 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            />
+            <div className="h-full min-h-0 min-w-0 flex-1 overflow-hidden">
+              {treePane}
+            </div>
+          </div>
+        ) : (
+          <div className="flex h-full min-h-0 flex-col">
+            <Tabs defaultValue="tree" className="flex h-full min-h-0 flex-col gap-0">
+              <div className="border-b border-border bg-muted px-3 py-1.5">
+                <TabsList className="w-full">
+                  <TabsTrigger value="tree" className="flex-1 text-xs">
+                    {t.treePaneTitle}
+                  </TabsTrigger>
+                  <TabsTrigger value="raw" className="flex-1 text-xs">
+                    {t.rawPaneTitle}
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+              <TabsContent value="tree" className="mt-0 min-h-0 flex-1 overflow-hidden">
+                {treePane}
+              </TabsContent>
+              <TabsContent value="raw" className="mt-0 min-h-0 flex-1 overflow-hidden">
+                {rawPane}
+              </TabsContent>
+            </Tabs>
+          </div>
+        )}
+      </main>
+
+      {/* Bottom Primer Status Bar */}
+      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-muted px-3 py-1 font-mono text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-2.5 tabular-nums">
+          <span>
+            {t.syncStatus} · {syncMs}ms
+          </span>
+          {vimEnabled && (
+            <>
+              <Badge
+                variant="outline"
+                className="border-primary/40 bg-background text-primary-text font-mono text-[10px] font-semibold"
+              >
+                -- {vimMode.toUpperCase()} --
+              </Badge>
+              <span className="hidden xl:inline">{t.vimHint}</span>
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="hidden md:inline">{t.privacyNote}</span>
+          <a
+            href="mcp.html"
+            className="inline-flex items-center gap-1 text-foreground underline-offset-4 hover:text-primary-text hover:underline"
+          >
+            <span>{t.mcpPagesLink}</span>
+            <ExternalLink className="size-3" />
+          </a>
+          <a
+            href="covpages/"
+            className="inline-flex items-center gap-1 text-foreground underline-offset-4 hover:text-primary-text hover:underline"
+          >
+            <span>{t.covpagesLink}</span>
+            <ExternalLink className="size-3" />
+          </a>
+        </div>
+      </footer>
+
+      <p role="status" className="sr-only">
+        {liveStatus}
+      </p>
+    </div>
+  );
+}

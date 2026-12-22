@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>rejson — MCP Pages</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --fg: #1f2328;
+      --muted: #59636e;
+      --surface: #f6f8fa;
+      --border: #d0d7de;
+      --accent: #0969da;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --fg: #e6edf3;
+        --muted: #8b949e;
+        --surface: #161b22;
+        --border: #30363d;
+        --accent: #58a6ff;
+      }
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0;
+      font: 700 20px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .note {
+      margin: 0 0 16px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>rejson · MCP Pages</h1>
+      <nav aria-label="Primary">
+        <a href="./">← Back to rejson Workbench</a>
+        &nbsp;·&nbsp;
+        <a href="./covpages/">Coverage Report</a>
+      </nav>
+    </header>
+    <p class="note">
+      Zero-backend client-side WebMCP endpoint for <strong>rejson</strong>. Connect locally via
+      <code>npx ai-proxy add https://yongjhih.github.io/rejson/mcp.html --name rejson</code>.
+      All decoding and Web Crypto HS256 signing execute strictly inside this browser tab.
+    </p>
+    <div id="mcp-catalog"></div>
+  </main>
+
+  <script type="module">
+    import { mountMcpPageUi } from './web/ui.mjs';
+    import {
+      parseJsonToAst,
+      flattenDecodedAst,
+      listWrapperNodes,
+      patchJsonByPath,
+      detectJwt,
+      encodeJwtAsync,
+      SAMPLE_PAYLOADS,
+    } from './mcp-engine.mjs';
+
+    const tools = [
+      {
+        name: 'inspect_json',
+        description: 'Recursively detect inline Escaped JSON, JWT, and Base64/Base64URL wrappers inside a JSON string and return depth, counts, and lossless encoding metadata.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            json: {
+              type: 'string',
+              description: 'Raw JSON string to inspect'
+            },
+            minBase64Length: {
+              type: 'number',
+              description: 'Minimum length threshold for Base64 auto-detection (default 16)'
+            },
+            overrides: {
+              type: 'object',
+              description: 'Optional per-path codec overrides (e.g. { "$.auth_token": "raw" })'
+            }
+          },
+          required: ['json'],
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'Inspect Nested JSON Wrappers',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute({ json, minBase64Length = 16, overrides = {} }) {
+          const doc = parseJsonToAst(json, { minBase64Length, overrides });
+          return {
+            stats: doc.stats,
+            wrappers: listWrapperNodes(doc.ast),
+          };
+        }
+      },
+      {
+        name: 'decode_json',
+        description: 'Recursively decode all detected inline Escaped JSON, JWT, and Base64/Base64URL strings inside a JSON payload.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            json: {
+              type: 'string',
+              description: 'Raw JSON string to recursively decode'
+            },
+            minBase64Length: {
+              type: 'number',
+              description: 'Minimum length threshold for Base64 auto-detection (default 16)'
+            },
+            overrides: {
+              type: 'object',
+              description: 'Optional per-path codec overrides (e.g. { "$.auth_token": "raw" })'
+            }
+          },
+          required: ['json'],
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'Recursively Decode JSON',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute({ json, minBase64Length = 16, overrides = {} }) {
+          const doc = parseJsonToAst(json, { minBase64Length, overrides });
+          return {
+            decoded: flattenDecodedAst(doc.ast),
+            stats: doc.stats,
+          };
+        }
+      },
+      {
+        name: 'patch_json',
+        description: 'Modify a deeply nested decoded leaf field by path and losslessly reverse-encode back up through JWT, Base64/Base64URL, and Escaped JSON layers into the outer JSON string.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            json: {
+              type: 'string',
+              description: 'Original raw JSON string'
+            },
+            path: {
+              type: 'string',
+              description: 'Decoded AST path to mutate (e.g. $.envelope.session_b64.access_token.$payload.role)'
+            },
+            value: {
+              description: 'New primitive value (string, number, boolean, or null)'
+            },
+            jwtStrategy: {
+              type: 'string',
+              enum: ['keep', 'none', 'hs256'],
+              description: 'JWT reverse-encoding strategy for ancestor JWT wrappers'
+            },
+            jwtSecret: {
+              type: 'string',
+              description: 'Optional HS256 secret when jwtStrategy is hs256 (processed strictly in browser memory)'
+            },
+            overrides: {
+              type: 'object',
+              description: 'Optional per-path codec overrides (e.g. { "$.auth_token": "raw" })'
+            }
+          },
+          required: ['json', 'path', 'value'],
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'Patch & Losslessly Reverse-Encode JSON',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute({ json, path, value, jwtStrategy, jwtSecret, overrides = {} }) {
+          const patched = await patchJsonByPath({
+            rawJson: json,
+            targetPath: path,
+            newValue: value,
+            parseOptions: { overrides },
+            jwtStrategy,
+            jwtSecret,
+          });
+          return {
+            raw: patched.raw,
+            stats: patched.stats,
+          };
+        }
+      },
+      {
+        name: 'sign_jwt',
+        description: 'Re-sign a JWT token using browser-native Web Crypto HS256 or clear its signature with alg:none.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            token: {
+              type: 'string',
+              description: 'JWT string to re-sign'
+            },
+            strategy: {
+              type: 'string',
+              enum: ['keep', 'none', 'hs256'],
+              description: 'Signature strategy'
+            },
+            secret: {
+              type: 'string',
+              description: 'HS256 secret (required when strategy is hs256)'
+            }
+          },
+          required: ['token', 'strategy'],
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'Sign or Clear JWT (Web Crypto HS256)',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute({ token, strategy, secret = '' }) {
+          const parsed = detectJwt(token);
+          if (!parsed) {
+            throw new Error('Invalid JWT input');
+          }
+          return encodeJwtAsync({
+            header: parsed.header,
+            payload: parsed.payload,
+            signatureMode: strategy,
+            originalSignature: parsed.signature,
+            secret,
+          });
+        }
+      },
+      {
+        name: 'get_sample_payload',
+        description: 'Return one of the built-in synthetic sample JSON payloads (webhook, oidc, or event-log).',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            id: {
+              type: 'string',
+              enum: ['webhook', 'oidc', 'event-log'],
+              description: 'Sample payload identifier'
+            }
+          },
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'Get Sample Payload',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute({ id = 'webhook' } = {}) {
+          const found = SAMPLE_PAYLOADS.find((s) => s.id === id) ?? SAMPLE_PAYLOADS[0];
+          return { id: found.id, raw: found.raw };
+        }
+      }
+    ];
+
+    mountMcpPageUi({
+      container: document.getElementById('mcp-catalog'),
+      title: 'rejson WebMCP Tools',
+      tools,
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('rejson-theme');
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+    <title>rejson — Recursive JSON / JWT / Base64 Bidirectional Editor</title>
+    <meta
+      name="description"
+      content="Zero-backend client-side recursive JSON decoder & lossless reverse-encoding editor for Escaped JSON, JWT (with Web Crypto HS256 re-signing), and Base64/Base64URL."
+    />
+    <script type="module" crossorigin src="./assets/index-WGX96WW9.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/react-DHz4kLit.js">
+    <link rel="modulepreload" crossorigin href="./assets/baseui-BEhvambc.js">
+    <link rel="modulepreload" crossorigin href="./assets/codemirror-Dqcgru4D.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-Bs-_XKUS.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

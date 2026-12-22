@@ -1,0 +1,69 @@
+{
+  "name": "rejson",
+  "version": "1.0.0",
+  "description": "Zero-backend recursive JSON decoder & bidirectional reverse-encoding editor for inline Escaped JSON, JWT, and Base64/Base64URL with Vim mode, zh-TW/EN/JA/KO i18n, CLI, Agent Skill, Docker wrapper, DevContainer, Covpages, and MCP Pages",
+  "type": "module",
+  "bin": {
+    "rejson": "./bin/rejson"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/prebuild-docs.mjs && npm run build:mcp && tsc --noEmit && vite build && npm run build:cli && node scripts/postbuild-docs.mjs",
+    "build:web": "node scripts/prebuild-docs.mjs && npm run build:mcp && vite build && node scripts/postbuild-docs.mjs",
+    "build:mcp": "esbuild src/core/mcp-engine.ts --bundle --platform=browser --format=esm --target=es2022 --outfile=public/mcp-engine.mjs",
+    "build:cli": "esbuild src/cli/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli.mjs",
+    "preview": "vite preview --outDir docs",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "cli": "node ./bin/rejson"
+  },
+  "keywords": [
+    "json",
+    "jwt",
+    "base64",
+    "base64url",
+    "escaped-json",
+    "bidirectional",
+    "reverse-encode",
+    "vim",
+    "i18n",
+    "shadcn-ui",
+    "github-pages",
+    "mcp-pages",
+    "covpages",
+    "cli"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@base-ui/react": "^1.0.0-beta.0",
+    "@codemirror/commands": "^6.8.0",
+    "@codemirror/lang-json": "^6.0.1",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/search": "^6.5.10",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.5",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@replit/codemirror-vim": "^6.2.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "shadcn": "^4.24.1",
+    "tailwind-merge": "^3.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "@vitest/coverage-v8": "^3.1.2",
+    "esbuild": "^0.25.2",
+    "tailwindcss": "^4.1.4",
+    "tw-animate-css": "^1.2.5",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.2",
+    "vitest": "^3.1.2"
+  }
+}
