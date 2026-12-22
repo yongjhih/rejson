@@ -138,13 +138,13 @@ class CodecBadgeWidget extends WidgetType {
 
     const codecLabel = formatCodecShortLabel(ann.codec);
     if (ann.state === 'raw') {
-      btn.textContent = `raw · ${codecLabel}`;
-      btn.title = this.strings.toDecodedTitle;
+      btn.textContent = 'raw';
+      btn.title = `${codecLabel} · ${this.strings.toDecodedTitle}`;
       btn.setAttribute('aria-label', `${ann.path}: ${this.strings.toDecodedTitle}`);
       btn.setAttribute('aria-pressed', 'true');
     } else {
-      btn.textContent = `${codecLabel} · ${ann.metaText}`;
-      btn.title = this.strings.toRawTitle;
+      btn.textContent = codecLabel;
+      btn.title = `${codecLabel} (${ann.metaText}) · ${this.strings.toRawTitle}`;
       btn.setAttribute('aria-label', `${ann.path}: ${this.strings.toRawTitle}`);
       btn.setAttribute('aria-pressed', 'false');
     }
@@ -498,7 +498,7 @@ export function DecodedJsonEditor({
                         isSelected && 'ring-2 ring-ring/50 font-semibold'
                       )}
                     >
-                      {isRaw ? `${shortName} · raw` : shortName}
+                      {shortName}
                     </Badge>
                   </button>
                 );
