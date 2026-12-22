@@ -900,7 +900,7 @@ export default function App() {
                 codecFilter === 'base64' && 'ring-2 ring-codec-b64/50 font-semibold'
               )}
             >
-              {t.codecBase64} / URL · {base64Count}
+              {t.codecBase64} · {base64Count}
             </Badge>
           </button>
 

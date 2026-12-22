@@ -672,16 +672,13 @@ export function formatDecodedAstForEditor(root: AstNode): {
       const mode = node.jwtMeta?.signatureMode ?? 'keep';
       return mode === 'hs256'
         ? node.jwtMeta?.secret
-          ? 'HS256 signed'
-          : 'HS256 secret needed'
+          ? 'HS256'
+          : 'HS256?'
         : mode === 'none'
-          ? 'alg:none'
-          : 'keep sig';
+          ? 'none'
+          : 'keep';
     }
-    const parts: string[] = [];
-    parts.push(node.base64Meta?.isUrlSafe ? 'url-safe' : 'std');
-    parts.push(node.base64Meta?.hasPadding ? 'padded' : 'no-pad');
-    return parts.join(' · ');
+    return node.base64Meta?.hasPadding ? 'padded' : 'no-pad';
   }
 
   function emitNode(

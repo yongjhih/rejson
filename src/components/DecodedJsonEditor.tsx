@@ -83,15 +83,15 @@ interface WidgetStrings {
 function formatCodecShortLabel(codec: CodecType): string {
   switch (codec) {
     case 'escaped-json':
-      return 'Escaped JSON';
+      return 'json';
     case 'base64url':
-      return 'Base64URL';
+      return 'base64url';
     case 'base64':
-      return 'Base64';
+      return 'base64';
     case 'jwt':
-      return 'JWT';
+      return 'jwt';
     default:
-      return 'Raw';
+      return 'raw';
   }
 }
 
@@ -138,7 +138,7 @@ class CodecBadgeWidget extends WidgetType {
 
     const codecLabel = formatCodecShortLabel(ann.codec);
     if (ann.state === 'raw') {
-      btn.textContent = `RAW · ${codecLabel}`;
+      btn.textContent = `raw · ${codecLabel}`;
       btn.title = this.strings.toDecodedTitle;
       btn.setAttribute('aria-label', `${ann.path}: ${this.strings.toDecodedTitle}`);
       btn.setAttribute('aria-pressed', 'true');
@@ -498,7 +498,7 @@ export function DecodedJsonEditor({
                         isSelected && 'ring-2 ring-ring/50 font-semibold'
                       )}
                     >
-                      {isRaw ? `${shortName} · RAW` : shortName}
+                      {isRaw ? `${shortName} · raw` : shortName}
                     </Badge>
                   </button>
                 );
