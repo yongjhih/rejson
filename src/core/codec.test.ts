@@ -10,6 +10,8 @@ import {
   encodeAstToJson,
   patchJsonByPath,
   flattenDecodedAst,
+  formatDecodedAstForEditor,
+  applyDecodedValueToAst,
   listWrapperNodes,
   SAMPLE_PAYLOADS,
 } from './index';
@@ -233,6 +235,53 @@ describe('recursive AST lossless round-trip and patching', () => {
       expect(authEntry.jwtMeta?.originalSignature).not.toBe('STALE_SIG');
     }
     expect(first.stats.counts.jwt).toBe(2);
+  });
+
+  it('formats decoded AST with line annotations and losslessly reverse-encodes edits from decoded editor', async () => {
+    const webhook = SAMPLE_PAYLOADS[0];
+    const parsed = parseJsonToAst(webhook.raw);
+    const formatted = formatDecodedAstForEditor(parsed.ast);
+    expect(formatted.annotations.length).toBe(5);
+    expect(formatted.annotations.some((a) => a.codec === 'jwt' && a.depth === 3)).toBe(true);
+
+    const decodedObj = JSON.parse(formatted.text) as {
+      envelope: {
+        retry_count: number;
+        session_b64: {
+          access_token: { payload: { role: string } };
+        };
+      };
+      audit_note_b64: string;
+      added_key?: string;
+    };
+
+    decodedObj.envelope.retry_count = 9;
+    decodedObj.envelope.session_b64.access_token.payload.role = 'editor_admin';
+    decodedObj.audit_note_b64 = 'Edited inside highlighted Decoded Editor!';
+    decodedObj.added_key = 'new-field';
+
+    const merged = applyDecodedValueToAst(parsed.ast, decodedObj);
+    expect(merged.changedIds.size).toBeGreaterThan(0);
+
+    const nextRaw = encodeAstToJson(merged.ast, parsed.rootIndent);
+    const outer = JSON.parse(nextRaw) as Record<string, string>;
+    // Outer envelope stays minified escaped JSON, audit_note_b64 keeps '=' padding
+    expect(outer.envelope.includes('\n')).toBe(false);
+    expect(outer.audit_note_b64.endsWith('=')).toBe(true);
+    expect(outer.added_key).toBe('new-field');
+
+    // Re-parse verifies inner JWT role + retry_count + Base64 text survived round-trip
+    const reparsed = parseJsonToAst(nextRaw);
+    const flat = flattenDecodedAst(reparsed.ast) as {
+      envelope: {
+        retry_count: number;
+        session_b64: { access_token: { payload: { role: string } } };
+      };
+      audit_note_b64: string;
+    };
+    expect(flat.envelope.retry_count).toBe(9);
+    expect(flat.envelope.session_b64.access_token.payload.role).toBe('editor_admin');
+    expect(flat.audit_note_b64).toBe('Edited inside highlighted Decoded Editor!');
   });
 });
 

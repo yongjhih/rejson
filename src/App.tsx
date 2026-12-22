@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  Code2,
   Copy,
   FileCode2,
   Globe,
   Keyboard,
   Layers,
+  ListTree,
   Minimize2,
   Moon,
   ShieldCheck,
@@ -35,17 +37,21 @@ import {
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { RawJsonEditor, type VimModeState } from '@/components/RawJsonEditor';
+import { DecodedJsonEditor } from '@/components/DecodedJsonEditor';
 import {
   RecursiveTreeInspector,
   type CodecFilter,
 } from '@/components/RecursiveTreeInspector';
 import {
+  applyDecodedValueToAst,
   canApplyCodecOverride,
   computeStats,
   encodeAstToJson,
   extractJwtMetaCache,
   flattenDecodedAst,
+  formatDecodedAstForEditor,
   hasHs256Jwt,
   parseJsonToAst,
   reSignJwtNodes,
@@ -133,6 +139,12 @@ export default function App() {
   const [overrides, setOverrides] = useState<Record<string, CodecType>>({});
   const [dirtyIds, setDirtyIds] = useState<Set<string>>(() => new Set());
   const [codecFilter, setCodecFilter] = useState<CodecFilter>('all');
+  const [inspectorMode, setInspectorMode] = useState<'editor' | 'tree'>('editor');
+  const [decodedDraft, setDecodedDraft] = useState<string>(() => {
+    const initial = parseJsonToAst(SAMPLE_PAYLOADS[0].raw);
+    return formatDecodedAstForEditor(initial.ast).text;
+  });
+  const [decodedError, setDecodedError] = useState<string | null>(null);
   const [splitPercent, setSplitPercent] = useState<number>(45);
   const [isDraggingSplit, setIsDraggingSplit] = useState<boolean>(false);
   const [liveStatus, setLiveStatus] = useState<string>('');
@@ -141,6 +153,7 @@ export default function App() {
 
   const jwtMetaCacheRef = useRef<Record<string, Partial<JwtMeta>>>({});
   const isCustomRawRef = useRef<boolean>(false);
+  const isDecodedEditSourceRef = useRef<boolean>(false);
   const commitSeqRef = useRef<number>(0);
   const isDraggingRef = useRef<boolean>(false);
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
@@ -213,18 +226,40 @@ export default function App() {
     [activeAst]
   );
 
+  const formattedDecoded = useMemo(
+    () =>
+      activeAst
+        ? formatDecodedAstForEditor(activeAst)
+        : { text: '', annotations: [] },
+    [activeAst]
+  );
+
+  useEffect(() => {
+    if (isDecodedEditSourceRef.current) {
+      isDecodedEditSourceRef.current = false;
+      return;
+    }
+    setDecodedDraft(formattedDecoded.text);
+    setDecodedError(null);
+  }, [formattedDecoded.text]);
+
   const announce = useCallback((msg: string) => {
     setLiveStatus(msg);
   }, []);
 
   const handleRawEditorChange = useCallback((next: string) => {
     isCustomRawRef.current = true;
+    isDecodedEditSourceRef.current = false;
     jwtMetaCacheRef.current = {};
     setRawJson(next);
   }, []);
 
   const commitAstUpdate = useCallback(
-    async (nextAst: AstNode, editedNodeId?: string) => {
+    async (
+      nextAst: AstNode,
+      editedNodeId?: string,
+      preserveDecodedDraft = false
+    ) => {
       const seq = ++commitSeqRef.current;
       const start = performance.now();
       try {
@@ -238,6 +273,7 @@ export default function App() {
           jwtMetaCacheRef.current
         );
         const nextRaw = encodeAstToJson(finalAst, lastValidIndent);
+        isDecodedEditSourceRef.current = preserveDecodedDraft;
         setLastValidAst(finalAst);
         setRawJson(nextRaw);
         if (editedNodeId) {
@@ -257,6 +293,45 @@ export default function App() {
     },
     [lastValidIndent, announce]
   );
+
+  const handleDecodedEditorChange = useCallback(
+    (nextText: string) => {
+      setDecodedDraft(nextText);
+      if (!activeAst) return;
+      try {
+        const parsed: unknown = JSON.parse(nextText);
+        setDecodedError(null);
+        const { ast: mergedAst, changedIds } = applyDecodedValueToAst(
+          activeAst,
+          parsed
+        );
+        if (changedIds.size > 0) {
+          setDirtyIds((prev) => {
+            const next = new Set(prev);
+            for (const id of changedIds) {
+              for (const anc of collectAncestorIds(id)) next.add(anc);
+            }
+            return next;
+          });
+        }
+        void commitAstUpdate(mergedAst, undefined, true);
+      } catch (err) {
+        setDecodedError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [activeAst, commitAstUpdate]
+  );
+
+  const handleFormatDecoded = useCallback(() => {
+    try {
+      const formatted = JSON.stringify(JSON.parse(decodedDraft), null, 2);
+      setDecodedDraft(formatted);
+      setDecodedError(null);
+      announce(t.formatJson);
+    } catch {
+      announce(t.invalidJson);
+    }
+  }, [decodedDraft, announce, t.formatJson, t.invalidJson]);
 
   const handleEditPrimitive = useCallback(
     (nodeId: string, nextValue: string | number | boolean | null) => {
@@ -497,43 +572,84 @@ export default function App() {
 
   const treePane = (
     <section className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border bg-muted px-3">
+      <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-muted px-3">
         <div className="flex items-center gap-2">
           <Layers className="size-3.5 text-muted-foreground" />
           <h2 className="font-mono text-xs font-semibold text-foreground">
-            {t.treePaneTitle}
+            {inspectorMode === 'editor' ? t.decodedEditorTitle : t.treePaneTitle}
           </h2>
         </div>
-        <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums">
-          <span>
-            {t.depthLabel} {activeStats?.maxDepth ?? 0}
-          </span>
-          <span>·</span>
-          <span>
-            {totalWrappers} {t.wrappersLabel}
-          </span>
+
+        <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-1.5 font-mono text-[11px] text-muted-foreground tabular-nums sm:flex">
+            <span>
+              {t.depthLabel} {activeStats?.maxDepth ?? 0}
+            </span>
+            <span>·</span>
+            <span>
+              {totalWrappers} {t.wrappersLabel}
+            </span>
+          </div>
+
+          <ToggleGroup
+            variant="outline"
+            size="sm"
+            spacing={0}
+            value={[inspectorMode]}
+            onValueChange={(vals) => {
+              const next = vals[0] as 'editor' | 'tree' | undefined;
+              if (next) setInspectorMode(next);
+            }}
+          >
+            <ToggleGroupItem value="editor" className="h-6 gap-1 px-2 text-[11px]">
+              <Code2 className="size-3" />
+              <span>{t.viewEditor}</span>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="tree" className="h-6 gap-1 px-2 text-[11px]">
+              <ListTree className="size-3" />
+              <span>{t.viewTree}</span>
+            </ToggleGroupItem>
+          </ToggleGroup>
         </div>
       </div>
 
-      {activeAst && (
-        <RecursiveTreeInspector
-          ast={activeAst}
-          dirtyIds={dirtyIds}
-          t={t}
-          codecFilter={codecFilter}
-          onCodecFilterChange={setCodecFilter}
-          minBase64Length={minBase64Length}
-          onMinBase64LengthChange={setMinBase64Length}
-          overrideCount={Object.keys(overrides).length}
-          onResetOverrides={() => setOverrides({})}
-          vimEnabled={vimEnabled}
-          onEditPrimitive={handleEditPrimitive}
-          onOverrideCodec={handleOverrideCodec}
-          onJwtStrategyChange={handleJwtStrategyChange}
-          onJwtSecretChange={handleJwtSecretChange}
-          onAnnounce={announce}
-        />
-      )}
+      {activeAst &&
+        (inspectorMode === 'editor' ? (
+          <DecodedJsonEditor
+            value={decodedDraft}
+            ast={activeAst}
+            annotations={formattedDecoded.annotations}
+            onChange={handleDecodedEditorChange}
+            decodedError={decodedError}
+            vimEnabled={vimEnabled}
+            onVimModeChange={setVimMode}
+            onFormatRequest={handleFormatDecoded}
+            onJwtStrategyChange={handleJwtStrategyChange}
+            onJwtSecretChange={handleJwtSecretChange}
+            onOverrideCodec={handleOverrideCodec}
+            overrideCount={Object.keys(overrides).length}
+            onResetOverrides={() => setOverrides({})}
+            t={t}
+          />
+        ) : (
+          <RecursiveTreeInspector
+            ast={activeAst}
+            dirtyIds={dirtyIds}
+            t={t}
+            codecFilter={codecFilter}
+            onCodecFilterChange={setCodecFilter}
+            minBase64Length={minBase64Length}
+            onMinBase64LengthChange={setMinBase64Length}
+            overrideCount={Object.keys(overrides).length}
+            onResetOverrides={() => setOverrides({})}
+            vimEnabled={vimEnabled}
+            onEditPrimitive={handleEditPrimitive}
+            onOverrideCodec={handleOverrideCodec}
+            onJwtStrategyChange={handleJwtStrategyChange}
+            onJwtSecretChange={handleJwtSecretChange}
+            onAnnounce={announce}
+          />
+        ))}
     </section>
   );
 
@@ -855,7 +971,7 @@ export default function App() {
               <div className="border-b border-border bg-muted px-3 py-1.5">
                 <TabsList className="w-full">
                   <TabsTrigger value="tree" className="flex-1 text-xs">
-                    {t.treePaneTitle}
+                    {inspectorMode === 'editor' ? t.decodedEditorTitle : t.treePaneTitle}
                   </TabsTrigger>
                   <TabsTrigger value="raw" className="flex-1 text-xs">
                     {t.rawPaneTitle}

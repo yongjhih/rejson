@@ -631,6 +631,361 @@ export function flattenDecodedAst(node: AstNode): unknown {
   return node.rawValue;
 }
 
+export interface DecodedLineAnnotation {
+  line: number; // 1-based line number in formatted decoded JSON
+  nodeId: string;
+  path: string;
+  codec: WrapperCodecType;
+  depth: number;
+  metaText: string;
+  endLine: number;
+}
+
+/**
+ * Serialize AST into pretty-printed editable decoded JSON AND record exact 1-based line ranges
+ * for every unwrapped wrapper so the Decoded CodeMirror Editor can apply depth-strata highlights
+ * and inline codec badges.
+ */
+export function formatDecodedAstForEditor(root: AstNode): {
+  text: string;
+  annotations: DecodedLineAnnotation[];
+} {
+  const lines: string[] = [];
+  const annotations: DecodedLineAnnotation[] = [];
+
+  function indentStr(level: number): string {
+    return '  '.repeat(level);
+  }
+
+  function describeWrapper(node: WrapperAstNode): string {
+    if (node.codec === 'escaped-json') {
+      const ind = node.escapedMeta?.indent;
+      return ind === null || ind === undefined
+        ? 'minified'
+        : ind === '\t'
+          ? 'tab'
+          : `${ind}sp`;
+    }
+    if (node.codec === 'jwt') {
+      const mode = node.jwtMeta?.signatureMode ?? 'keep';
+      return mode === 'hs256'
+        ? node.jwtMeta?.secret
+          ? 'HS256 signed'
+          : 'HS256 secret needed'
+        : mode === 'none'
+          ? 'alg:none'
+          : 'keep sig';
+    }
+    const parts: string[] = [];
+    parts.push(node.base64Meta?.isUrlSafe ? 'url-safe' : 'std');
+    parts.push(node.base64Meta?.hasPadding ? 'padded' : 'no-pad');
+    return parts.join(' · ');
+  }
+
+  function emitNode(
+    node: AstNode,
+    level: number,
+    prefix: string,
+    trailingComma: string
+  ): void {
+    if (node.kind === 'primitive') {
+      lines.push(`${indentStr(level)}${prefix}${JSON.stringify(node.value)}${trailingComma}`);
+      return;
+    }
+
+    if (node.kind === 'wrapper') {
+      const startLine = lines.length + 1;
+      if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {
+        const sig =
+          node.jwtMeta.signatureMode === 'none'
+            ? ''
+            : node.jwtMeta.signatureMode === 'hs256'
+              ? node.jwtMeta.signedSignature
+              : node.jwtMeta.originalSignature;
+
+        lines.push(`${indentStr(level)}${prefix}{`);
+        emitNode(node.jwtHeader, level + 1, '"header": ', ',');
+        emitNode(node.jwtPayload, level + 1, '"payload": ', ',');
+        lines.push(
+          `${indentStr(level + 1)}"signature": ${JSON.stringify(sig)}`
+        );
+        lines.push(`${indentStr(level)}}${trailingComma}`);
+      } else if (node.child) {
+        emitNode(node.child, level, prefix, trailingComma);
+      } else {
+        lines.push(`${indentStr(level)}${prefix}${JSON.stringify(node.rawValue)}${trailingComma}`);
+      }
+      const endLine = lines.length;
+      annotations.push({
+        line: startLine,
+        endLine,
+        nodeId: node.id,
+        path: node.path,
+        codec: node.codec,
+        depth: node.depth + 1,
+        metaText: describeWrapper(node),
+      });
+      return;
+    }
+
+    if (node.kind === 'object') {
+      if (node.entries.length === 0) {
+        lines.push(`${indentStr(level)}${prefix}{}${trailingComma}`);
+        return;
+      }
+      lines.push(`${indentStr(level)}${prefix}{`);
+      node.entries.forEach((entry, idx) => {
+        const comma = idx < node.entries.length - 1 ? ',' : '';
+        emitNode(entry.node, level + 1, `${JSON.stringify(entry.key)}: `, comma);
+      });
+      lines.push(`${indentStr(level)}}${trailingComma}`);
+      return;
+    }
+
+    // array
+    if (node.items.length === 0) {
+      lines.push(`${indentStr(level)}${prefix}[]${trailingComma}`);
+      return;
+    }
+    lines.push(`${indentStr(level)}${prefix}[`);
+    node.items.forEach((item, idx) => {
+      const comma = idx < node.items.length - 1 ? ',' : '';
+      emitNode(item, level + 1, '', comma);
+    });
+    lines.push(`${indentStr(level)}]${trailingComma}`);
+  }
+
+  emitNode(root, 0, '', '');
+  return { text: lines.join('\n'), annotations };
+}
+
+function buildFreshNodeFromDecoded(
+  value: unknown,
+  id: string,
+  path: string,
+  depth: number
+): AstNode {
+  if (Array.isArray(value)) {
+    return {
+      kind: 'array',
+      id,
+      path,
+      depth,
+      dirty: true,
+      items: value.map((item, idx) =>
+        buildFreshNodeFromDecoded(
+          item,
+          `${id}[${idx}]`,
+          formatChildPath(path, idx),
+          depth
+        )
+      ),
+    };
+  }
+  if (typeof value === 'object' && value !== null) {
+    return {
+      kind: 'object',
+      id,
+      path,
+      depth,
+      dirty: true,
+      entries: Object.entries(value as Record<string, unknown>).map(([k, v]) => ({
+        key: k,
+        node: buildFreshNodeFromDecoded(
+          v,
+          `${id}.${k}`,
+          formatChildPath(path, k),
+          depth
+        ),
+      })),
+    };
+  }
+  return {
+    kind: 'primitive',
+    id,
+    path,
+    depth,
+    dirty: true,
+    value: (value ?? null) as string | number | boolean | null,
+  };
+}
+
+/**
+ * Merge a user-edited decoded JSON value back onto an existing lossless Wrapper AST,
+ * preserving every wrapper's encoding metadata (padding, url-safety, indent/minify, JWT strategy)
+ * while propagating leaf edits, additions, and deletions cleanly up to the outer JSON string.
+ */
+export function applyDecodedValueToAst(
+  existing: AstNode,
+  editedValue: unknown,
+  changedIds: Set<string> = new Set()
+): { ast: AstNode; changedIds: Set<string> } {
+  function merge(node: AstNode, nextVal: unknown): AstNode {
+    if (node.kind === 'wrapper') {
+      if (node.codec === 'jwt' && node.jwtHeader && node.jwtPayload && node.jwtMeta) {
+        if (typeof nextVal === 'object' && nextVal !== null && !Array.isArray(nextVal)) {
+          const rec = nextVal as Record<string, unknown>;
+          const nextHeader =
+            'header' in rec && typeof rec.header === 'object' && rec.header !== null && !Array.isArray(rec.header)
+              ? (merge(node.jwtHeader, rec.header) as ObjectAstNode)
+              : node.jwtHeader;
+          const nextPayload =
+            'payload' in rec && typeof rec.payload === 'object' && rec.payload !== null && !Array.isArray(rec.payload)
+              ? (merge(node.jwtPayload, rec.payload) as ObjectAstNode)
+              : node.jwtPayload;
+
+          let nextMeta = node.jwtMeta;
+          if (
+            typeof rec.signature === 'string' &&
+            node.jwtMeta.signatureMode === 'keep' &&
+            rec.signature !== node.jwtMeta.originalSignature
+          ) {
+            nextMeta = { ...nextMeta, originalSignature: rec.signature };
+            changedIds.add(node.id);
+          }
+
+          const mutated =
+            nextHeader !== node.jwtHeader ||
+            nextPayload !== node.jwtPayload ||
+            nextMeta !== node.jwtMeta;
+
+          if (!mutated) return node;
+          changedIds.add(node.id);
+          const updated: WrapperAstNode = {
+            ...node,
+            jwtHeader: nextHeader,
+            jwtPayload: nextPayload,
+            jwtMeta: nextMeta,
+            dirty: true,
+          };
+          const rawValue = String(encodeAstToValue(updated));
+          return {
+            ...updated,
+            rawValue,
+            jwtMeta: { ...nextMeta, lastEncodedToken: rawValue },
+          };
+        }
+        // User replaced entire JWT object with a primitive/different type
+        changedIds.add(node.id);
+        return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);
+      }
+
+      if (node.child) {
+        const nextChild = merge(node.child, nextVal);
+        if (nextChild === node.child) return node;
+        changedIds.add(node.id);
+
+        // Update base64 innerIsJson if user changed plain text <-> object/array
+        let nextBase64Meta = node.base64Meta;
+        if (nextBase64Meta) {
+          const childIsContainer =
+            nextChild.kind === 'object' || nextChild.kind === 'array';
+          if (childIsContainer !== nextBase64Meta.innerIsJson) {
+            nextBase64Meta = { ...nextBase64Meta, innerIsJson: childIsContainer };
+          }
+        }
+
+        const updated: WrapperAstNode = {
+          ...node,
+          child: nextChild,
+          base64Meta: nextBase64Meta,
+          dirty: true,
+        };
+        return {
+          ...updated,
+          rawValue: String(encodeAstToValue(updated)),
+        };
+      }
+
+      return node;
+    }
+
+    if (node.kind === 'object') {
+      if (typeof nextVal !== 'object' || nextVal === null || Array.isArray(nextVal)) {
+        changedIds.add(node.id);
+        return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);
+      }
+      const nextRec = nextVal as Record<string, unknown>;
+      const existingMap = new Map(node.entries.map((e) => [e.key, e.node]));
+      const nextKeys = Object.keys(nextRec);
+      let mutated = nextKeys.length !== node.entries.length;
+
+      const entries = nextKeys.map((k, idx) => {
+        const prev = existingMap.get(k);
+        if (!prev) {
+          mutated = true;
+          const childId = `${node.id}.${k}`;
+          changedIds.add(childId);
+          return {
+            key: k,
+            node: buildFreshNodeFromDecoded(
+              nextRec[k],
+              childId,
+              formatChildPath(node.path, k),
+              node.depth
+            ),
+          };
+        }
+        if (node.entries[idx]?.key !== k) mutated = true;
+        const mergedChild = merge(prev, nextRec[k]);
+        if (mergedChild !== prev) mutated = true;
+        return { key: k, node: mergedChild };
+      });
+
+      if (!mutated) return node;
+      return { ...node, entries, dirty: true };
+    }
+
+    if (node.kind === 'array') {
+      if (!Array.isArray(nextVal)) {
+        changedIds.add(node.id);
+        return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);
+      }
+      let mutated = nextVal.length !== node.items.length;
+      const items = nextVal.map((itemVal, idx) => {
+        const prev = node.items[idx];
+        if (!prev) {
+          mutated = true;
+          const itemId = `${node.id}[${idx}]`;
+          changedIds.add(itemId);
+          return buildFreshNodeFromDecoded(
+            itemVal,
+            itemId,
+            formatChildPath(node.path, idx),
+            node.depth
+          );
+        }
+        const mergedItem = merge(prev, itemVal);
+        if (mergedItem !== prev) mutated = true;
+        return mergedItem;
+      });
+
+      if (!mutated) return node;
+      return { ...node, items, dirty: true };
+    }
+
+    // primitive
+    if (
+      typeof nextVal === 'object' &&
+      nextVal !== null
+    ) {
+      changedIds.add(node.id);
+      return buildFreshNodeFromDecoded(nextVal, node.id, node.path, node.depth);
+    }
+
+    if (Object.is(node.value, nextVal)) return node;
+    changedIds.add(node.id);
+    return {
+      ...node,
+      value: (nextVal ?? null) as string | number | boolean | null,
+      dirty: true,
+    };
+  }
+
+  const ast = merge(existing, editedValue);
+  return { ast, changedIds };
+}
+
 export interface WrapperSummaryItem {
   id: string;
   path: string;

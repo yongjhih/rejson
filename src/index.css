@@ -285,6 +285,46 @@
   outline: none;
 }
 
+/* Decoded Editor depth-strata line shading and inline codec badges */
+.rejson-cm-host .cm-strata-line-1 {
+  background-color: color-mix(in srgb, var(--strata-1) 70%, transparent);
+}
+.rejson-cm-host .cm-strata-line-2 {
+  background-color: color-mix(in srgb, var(--strata-2) 78%, transparent);
+}
+.rejson-cm-host .cm-strata-line-3 {
+  background-color: color-mix(in srgb, var(--strata-3) 86%, transparent);
+}
+
+.rejson-cm-host .cm-codec-pill {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: middle;
+  user-select: none;
+}
+.rejson-cm-host .cm-codec-pill-json {
+  color: var(--codec-json);
+  background-color: var(--codec-json-bg);
+  border-color: var(--codec-json-border);
+}
+.rejson-cm-host .cm-codec-pill-b64 {
+  color: var(--codec-b64);
+  background-color: var(--codec-b64-bg);
+  border-color: var(--codec-b64-border);
+}
+.rejson-cm-host .cm-codec-pill-jwt {
+  color: var(--codec-jwt);
+  background-color: var(--codec-jwt-bg);
+  border-color: var(--codec-jwt-border);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

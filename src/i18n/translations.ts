@@ -24,7 +24,12 @@ export interface TranslationStrings {
   themeLight: string;
   themeDark: string;
   rawPaneTitle: string;
+  decodedEditorTitle: string;
   treePaneTitle: string;
+  viewEditor: string;
+  viewTree: string;
+  decodedInvalidBanner: string;
+  jumpToWrapper: string;
   validJson: string;
   invalidJson: string;
   depthLabel: string;
@@ -106,7 +111,12 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     themeLight: '淺色主題',
     themeDark: '深色主題',
     rawPaneTitle: 'Raw JSON 原始字串',
-    treePaneTitle: '遞迴解碼樹狀編輯器',
+    decodedEditorTitle: '遞迴解碼編輯器',
+    treePaneTitle: '遞迴樹狀檢視',
+    viewEditor: '編輯器',
+    viewTree: '樹狀',
+    decodedInvalidBanner: '右側解碼 JSON 語法尚未完整，請修正後將自動無損反向編碼回左側。',
+    jumpToWrapper: '跳至編碼區段',
     validJson: 'JSON 格式正確',
     invalidJson: 'JSON 語法錯誤',
     depthLabel: '深度',
@@ -186,7 +196,12 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     themeLight: 'Light theme',
     themeDark: 'Dark theme',
     rawPaneTitle: 'Raw JSON Input',
-    treePaneTitle: 'Recursive Decoded Inspector',
+    decodedEditorTitle: 'Decoded JSON Editor',
+    treePaneTitle: 'Recursive Tree',
+    viewEditor: 'Editor',
+    viewTree: 'Tree',
+    decodedInvalidBanner: 'Decoded JSON has a syntax error. Fix it to resume lossless reverse-encoding.',
+    jumpToWrapper: 'Jump to wrapper',
     validJson: 'Valid JSON',
     invalidJson: 'Invalid JSON',
     depthLabel: 'Depth',
@@ -266,7 +281,12 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     themeLight: 'ライトテーマ',
     themeDark: 'ダークテーマ',
     rawPaneTitle: 'Raw JSON 入力',
-    treePaneTitle: '再帰デコード・ツリーインスペクタ',
+    decodedEditorTitle: '再帰デコード・エディタ',
+    treePaneTitle: '再帰ツリー',
+    viewEditor: 'エディタ',
+    viewTree: 'ツリー',
+    decodedInvalidBanner: 'デコード側 JSON に構文エラーがあります。修正すると左側へ自動再エンコードされます。',
+    jumpToWrapper: 'ラッパーへ移動',
     validJson: '有効な JSON',
     invalidJson: 'JSON 構文エラー',
     depthLabel: '深度',
@@ -346,7 +366,12 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     themeLight: '라이트 테마',
     themeDark: '다크 테마',
     rawPaneTitle: 'Raw JSON 원본 입력',
-    treePaneTitle: '재귀 디코드 트리 인스펙터',
+    decodedEditorTitle: '재귀 디코드 편집기',
+    treePaneTitle: '재귀 트리',
+    viewEditor: '편집기',
+    viewTree: '트리',
+    decodedInvalidBanner: '디코드 JSON에 문법 오류가 있습니다. 수정하면 왼쪽으로 무손실 역인코딩이 재개됩니다.',
+    jumpToWrapper: '래퍼로 이동',
     validJson: '유효한 JSON',
     invalidJson: 'JSON 문법 오류',
     depthLabel: '깊이',

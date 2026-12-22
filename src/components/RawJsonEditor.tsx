@@ -13,14 +13,16 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import { json } from '@codemirror/lang-json';
 import {
   bracketMatching,
-  HighlightStyle,
   syntaxHighlighting,
   foldGutter,
   foldKeymap,
 } from '@codemirror/language';
 import { searchKeymap, highlightSelectionMatches } from '@codemirror/search';
-import { tags } from '@lezer/highlight';
-import { vim, Vim, getCM } from '@replit/codemirror-vim';
+import { vim, getCM } from '@replit/codemirror-vim';
+import {
+  primerHighlightStyle,
+  registerVimWriteHandler,
+} from '@/components/codemirror-shared';
 
 export type VimModeState = 'normal' | 'insert' | 'visual' | 'replace';
 
@@ -32,15 +34,6 @@ interface RawJsonEditorProps {
   onFormatRequest: () => void;
   ariaLabel: string;
 }
-
-const primerHighlightStyle = HighlightStyle.define([
-  { tag: tags.propertyName, color: 'var(--primary-text)', fontWeight: '500' },
-  { tag: tags.string, color: 'var(--codec-json)' },
-  { tag: tags.number, color: 'var(--codec-b64)' },
-  { tag: tags.bool, color: 'var(--codec-dirty)', fontWeight: '600' },
-  { tag: tags.null, color: 'var(--codec-jwt)', fontWeight: '600' },
-  { tag: tags.punctuation, color: 'var(--muted-foreground)' },
-]);
 
 export function RawJsonEditor({
   value,
@@ -65,10 +58,6 @@ export function RawJsonEditor({
 
   useEffect(() => {
     if (!containerRef.current) return;
-
-    Vim.defineEx('write', 'w', () => {
-      onFormatRef.current();
-    });
 
     const state = EditorState.create({
       doc: value,
@@ -109,8 +98,12 @@ export function RawJsonEditor({
       parent: containerRef.current,
     });
     viewRef.current = view;
+    const unregisterWrite = registerVimWriteHandler(view, () =>
+      onFormatRef.current()
+    );
 
     return () => {
+      unregisterWrite();
       view.destroy();
       viewRef.current = null;
     };
