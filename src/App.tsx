@@ -675,6 +675,7 @@ export default function App() {
             </Button>
 
             <Button
+              variant="outline"
               size="xs"
               onClick={() => void handleCopyRaw()}
               aria-label={t.copyRaw}
