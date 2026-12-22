@@ -591,13 +591,6 @@ export default function App() {
     return bytes >= 1024 ? `${(bytes / 1024).toFixed(2)} KB` : `${bytes} B`;
   }, [rawJson]);
 
-  const totalWrappers = activeStats
-    ? activeStats.counts['escaped-json'] +
-      activeStats.counts.base64 +
-      activeStats.counts.base64url +
-      activeStats.counts.jwt
-    : 0;
-
   const escapedCount = activeStats?.counts['escaped-json'] ?? 0;
   const base64Count = activeStats
     ? activeStats.counts.base64 + activeStats.counts.base64url
@@ -772,25 +765,90 @@ export default function App() {
 
   const treePane = (
     <section className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-muted px-3">
-        <div className="flex items-center gap-2">
-          <Layers className="size-3.5 text-muted-foreground" />
-          <h2 className="font-mono text-xs font-semibold text-foreground">
-            {inspectorMode === 'editor' ? t.decodedEditorTitle : t.treePaneTitle}
-          </h2>
+      <div className="flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-muted px-3 py-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
+            <Layers className="size-3.5 text-muted-foreground" />
+            <h2 className="font-mono text-xs font-semibold text-foreground">
+              {inspectorMode === 'editor' ? t.decodedEditorTitle : t.treePaneTitle}
+            </h2>
+          </div>
+
+          {activeAst && (
+            <div className="flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                disabled={escapedCount === 0}
+                aria-pressed={escapedCount > 0 && codecFilter === 'escaped-json'}
+                onClick={() =>
+                  setCodecFilter((cur) =>
+                    cur === 'escaped-json' ? 'all' : 'escaped-json'
+                  )
+                }
+                className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+              >
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    'border-codec-json-border bg-codec-json-bg text-codec-json font-mono text-[10px] tabular-nums',
+                    escapedCount > 0 && 'cursor-pointer',
+                    escapedCount > 0 &&
+                      codecFilter === 'escaped-json' &&
+                      'ring-2 ring-codec-json/50 font-semibold'
+                  )}
+                >
+                  {t.codecEscapedJson} {escapedCount}x
+                </Badge>
+              </button>
+
+              <button
+                type="button"
+                disabled={base64Count === 0}
+                aria-pressed={base64Count > 0 && codecFilter === 'base64'}
+                onClick={() =>
+                  setCodecFilter((cur) => (cur === 'base64' ? 'all' : 'base64'))
+                }
+                className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+              >
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    'border-codec-b64-border bg-codec-b64-bg text-codec-b64 font-mono text-[10px] tabular-nums',
+                    base64Count > 0 && 'cursor-pointer',
+                    base64Count > 0 &&
+                      codecFilter === 'base64' &&
+                      'ring-2 ring-codec-b64/50 font-semibold'
+                  )}
+                >
+                  {t.codecBase64} {base64Count}x
+                </Badge>
+              </button>
+
+              <button
+                type="button"
+                disabled={jwtCount === 0}
+                aria-pressed={jwtCount > 0 && codecFilter === 'jwt'}
+                onClick={() => setCodecFilter((cur) => (cur === 'jwt' ? 'all' : 'jwt'))}
+                className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+              >
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt font-mono text-[10px] tabular-nums',
+                    jwtCount > 0 && 'cursor-pointer',
+                    jwtCount > 0 &&
+                      codecFilter === 'jwt' &&
+                      'ring-2 ring-codec-jwt/50 font-semibold'
+                  )}
+                >
+                  {t.codecJwt} {jwtCount}x
+                </Badge>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5">
-          <div className="hidden items-center gap-1.5 font-mono text-[11px] text-muted-foreground tabular-nums xl:flex">
-            <span>
-              {t.depthLabel} {activeStats?.maxDepth ?? 0}
-            </span>
-            <span>·</span>
-            <span>
-              {totalWrappers} {t.wrappersLabel}
-            </span>
-          </div>
-
           {activeAst && inspectorMode === 'editor' && (
             <>
               <Button
@@ -973,6 +1031,10 @@ export default function App() {
             <ShieldCheck className="size-3" />
             {t.localOnlyBadge}
           </Badge>
+
+          <span className="hidden font-mono text-[11px] text-muted-foreground xl:inline">
+            {t.appTagline}
+          </span>
         </div>
 
         <div
@@ -1056,82 +1118,6 @@ export default function App() {
           </Button>
         </div>
       </header>
-
-      {/* Compact Codec Telemetry Strip */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-3 py-1.5 text-xs">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            disabled={escapedCount === 0}
-            aria-pressed={escapedCount > 0 && codecFilter === 'escaped-json'}
-            onClick={() =>
-              setCodecFilter((cur) => (cur === 'escaped-json' ? 'all' : 'escaped-json'))
-            }
-            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
-          >
-            <Badge
-              variant="outline"
-              className={cn(
-                'border-codec-json-border bg-codec-json-bg text-codec-json font-mono text-[11px] tabular-nums',
-                escapedCount > 0 && 'cursor-pointer',
-                escapedCount > 0 &&
-                  codecFilter === 'escaped-json' &&
-                  'ring-2 ring-codec-json/50 font-semibold'
-              )}
-            >
-              {t.codecEscapedJson} {escapedCount}x
-            </Badge>
-          </button>
-
-          <button
-            type="button"
-            disabled={base64Count === 0}
-            aria-pressed={base64Count > 0 && codecFilter === 'base64'}
-            onClick={() =>
-              setCodecFilter((cur) => (cur === 'base64' ? 'all' : 'base64'))
-            }
-            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
-          >
-            <Badge
-              variant="outline"
-              className={cn(
-                'border-codec-b64-border bg-codec-b64-bg text-codec-b64 font-mono text-[11px] tabular-nums',
-                base64Count > 0 && 'cursor-pointer',
-                base64Count > 0 &&
-                  codecFilter === 'base64' &&
-                  'ring-2 ring-codec-b64/50 font-semibold'
-              )}
-            >
-              {t.codecBase64} {base64Count}x
-            </Badge>
-          </button>
-
-          <button
-            type="button"
-            disabled={jwtCount === 0}
-            aria-pressed={jwtCount > 0 && codecFilter === 'jwt'}
-            onClick={() => setCodecFilter((cur) => (cur === 'jwt' ? 'all' : 'jwt'))}
-            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
-          >
-            <Badge
-              variant="outline"
-              className={cn(
-                'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt font-mono text-[11px] tabular-nums',
-                jwtCount > 0 && 'cursor-pointer',
-                jwtCount > 0 &&
-                  codecFilter === 'jwt' &&
-                  'ring-2 ring-codec-jwt/50 font-semibold'
-              )}
-            >
-              {t.codecJwt} {jwtCount}x
-            </Badge>
-          </button>
-        </div>
-
-        <span className="hidden font-mono text-[11px] text-muted-foreground lg:inline">
-          {t.appTagline}
-        </span>
-      </div>
 
       {/* Main Split Workbench (Single-Mounted Desktop Split or Mobile Tabs) */}
       <main className="min-h-0 flex-1 overflow-hidden">
