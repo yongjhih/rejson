@@ -16,7 +16,9 @@ import {
   Terminal,
   AlertCircle,
   ExternalLink,
+  Eraser,
 } from 'lucide-react';
+import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -130,11 +132,8 @@ export default function App() {
     initialSession.sampleId &&
     SAMPLE_PAYLOADS.some((s) => s.id === initialSession.sampleId)
       ? initialSession.sampleId
-      : SAMPLE_PAYLOADS[0].id;
-  const initialSampleRaw =
-    SAMPLE_PAYLOADS.find((s) => s.id === initialSampleId)?.raw ??
-    SAMPLE_PAYLOADS[0].raw;
-  const initialRawJson = initialSession.rawJson ?? initialSampleRaw;
+      : '';
+  const initialRawJson = initialSession.rawJson ?? '';
   const initialMinB64 = initialPrefs.minBase64Length ?? 16;
   const initialOverrides = initialSession.overrides ?? {};
 
@@ -195,8 +194,7 @@ export default function App() {
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
 
   const t = TRANSLATIONS[locale];
-  const currentSample =
-    SAMPLE_PAYLOADS.find((s) => s.id === sampleId) ?? SAMPLE_PAYLOADS[0];
+  const currentSample = SAMPLE_PAYLOADS.find((s) => s.id === sampleId);
   const currentLocaleObj =
     LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
 
@@ -231,7 +229,12 @@ export default function App() {
     });
   }, [sampleId, rawJson, overrides, codecFilter, selectedWrapperId]);
 
+  const isRawEmpty = rawJson.trim() === '';
+
   const parsedResult = useMemo(() => {
+    if (rawJson.trim() === '') {
+      return { ok: false as const, doc: null, elapsed: 0, error: null };
+    }
     const start = performance.now();
     try {
       const doc = parseJsonToAst(rawJson, {
@@ -259,7 +262,7 @@ export default function App() {
         jwtMetaCache: initialSession.jwtMetaPublic,
       }).ast;
     } catch {
-      return parseJsonToAst(SAMPLE_PAYLOADS[0].raw).ast;
+      return null;
     }
   });
   const [lastValidIndent, setLastValidIndent] = useState<string | number | null>(2);
@@ -276,7 +279,11 @@ export default function App() {
     }
   }, [parsedResult]);
 
-  const activeAst = parsedResult.ok ? parsedResult.doc.ast : lastValidAst;
+  const activeAst = parsedResult.ok
+    ? parsedResult.doc.ast
+    : isRawEmpty
+      ? null
+      : lastValidAst;
   const activeStats = useMemo(
     () => (activeAst ? computeStats(activeAst) : null),
     [activeAst]
@@ -437,7 +444,7 @@ export default function App() {
 
         const nextSecret =
           strategy === 'hs256' && !node.jwtMeta.secret && !isCustomRawRef.current
-            ? currentSample.demoSecret ?? ''
+            ? currentSample?.demoSecret ?? ''
             : node.jwtMeta.secret;
 
         return {
@@ -453,7 +460,7 @@ export default function App() {
       });
       void commitAstUpdate(updated, nodeId);
     },
-    [activeAst, commitAstUpdate, currentSample.demoSecret]
+    [activeAst, commitAstUpdate, currentSample?.demoSecret]
   );
 
   const handleJwtSecretChange = useCallback(
@@ -477,8 +484,7 @@ export default function App() {
     [activeAst, commitAstUpdate]
   );
 
-  const handleSelectSample = (nextId: string | null) => {
-    if (!nextId) return;
+  const handleLoadSample = (nextId: string) => {
     const found = SAMPLE_PAYLOADS.find((s) => s.id === nextId);
     if (!found) return;
     commitSeqRef.current++;
@@ -490,6 +496,17 @@ export default function App() {
     setCodecFilter('all');
     setSelectedWrapperId(null);
     setRawJson(found.raw);
+  };
+
+  const handleClearRaw = () => {
+    commitSeqRef.current++;
+    isCustomRawRef.current = false;
+    setSampleId('');
+    jwtMetaCacheRef.current = {};
+    setOverrides({});
+    setDirtyIds(new Set());
+    setSelectedWrapperId(null);
+    setRawJson('');
   };
 
   const handleFormatRaw = useCallback(() => {
@@ -585,25 +602,36 @@ export default function App() {
             {t.rawPaneTitle}
           </h2>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-            {byteSize}
-          </span>
-          <Badge
-            variant="outline"
-            className={cn(
-              'font-mono text-[10px]',
-              parsedResult.ok
-                ? 'border-codec-json-border bg-codec-json-bg text-codec-json'
-                : 'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt'
-            )}
-          >
-            {parsedResult.ok ? t.validJson : t.invalidJson}
-          </Badge>
-        </div>
+        {!isRawEmpty && (
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+              {byteSize}
+            </span>
+            <Badge
+              variant="outline"
+              className={cn(
+                'font-mono text-[10px]',
+                parsedResult.ok
+                  ? 'border-codec-json-border bg-codec-json-bg text-codec-json'
+                  : 'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt'
+              )}
+            >
+              {parsedResult.ok ? t.validJson : t.invalidJson}
+            </Badge>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              onClick={handleClearRaw}
+              aria-label={t.clearRaw}
+              title={t.clearRaw}
+            >
+              <Eraser />
+            </Button>
+          </div>
+        )}
       </div>
 
-      {!parsedResult.ok && (
+      {!parsedResult.ok && !isRawEmpty && (
         <div className="border-b border-border p-2">
           <Alert variant="destructive" className="py-2">
             <AlertCircle className="size-4" />
@@ -614,7 +642,7 @@ export default function App() {
         </div>
       )}
 
-      <div className="min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
         <RawJsonEditor
           value={rawJson}
           onChange={handleRawEditorChange}
@@ -623,6 +651,28 @@ export default function App() {
           onFormatRequest={handleFormatRaw}
           ariaLabel={t.rawPaneTitle}
         />
+        {isRawEmpty && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2 py-3 pr-4 pl-14">
+            <p className="font-mono text-xs text-muted-foreground">{t.emptyRawHint}</p>
+            <div
+              role="group"
+              aria-label={t.sampleLabel}
+              className="pointer-events-auto flex flex-wrap gap-1.5"
+            >
+              {SAMPLE_PAYLOADS.map((s) => (
+                <Button
+                  key={s.id}
+                  variant="outline"
+                  size="xs"
+                  onClick={() => handleLoadSample(s.id)}
+                  className="font-mono"
+                >
+                  {t[s.labelKey]}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -669,6 +719,18 @@ export default function App() {
           </ToggleGroup>
         </div>
       </div>
+
+      {!activeAst && (
+        <div className="flex min-h-0 flex-1 p-3">
+          <Empty className="flex-1 border border-dashed border-border">
+            <EmptyHeader>
+              <EmptyDescription className="font-mono text-xs">
+                {t.emptyDecodedHint}
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </div>
+      )}
 
       {activeAst &&
         (inspectorMode === 'editor' ? (
@@ -773,28 +835,6 @@ export default function App() {
           aria-label={t.workbenchActions}
           className="flex flex-wrap items-center gap-1.5"
         >
-          {/* Sample Payload Selector */}
-          <Select value={sampleId} onValueChange={handleSelectSample}>
-            <SelectTrigger
-              size="sm"
-              className="h-7 max-w-44 bg-background text-xs sm:max-w-52"
-              aria-label={t.sampleLabel}
-            >
-              <SelectValue>{t[currentSample.labelKey]}</SelectValue>
-            </SelectTrigger>
-            <SelectContent align="end">
-              <SelectGroup>
-                {SAMPLE_PAYLOADS.map((s) => (
-                  <SelectItem key={s.id} value={s.id} className="text-xs">
-                    {t[s.labelKey]}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-
-          <Separator orientation="vertical" className="hidden h-5 sm:block" />
-
           <Button
             variant="outline"
             size="xs"

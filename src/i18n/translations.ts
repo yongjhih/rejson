@@ -32,6 +32,9 @@ export interface TranslationStrings {
   jumpToWrapper: string;
   clickToSwitchRaw: string;
   clickToSwitchDecoded: string;
+  emptyRawHint: string;
+  emptyDecodedHint: string;
+  clearRaw: string;
   validJson: string;
   invalidJson: string;
   depthLabel: string;
@@ -121,6 +124,9 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     jumpToWrapper: '跳至編碼區段',
     clickToSwitchRaw: '點擊切換為 Raw 原始字串',
     clickToSwitchDecoded: '點擊切換回 Decoded 解碼展開',
+    emptyRawHint: '貼上或輸入 JSON，或載入範例：',
+    emptyDecodedHint: '在左側貼上 JSON 後，這裡會即時顯示遞迴解碼結果。',
+    clearRaw: '清空',
     validJson: 'JSON 格式正確',
     invalidJson: 'JSON 語法錯誤',
     depthLabel: '深度',
@@ -208,6 +214,9 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     jumpToWrapper: 'Jump to wrapper',
     clickToSwitchRaw: 'Click to switch to Raw string',
     clickToSwitchDecoded: 'Click to switch back to Decoded view',
+    emptyRawHint: 'Paste or type JSON, or load a sample:',
+    emptyDecodedHint: 'Paste JSON on the left to see the recursively decoded result here.',
+    clearRaw: 'Clear',
     validJson: 'Valid JSON',
     invalidJson: 'Invalid JSON',
     depthLabel: 'Depth',
@@ -295,6 +304,9 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     jumpToWrapper: 'ラッパーへ移動',
     clickToSwitchRaw: 'クリックで Raw 文字列に切替',
     clickToSwitchDecoded: 'クリックで Decoded 展開に戻す',
+    emptyRawHint: 'JSON を貼り付け・入力するか、サンプルを読み込む：',
+    emptyDecodedHint: '左側に JSON を貼り付けると、ここに再帰デコード結果が表示されます。',
+    clearRaw: 'クリア',
     validJson: '有効な JSON',
     invalidJson: 'JSON 構文エラー',
     depthLabel: '深度',
@@ -382,6 +394,9 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     jumpToWrapper: '래퍼로 이동',
     clickToSwitchRaw: '클릭하여 Raw 원본 문자열로 전환',
     clickToSwitchDecoded: '클릭하여 Decoded 디코드 보기로 전환',
+    emptyRawHint: 'JSON을 붙여넣거나 입력하거나, 샘플을 불러오세요:',
+    emptyDecodedHint: '왼쪽에 JSON을 붙여넣으면 여기에 재귀 디코드 결과가 표시됩니다.',
+    clearRaw: '지우기',
     validJson: '유효한 JSON',
     invalidJson: 'JSON 문법 오류',
     depthLabel: '깊이',
