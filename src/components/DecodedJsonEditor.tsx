@@ -138,12 +138,12 @@ class CodecBadgeWidget extends WidgetType {
 
     const codecLabel = formatCodecShortLabel(ann.codec);
     if (ann.state === 'raw') {
-      btn.textContent = `RAW (${codecLabel}) ⇄ Decoded`;
+      btn.textContent = `RAW · ${codecLabel}`;
       btn.title = this.strings.toDecodedTitle;
       btn.setAttribute('aria-label', `${ann.path}: ${this.strings.toDecodedTitle}`);
       btn.setAttribute('aria-pressed', 'true');
     } else {
-      btn.textContent = `${codecLabel} · D${ann.depth} · ${ann.metaText} ⇄ Raw`;
+      btn.textContent = `${codecLabel} · D${ann.depth} · ${ann.metaText}`;
       btn.title = this.strings.toRawTitle;
       btn.setAttribute('aria-label', `${ann.path}: ${this.strings.toRawTitle}`);
       btn.setAttribute('aria-pressed', 'false');
