@@ -341,9 +341,10 @@
 }
 .rejson-cm-host .cm-codec-pill-raw {
   color: var(--muted-foreground);
-  background-color: var(--muted);
+  background-color: transparent;
   border-color: var(--border);
   border-style: dashed;
+  font-weight: 500;
 }
 
 @media (prefers-reduced-motion: reduce) {

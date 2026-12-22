@@ -137,16 +137,15 @@ class CodecBadgeWidget extends WidgetType {
     btn.className = `cm-codec-pill cm-codec-pill-${tone}`;
 
     const codecLabel = formatCodecShortLabel(ann.codec);
+    btn.textContent = codecLabel;
     if (ann.state === 'raw') {
-      btn.textContent = 'raw';
       btn.title = `${codecLabel} · ${this.strings.toDecodedTitle}`;
       btn.setAttribute('aria-label', `${ann.path}: ${this.strings.toDecodedTitle}`);
-      btn.setAttribute('aria-pressed', 'true');
+      btn.setAttribute('aria-pressed', 'false');
     } else {
-      btn.textContent = codecLabel;
       btn.title = `${codecLabel} (${ann.metaText}) · ${this.strings.toRawTitle}`;
       btn.setAttribute('aria-label', `${ann.path}: ${this.strings.toRawTitle}`);
-      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-pressed', 'true');
     }
 
     return btn;
