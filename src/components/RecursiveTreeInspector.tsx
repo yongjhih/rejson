@@ -764,13 +764,6 @@ export function RecursiveTreeInspector({
               {getCodecLabel(node.codec, t)}
             </Badge>
 
-            <Badge
-              variant="outline"
-              className="border-border bg-background text-muted-foreground font-mono text-[10px] tabular-nums"
-            >
-              D{node.depth + 1}
-            </Badge>
-
             {node.codec === 'escaped-json' && node.escapedMeta && (
               <span className="font-mono text-[11px] text-muted-foreground">
                 {node.escapedMeta.indent === null
