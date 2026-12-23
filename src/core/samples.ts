@@ -8,6 +8,8 @@ export interface SamplePayload {
     | 'sampleOAuthUrl'
     | 'sampleYaml'
     | 'sampleToml'
+    | 'sampleCsv'
+    | 'sampleTsv'
     | 'sampleBareJwt';
   raw: string;
   demoSecret?: string;
@@ -115,6 +117,18 @@ auth_token = "${outerJwt}"
 envelope = ${JSON.stringify(webhookEnvelopeEscaped)}
 `;
 
+const csvSample = [
+  'event_id,service,auth_token,note_b64',
+  `evt_101,"checkout, ap-east",${outerJwt},${auditNoteB64Padded}`,
+  `evt_102,identity,${oidcIdToken},${oidcStateB64}`,
+].join('\n');
+
+const tsvSample = [
+  'trace_id\tservice\tcallback_url\tenvelope',
+  `tr_01\tgateway\t${oauthCallbackUrl}\t${webhookEnvelopeEscaped}`,
+  `tr_02\toidc\thttps://idp.rejson.example/cb?state=${encodeURIComponent(oidcStateB64)}\t${JSON.stringify({ ok: true, retries: 0 })}`,
+].join('\n');
+
 export const SAMPLE_PAYLOADS: SamplePayload[] = [
   {
     id: 'webhook',
@@ -167,6 +181,18 @@ export const SAMPLE_PAYLOADS: SamplePayload[] = [
     labelKey: 'sampleToml',
     demoSecret: 'rejson-demo-secret-key',
     raw: tomlSample,
+  },
+  {
+    id: 'csv',
+    labelKey: 'sampleCsv',
+    demoSecret: 'rejson-demo-secret-key',
+    raw: csvSample,
+  },
+  {
+    id: 'tsv',
+    labelKey: 'sampleTsv',
+    demoSecret: 'rejson-demo-secret-key',
+    raw: tsvSample,
   },
   {
     id: 'bare-jwt',

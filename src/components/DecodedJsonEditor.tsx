@@ -102,6 +102,10 @@ function formatCodecShortLabel(codec: CodecType): string {
       return 'yaml';
     case 'toml':
       return 'toml';
+    case 'csv':
+      return 'csv';
+    case 'tsv':
+      return 'tsv';
     default:
       return 'raw';
   }
@@ -141,7 +145,11 @@ class CodecBadgeWidget extends WidgetType {
     const tone =
       ann.state === 'raw'
         ? 'raw'
-        : ann.codec === 'escaped-json' || ann.codec === 'yaml' || ann.codec === 'toml'
+        : ann.codec === 'escaped-json' ||
+            ann.codec === 'yaml' ||
+            ann.codec === 'toml' ||
+            ann.codec === 'csv' ||
+            ann.codec === 'tsv'
           ? 'json'
           : ann.codec === 'jwt'
             ? 'jwt'
@@ -187,7 +195,13 @@ function annotationMatchesCodecFilter(
     return ann.codec === 'base64' || ann.codec === 'base64url';
   }
   if (filter === 'escaped-json') {
-    return ann.codec === 'escaped-json' || ann.codec === 'yaml' || ann.codec === 'toml';
+    return (
+      ann.codec === 'escaped-json' ||
+      ann.codec === 'yaml' ||
+      ann.codec === 'toml' ||
+      ann.codec === 'csv' ||
+      ann.codec === 'tsv'
+    );
   }
   return ann.codec === filter;
 }
@@ -203,7 +217,11 @@ function buildAnnotationDecorations(
   for (const ann of payload.annotations) {
     const isHighlighted = annotationMatchesCodecFilter(ann, payload.highlightedCodec);
     const focusTone: 'json' | 'b64' | 'jwt' | 'url' =
-      ann.codec === 'escaped-json' || ann.codec === 'yaml' || ann.codec === 'toml'
+      ann.codec === 'escaped-json' ||
+      ann.codec === 'yaml' ||
+      ann.codec === 'toml' ||
+      ann.codec === 'csv' ||
+      ann.codec === 'tsv'
         ? 'json'
         : ann.codec === 'jwt'
           ? 'jwt'
@@ -546,7 +564,9 @@ export function DecodedJsonEditor({
                   ? 'border-border border-dashed bg-muted text-muted-foreground'
                   : chip.node.codec === 'escaped-json' ||
                       chip.node.codec === 'yaml' ||
-                      chip.node.codec === 'toml'
+                      chip.node.codec === 'toml' ||
+                      chip.node.codec === 'csv' ||
+                      chip.node.codec === 'tsv'
                     ? 'border-codec-json-border bg-codec-json-bg text-codec-json'
                     : chip.node.codec === 'jwt'
                       ? 'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt'

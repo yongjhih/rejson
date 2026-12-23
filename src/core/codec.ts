@@ -1,5 +1,12 @@
 import { decodeBase64Utf8, encodeUtf8ToBase64 } from './base64';
 import {
+  stringifyCsv,
+  stringifyDelimited,
+  stringifyTsv,
+  tryParseCsv,
+  tryParseTsv,
+} from './csv';
+import {
   stringifyToml,
   stringifyYaml,
   tryParseToml,
@@ -10,6 +17,7 @@ import { detectUrl, encodeUrlFromDecoded } from './url';
 import type {
   AstNode,
   CodecType,
+  CsvMeta,
   DocumentStats,
   JwtMeta,
   JwtSignStrategy,
@@ -85,8 +93,10 @@ export function detectStringCodec(
   // Priority 4: Base64 / Base64URL
   const b64 = decodeBase64Utf8(str, { minLength: minBase64Length });
   if (b64) return b64.codec;
-  // Priority 5: Inline multiline TOML / YAML
+  // Priority 5: Inline multiline TOML / TSV / CSV / YAML
   if (tryParseToml(str, { multilineOnly: true })) return 'toml';
+  if (tryParseTsv(str)) return 'tsv';
+  if (tryParseCsv(str)) return 'csv';
   if (tryParseYaml(str, { multilineOnly: true })) return 'yaml';
   return null;
 }
@@ -109,6 +119,8 @@ export function canApplyCodecOverride(
   if (codec === 'url') return Boolean(detectUrl(rawValue, { requireParams: false }));
   if (codec === 'yaml') return Boolean(tryParseYaml(rawValue));
   if (codec === 'toml') return Boolean(tryParseToml(rawValue));
+  if (codec === 'csv') return Boolean(tryParseCsv(rawValue, { forced: true }));
+  if (codec === 'tsv') return Boolean(tryParseTsv(rawValue, { forced: true }));
   return Boolean(decodeBase64Utf8(rawValue, { force: true }));
 }
 
@@ -373,6 +385,32 @@ function tryBuildWrapper(
     };
   }
 
+  if (codec === 'csv' || codec === 'tsv') {
+    const parsedTable =
+      codec === 'tsv'
+        ? tryParseTsv(rawValue, { forced })
+        : tryParseCsv(rawValue, { forced });
+    if (!parsedTable) return null;
+    const child = buildAstFromValue(
+      parsedTable.rows,
+      `${id}.$decoded`,
+      path,
+      depth + 1,
+      options,
+      false
+    );
+    return {
+      kind: 'wrapper',
+      codec,
+      id,
+      path,
+      depth,
+      rawValue,
+      csvMeta: parsedTable.meta,
+      child,
+    };
+  }
+
   // base64 or base64url
   const decoded = decodeBase64Utf8(rawValue, {
     minLength: options.minBase64Length,
@@ -427,6 +465,8 @@ export function computeStats(root: AstNode): DocumentStats {
     url: 0,
     yaml: 0,
     toml: 0,
+    csv: 0,
+    tsv: 0,
   };
   let totalNodes = 0;
   let maxDepth = 0;
@@ -527,7 +567,32 @@ export function parseJsonToAst(
     return { ast, rootIndent: 2, rootFormat: 'toml', stats: computeStats(ast) };
   }
 
-  // 4. Standalone YAML document
+  // 4. Standalone TSV / CSV table
+  const parsedTsv = tryParseTsv(rawInputText);
+  if (parsedTsv) {
+    const ast = buildAstFromValue(parsedTsv.rows, '$', '$', 0, options);
+    return {
+      ast,
+      rootIndent: 2,
+      rootFormat: 'tsv',
+      rootCsvMeta: parsedTsv.meta,
+      stats: computeStats(ast),
+    };
+  }
+
+  const parsedCsv = tryParseCsv(rawInputText);
+  if (parsedCsv) {
+    const ast = buildAstFromValue(parsedCsv.rows, '$', '$', 0, options);
+    return {
+      ast,
+      rootIndent: 2,
+      rootFormat: 'csv',
+      rootCsvMeta: parsedCsv.meta,
+      stats: computeStats(ast),
+    };
+  }
+
+  // 5. Standalone YAML document
   const parsedYaml = tryParseYaml(trimmed);
   if (parsedYaml) {
     const ast = buildAstFromValue(parsedYaml, '$', '$', 0, options);
@@ -598,6 +663,13 @@ export function encodeAstToValue(node: AstNode): unknown {
     return stringifyYaml(encodeAstToValue(node.child));
   }
 
+  if ((node.codec === 'csv' || node.codec === 'tsv') && node.child) {
+    return stringifyDelimited(
+      encodeAstToValue(node.child),
+      node.csvMeta ?? { delimiter: node.codec === 'tsv' ? '\t' : ',', lineEnding: '\n', headers: [] }
+    );
+  }
+
   if ((node.codec === 'base64' || node.codec === 'base64url') && node.child && node.base64Meta) {
     const innerValue = encodeAstToValue(node.child);
     const plainText = node.base64Meta.innerIsJson
@@ -627,7 +699,8 @@ export function encodeAstToValue(node: AstNode): unknown {
 export function encodeAstToJson(
   node: AstNode,
   rootIndent: string | number | null = 2,
-  rootFormat: RootFormat = 'json'
+  rootFormat: RootFormat = 'json',
+  rootCsvMeta?: CsvMeta
 ): string {
   const value = encodeAstToValue(node);
   if (rootFormat === 'standalone') {
@@ -640,6 +713,12 @@ export function encodeAstToJson(
   }
   if (rootFormat === 'toml') {
     return stringifyToml(value);
+  }
+  if (rootFormat === 'csv') {
+    return stringifyCsv(value, rootCsvMeta);
+  }
+  if (rootFormat === 'tsv') {
+    return stringifyTsv(value, rootCsvMeta);
   }
   return formatJsonWithIndent(value, rootIndent);
 }
@@ -878,6 +957,8 @@ export function formatDecodedAstForEditor(root: AstNode): {
     }
     if (node.codec === 'yaml') return 'yaml';
     if (node.codec === 'toml') return 'toml';
+    if (node.codec === 'csv') return 'csv';
+    if (node.codec === 'tsv') return 'tsv';
     return node.base64Meta?.hasPadding ? 'padded' : 'no-pad';
   }
 
@@ -1240,7 +1321,10 @@ export function listWrapperNodes(root: AstNode): WrapperSummaryItem[] {
                     protocol: node.urlMeta?.protocol,
                     wasPercentEncoded: node.urlMeta?.wasPercentEncoded,
                   }
-                : node.codec === 'yaml' || node.codec === 'toml'
+                : node.codec === 'yaml' ||
+                    node.codec === 'toml' ||
+                    node.codec === 'csv' ||
+                    node.codec === 'tsv'
                   ? { format: node.codec }
                   : {
                       isUrlSafe: node.base64Meta?.isUrlSafe,
@@ -1325,7 +1409,12 @@ export async function patchJsonByPath(params: {
   }
 
   nextAst = await reSignJwtNodes(nextAst);
-  const raw = encodeAstToJson(nextAst, doc.rootIndent, doc.rootFormat);
+  const raw = encodeAstToJson(
+    nextAst,
+    doc.rootIndent,
+    doc.rootFormat,
+    doc.rootCsvMeta
+  );
   return { raw, ast: nextAst, stats: computeStats(nextAst) };
 }
 

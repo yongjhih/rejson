@@ -6,11 +6,19 @@ export type CodecType =
   | 'jwt'
   | 'url'
   | 'yaml'
-  | 'toml';
+  | 'toml'
+  | 'csv'
+  | 'tsv';
 
 export type WrapperCodecType = Exclude<CodecType, 'raw'>;
 
-export type RootFormat = 'json' | 'yaml' | 'toml' | 'standalone';
+export type RootFormat = 'json' | 'yaml' | 'toml' | 'csv' | 'tsv' | 'standalone';
+
+export interface CsvMeta {
+  delimiter: ',' | '\t';
+  lineEnding: '\r\n' | '\n';
+  headers: string[];
+}
 
 export type JwtSignStrategy = 'keep' | 'none' | 'hs256';
 
@@ -78,6 +86,7 @@ export interface WrapperAstNode extends BaseAstNode {
   base64Meta?: Base64Meta;
   jwtMeta?: JwtMeta;
   urlMeta?: UrlMeta;
+  csvMeta?: CsvMeta;
   child?: AstNode;
   jwtHeader?: ObjectAstNode;
   jwtPayload?: ObjectAstNode;
@@ -106,5 +115,6 @@ export interface ParsedDocument {
   ast: AstNode;
   rootIndent: string | number | null;
   rootFormat: RootFormat;
+  rootCsvMeta?: CsvMeta;
   stats: DocumentStats;
 }

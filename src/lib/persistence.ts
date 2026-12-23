@@ -37,6 +37,8 @@ const VALID_CODECS = new Set<string>([
   'url',
   'yaml',
   'toml',
+  'csv',
+  'tsv',
 ]);
 const VALID_FILTERS = new Set<string>(['all', 'escaped-json', 'base64', 'jwt', 'url']);
 

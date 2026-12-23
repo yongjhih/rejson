@@ -65,7 +65,9 @@ import {
   parseJsonToAst,
   reSignJwtNodes,
   SAMPLE_PAYLOADS,
+  stringifyCsv,
   stringifyToml,
+  stringifyTsv,
   stringifyYaml,
   updateJwtHeaderAlg,
   updateNodeById,
@@ -73,6 +75,7 @@ import {
 import type {
   AstNode,
   CodecType,
+  CsvMeta,
   JwtMeta,
   JwtSignStrategy,
   RootFormat,
@@ -311,12 +314,24 @@ export default function App() {
       return 'json';
     }
   });
+  const [lastValidCsvMeta, setLastValidCsvMeta] = useState<CsvMeta | undefined>(() => {
+    try {
+      return parseJsonToAst(initialRawJson, {
+        minBase64Length: initialMinB64,
+        overrides: initialOverrides,
+        jwtMetaCache: initialSession.jwtMetaPublic,
+      }).rootCsvMeta;
+    } catch {
+      return undefined;
+    }
+  });
 
   useEffect(() => {
     if (parsedResult.ok) {
       setLastValidAst(parsedResult.doc.ast);
       setLastValidIndent(parsedResult.doc.rootIndent);
       setLastValidRootFormat(parsedResult.doc.rootFormat);
+      setLastValidCsvMeta(parsedResult.doc.rootCsvMeta);
       setSyncMs(parsedResult.elapsed);
       jwtMetaCacheRef.current = extractJwtMetaCache(
         parsedResult.doc.ast,
@@ -333,6 +348,9 @@ export default function App() {
   const activeRootFormat: RootFormat = parsedResult.ok
     ? parsedResult.doc.rootFormat
     : lastValidRootFormat;
+  const activeCsvMeta: CsvMeta | undefined = parsedResult.ok
+    ? parsedResult.doc.rootCsvMeta
+    : lastValidCsvMeta;
   const activeStats = useMemo(
     () => (activeAst ? computeStats(activeAst) : null),
     [activeAst]
@@ -387,7 +405,8 @@ export default function App() {
         const nextRaw = encodeAstToJson(
           finalAst,
           lastValidIndent,
-          activeRootFormat
+          activeRootFormat,
+          activeCsvMeta
         );
         isDecodedEditSourceRef.current = preserveDecodedDraft;
         setLastValidAst(finalAst);
@@ -407,7 +426,7 @@ export default function App() {
         announce(err instanceof Error ? err.message : String(err));
       }
     },
-    [lastValidIndent, activeRootFormat, announce]
+    [lastValidIndent, activeRootFormat, activeCsvMeta, announce]
   );
 
   const handleDecodedEditorChange = useCallback(
@@ -575,6 +594,16 @@ export default function App() {
         announce(t.formatJson);
         return;
       }
+      if (activeRootFormat === 'csv' && activeAst) {
+        setRawJson(stringifyCsv(encodeAstToValue(activeAst), activeCsvMeta));
+        announce(t.formatJson);
+        return;
+      }
+      if (activeRootFormat === 'tsv' && activeAst) {
+        setRawJson(stringifyTsv(encodeAstToValue(activeAst), activeCsvMeta));
+        announce(t.formatJson);
+        return;
+      }
       const formatted = JSON.stringify(JSON.parse(rawJson), null, 2);
       setRawJson(formatted);
       setLastValidIndent(2);
@@ -582,7 +611,7 @@ export default function App() {
     } catch {
       announce(t.invalidJson);
     }
-  }, [rawJson, activeRootFormat, activeAst, announce, t.formatJson, t.invalidJson]);
+  }, [rawJson, activeRootFormat, activeAst, activeCsvMeta, announce, t.formatJson, t.invalidJson]);
 
   const handleMinifyRaw = () => {
     try {
@@ -649,7 +678,9 @@ export default function App() {
   const escapedCount = activeStats
     ? activeStats.counts['escaped-json'] +
       activeStats.counts.yaml +
-      activeStats.counts.toml
+      activeStats.counts.toml +
+      activeStats.counts.csv +
+      activeStats.counts.tsv
     : 0;
   const base64Count = activeStats
     ? activeStats.counts.base64 + activeStats.counts.base64url
@@ -670,8 +701,14 @@ export default function App() {
 
   const detectedRootBadge = useMemo(() => {
     if (isRawEmpty || !parsedResult.ok) return null;
-    if (activeRootFormat === 'yaml') return 'yaml';
-    if (activeRootFormat === 'toml') return 'toml';
+    if (
+      activeRootFormat === 'yaml' ||
+      activeRootFormat === 'toml' ||
+      activeRootFormat === 'csv' ||
+      activeRootFormat === 'tsv'
+    ) {
+      return activeRootFormat;
+    }
     if (activeRootFormat === 'standalone' && activeAst?.kind === 'wrapper') {
       return activeAst.codec;
     }

@@ -164,6 +164,8 @@ function getCodecBadgeClass(codec: WrapperCodecType | 'raw'): string {
     case 'escaped-json':
     case 'yaml':
     case 'toml':
+    case 'csv':
+    case 'tsv':
       return 'border-codec-json-border bg-codec-json-bg text-codec-json';
     case 'base64':
     case 'base64url':
@@ -193,6 +195,10 @@ function getCodecLabel(codec: WrapperCodecType | 'raw', t: TranslationStrings): 
       return t.codecYaml;
     case 'toml':
       return t.codecToml;
+    case 'csv':
+      return t.codecCsv;
+    case 'tsv':
+      return t.codecTsv;
     default:
       return t.codecRaw;
   }
@@ -213,7 +219,13 @@ function matchesSearchAndFilter(
         return n.codec === 'base64' || n.codec === 'base64url';
       }
       if (codecFilter === 'escaped-json') {
-        return n.codec === 'escaped-json' || n.codec === 'yaml' || n.codec === 'toml';
+        return (
+          n.codec === 'escaped-json' ||
+          n.codec === 'yaml' ||
+          n.codec === 'toml' ||
+          n.codec === 'csv' ||
+          n.codec === 'tsv'
+        );
       }
       return n.codec === codecFilter;
     }
@@ -612,6 +624,12 @@ export function RecursiveTreeInspector({
       </DropdownMenuItem>
       <DropdownMenuItem onClick={() => onOverrideCodec(nodeId, 'toml', rawValue)}>
         {t.codecToml}
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => onOverrideCodec(nodeId, 'csv', rawValue)}>
+        {t.codecCsv}
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => onOverrideCodec(nodeId, 'tsv', rawValue)}>
+        {t.codecTsv}
       </DropdownMenuItem>
     </DropdownMenuGroup>
   );

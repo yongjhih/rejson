@@ -16,6 +16,8 @@ export interface TranslationStrings {
   sampleOAuthUrl: string;
   sampleYaml: string;
   sampleToml: string;
+  sampleCsv: string;
+  sampleTsv: string;
   sampleBareJwt: string;
   formatJson: string;
   minifyJson: string;
@@ -53,6 +55,8 @@ export interface TranslationStrings {
   codecUrl: string;
   codecYaml: string;
   codecToml: string;
+  codecCsv: string;
+  codecTsv: string;
   codecRaw: string;
   metaMinified: string;
   metaPretty: string;
@@ -113,6 +117,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     sampleOAuthUrl: 'OAuth URL',
     sampleYaml: 'YAML 設定',
     sampleToml: 'TOML 設定',
+    sampleCsv: 'CSV 表格',
+    sampleTsv: 'TSV 表格',
     sampleBareJwt: '純 JWT',
     formatJson: '格式化',
     minifyJson: '壓縮',
@@ -132,7 +138,7 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     jumpToWrapper: '跳至編碼區段',
     clickToSwitchRaw: '點擊切換為 Raw 原始字串',
     clickToSwitchDecoded: '點擊切換回 Decoded 解碼展開',
-    emptyRawHint: '貼上 JSON / YAML / TOML / JWT / Base64 / URL，或載入範例：',
+    emptyRawHint: '貼上 JSON / YAML / TOML / CSV / TSV / JWT / Base64 / URL，或載入範例：',
     emptyDecodedHint: '在左側貼上內容後，這裡會即時顯示遞迴解碼結果。',
     clearRaw: '清空',
     invalidJson: '語法錯誤',
@@ -150,6 +156,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     codecUrl: 'url',
     codecYaml: 'yaml',
     codecToml: 'toml',
+    codecCsv: 'csv',
+    codecTsv: 'tsv',
     codecRaw: 'raw',
     metaMinified: '壓縮格式',
     metaPretty: '縮排格式',
@@ -175,7 +183,7 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     modifiedBadge: '已修改',
     emptyTreeTitle: '找不到符合條件的節點',
     emptyTreeDescription: '請清除搜尋關鍵字或調整編碼篩選條件。',
-    invalidJsonBanner: '左側輸入格式尚未完整（支援 JSON / YAML / TOML / JWT / Base64 / URL），修正後將自動解析。',
+    invalidJsonBanner: '左側輸入格式尚未完整（支援 JSON / YAML / TOML / CSV / TSV / JWT / Base64 / URL），修正後將自動解析。',
     syncStatus: '無損 AST 雙向同步',
     mcpPagesLink: 'MCP Pages',
     covpagesLink: '測試覆蓋率',
@@ -208,6 +216,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     sampleOAuthUrl: 'OAuth URL',
     sampleYaml: 'YAML Config',
     sampleToml: 'TOML Config',
+    sampleCsv: 'CSV Table',
+    sampleTsv: 'TSV Table',
     sampleBareJwt: 'Bare JWT',
     formatJson: 'Format',
     minifyJson: 'Minify',
@@ -227,7 +237,7 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     jumpToWrapper: 'Jump to wrapper',
     clickToSwitchRaw: 'Click to switch to Raw string',
     clickToSwitchDecoded: 'Click to switch back to Decoded view',
-    emptyRawHint: 'Paste JSON, YAML, TOML, JWT, Base64, or URL — or load a sample:',
+    emptyRawHint: 'Paste JSON, YAML, TOML, CSV, TSV, JWT, Base64, or URL — or load a sample:',
     emptyDecodedHint: 'Paste content on the left to see the recursively decoded result here.',
     clearRaw: 'Clear',
     invalidJson: 'Invalid',
@@ -245,6 +255,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     codecUrl: 'url',
     codecYaml: 'yaml',
     codecToml: 'toml',
+    codecCsv: 'csv',
+    codecTsv: 'tsv',
     codecRaw: 'raw',
     metaMinified: 'minified',
     metaPretty: 'indented',
@@ -270,7 +282,7 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     modifiedBadge: 'edited',
     emptyTreeTitle: 'No matching nodes',
     emptyTreeDescription: 'Clear your search query or switch codec filter to view nodes.',
-    invalidJsonBanner: 'Input format is incomplete (supports JSON, YAML, TOML, JWT, Base64, URL). Fix it to resume live sync.',
+    invalidJsonBanner: 'Input format is incomplete (supports JSON, YAML, TOML, CSV, TSV, JWT, Base64, URL). Fix it to resume live sync.',
     syncStatus: 'Lossless AST Sync',
     mcpPagesLink: 'MCP Pages',
     covpagesLink: 'Coverage',
@@ -303,6 +315,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     sampleOAuthUrl: 'OAuth URL',
     sampleYaml: 'YAML 設定',
     sampleToml: 'TOML 設定',
+    sampleCsv: 'CSV テーブル',
+    sampleTsv: 'TSV テーブル',
     sampleBareJwt: '単体 JWT',
     formatJson: '整形',
     minifyJson: '圧縮',
@@ -322,7 +336,7 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     jumpToWrapper: 'ラッパーへ移動',
     clickToSwitchRaw: 'クリックで Raw 文字列に切替',
     clickToSwitchDecoded: 'クリックで Decoded 展開に戻す',
-    emptyRawHint: 'JSON / YAML / TOML / JWT / Base64 / URL を貼り付け、またはサンプルを選択：',
+    emptyRawHint: 'JSON / YAML / TOML / CSV / TSV / JWT / Base64 / URL を貼り付け、またはサンプルを選択：',
     emptyDecodedHint: '左側に貼り付けると、ここに再帰デコード結果が表示されます。',
     clearRaw: 'クリア',
     invalidJson: '構文エラー',
@@ -340,6 +354,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     codecUrl: 'url',
     codecYaml: 'yaml',
     codecToml: 'toml',
+    codecCsv: 'csv',
+    codecTsv: 'tsv',
     codecRaw: 'raw',
     metaMinified: '圧縮',
     metaPretty: 'インデント',
@@ -365,7 +381,7 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     modifiedBadge: '編集済',
     emptyTreeTitle: '一致するノードがありません',
     emptyTreeDescription: '検索キーワードやコーデックフィルタを変更してください。',
-    invalidJsonBanner: '入力構文が未完成です（JSON / YAML / TOML / JWT / Base64 / URL 対応）。修正すると自動解析されます。',
+    invalidJsonBanner: '入力構文が未完成です（JSON / YAML / TOML / CSV / TSV / JWT / Base64 / URL 対応）。修正すると自動解析されます。',
     syncStatus: 'ロスレス AST 双方向同期',
     mcpPagesLink: 'MCP Pages',
     covpagesLink: 'カバレッジ',
@@ -398,6 +414,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     sampleOAuthUrl: 'OAuth URL',
     sampleYaml: 'YAML 설정',
     sampleToml: 'TOML 설정',
+    sampleCsv: 'CSV 표',
+    sampleTsv: 'TSV 표',
     sampleBareJwt: '단독 JWT',
     formatJson: '정렬',
     minifyJson: '압축',
@@ -417,7 +435,7 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     jumpToWrapper: '래퍼로 이동',
     clickToSwitchRaw: '클릭하여 Raw 원본 문자열로 전환',
     clickToSwitchDecoded: '클릭하여 Decoded 디코드 보기로 전환',
-    emptyRawHint: 'JSON / YAML / TOML / JWT / Base64 / URL을 붙여넣거나 샘플을 선택하세요:',
+    emptyRawHint: 'JSON / YAML / TOML / CSV / TSV / JWT / Base64 / URL을 붙여넣거나 샘플을 선택하세요:',
     emptyDecodedHint: '왼쪽에 내용을 붙여넣으면 여기에 재귀 디코드 결과가 표시됩니다.',
     clearRaw: '지우기',
     invalidJson: '문법 오류',
@@ -435,6 +453,8 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     codecUrl: 'url',
     codecYaml: 'yaml',
     codecToml: 'toml',
+    codecCsv: 'csv',
+    codecTsv: 'tsv',
     codecRaw: 'raw',
     metaMinified: '압축됨',
     metaPretty: '들여쓰기',
@@ -460,7 +480,7 @@ export const TRANSLATIONS: Record<Locale, TranslationStrings> = {
     modifiedBadge: '수정됨',
     emptyTreeTitle: '일치하는 노드가 없습니다',
     emptyTreeDescription: '검색어를 지우거나 코덱 필터를 변경해 주세요.',
-    invalidJsonBanner: '입력 문법이 완전하지 않습니다 (JSON / YAML / TOML / JWT / Base64 / URL 지원). 수정하면 실시간 동기화가 재개됩니다.',
+    invalidJsonBanner: '입력 문법이 완전하지 않습니다 (JSON / YAML / TOML / CSV / TSV / JWT / Base64 / URL 지원). 수정하면 실시간 동기화가 재개됩니다.',
     syncStatus: '무손실 AST 양방향 동기화',
     mcpPagesLink: 'MCP Pages',
     covpagesLink: '커버리지',

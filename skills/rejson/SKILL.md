@@ -36,10 +36,11 @@ cat payload.json | ./bin/rejson inspect - --override '$.auth_token=raw'
 ./bin/rejson sign-jwt "$TOKEN" --secret 'my-dev-secret'
 ./bin/rejson sign-jwt "$TOKEN" --none
 
-# Print built-in synthetic sample payloads (webhook | oidc | oauth-url | yaml | toml | bare-jwt)
+# Print built-in synthetic sample payloads (webhook | oidc | oauth-url | yaml | toml | csv | tsv | bare-jwt)
 ./bin/rejson sample webhook
 ./bin/rejson sample oauth-url | ./bin/rejson decode -
 ./bin/rejson sample yaml | ./bin/rejson inspect -
+./bin/rejson sample csv | ./bin/rejson inspect -
 ```
 
 ## 2. Docker Wrapper Usage
@@ -59,4 +60,4 @@ The static GitHub Pages site exposes client-side WebMCP tools at `mcp.html` (con
 - `decode_json` (read-only): Recursively decode all detected layers (supports `minBase64Length` and `overrides`).
 - `patch_json` (read-only transform): Mutate a decoded path (including plain-text Base64 leaves) and return the losslessly re-encoded outer JSON.
 - `sign_jwt` (read-only transform): Re-sign a JWT using browser Web Crypto HS256 or set `alg:none`.
-- `get_sample_payload` (read-only): Return one of the built-in synthetic sample payloads (`webhook`, `oidc`, `event-log`).
+- `get_sample_payload` (read-only): Return one of the built-in synthetic sample payloads (`webhook`, `oidc`, `oauth-url`, `yaml`, `toml`, `csv`, `tsv`, `bare-jwt`).

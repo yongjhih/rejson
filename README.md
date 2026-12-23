@@ -7,7 +7,7 @@
 [![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-Base%20UI-111827.svg)](components.json)
 
 > **100% client-side recursive decoder & lossless bidirectional reverse-encoding editor.**  
-> Accepts **JSON**, **YAML**, **TOML**, or standalone **JWT**, **URL**, and **Base64 / Base64URL** inputs, automatically detects nested inline encodings recursively, and propagates edits from deep leaf fields cleanly back up to the original outer format.
+> Accepts **JSON**, **YAML**, **TOML**, **CSV**, **TSV**, or standalone **JWT**, **URL**, and **Base64 / Base64URL** inputs, automatically detects nested inline encodings recursively, and propagates edits from deep leaf fields cleanly back up to the original outer format.
 
 - **Web Workbench (GitHub Pages `/docs`)**: [https://yongjhih.github.io/rejson/](https://yongjhih.github.io/rejson/)
 - **MCP Pages Endpoint**: [https://yongjhih.github.io/rejson/mcp.html](https://yongjhih.github.io/rejson/mcp.html)
@@ -17,13 +17,13 @@
 
 ## Key Capabilities
 
-- **Multi-Format Root & Lossless Wrapper AST**: Accepts **JSON**, **YAML**, **TOML**, and standalone bare **JWT**, **URL**, **Base64 / Base64URL** inputs. Preserves encoding metadata per detected node—codec type (`escaped-json`, `base64`, `base64url`, `jwt`, `url`, `yaml`, `toml`, `raw`), Base64 padding (`=` vs unpadded), URL-safe vs standard alphabet (`-_` vs `+/`) and JSON indentation vs minification—so edits round-trip cleanly back to the original format.
+- **Multi-Format Root & Lossless Wrapper AST**: Accepts **JSON**, **YAML**, **TOML**, **CSV**, **TSV**, and standalone bare **JWT**, **URL**, **Base64 / Base64URL** inputs. Preserves encoding metadata per detected node—codec type (`escaped-json`, `base64`, `base64url`, `jwt`, `url`, `yaml`, `toml`, `csv`, `tsv`, `raw`), Base64 padding (`=` vs unpadded), URL-safe vs standard alphabet (`-_` vs `+/`) and JSON indentation vs minification—so edits round-trip cleanly back to the original format.
 - **Deterministic Detection Priority & Guardrails**:
   1. **JWT** (3 dot-separated parts whose first two Base64URL segments parse to JSON objects)
   2. **Escaped JSON** (strings starting with `{` or `[` parsing to object/array)
   3. **URL** (standard or percent-encoded URLs with query params/hash recursively decoded and losslessly re-encoded)
   4. **Base64 / Base64URL** (configurable minimum length threshold, default `>= 16`, valid UTF-8 printable text check, recursive re-inspection for nested JSON/JWT)
-  5. **Inline Multiline TOML / YAML**
+  5. **Inline Multiline TOML / TSV / CSV / YAML**
   - Clickable inline codec pills (`"key": [jwt] {` ↔ `"key": [jwt] "eyJ..."`) stay anchored in place for instant raw/decoded toggling, plus manual **Codec Override** in Tree mode.
 - **Responsive Across Desktop, Surface Duo, Tablet & Mobile**: Adapts automatically to dual-screen foldables via CSS Viewport Segments (`horizontal-viewport-segments: 2` / `vertical-viewport-segments: 2`), tablets (`>= 768px` split), and phones (`< 768px` touch-friendly tabs with safe-area support).
 - **JWT Reverse-Encoding Strategies**:

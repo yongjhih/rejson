@@ -18,6 +18,8 @@ import {
   encodeUrlFromDecoded,
   tryParseYaml,
   tryParseToml,
+  tryParseCsv,
+  tryParseTsv,
   SAMPLE_PAYLOADS,
 } from './index';
 import { detectBrowserLocale, LOCALES, TRANSLATIONS } from '../i18n/translations';
@@ -126,7 +128,8 @@ describe('recursive AST lossless round-trip and patching', () => {
       const reEncoded = encodeAstToJson(
         parsed.ast,
         parsed.rootIndent,
-        parsed.rootFormat
+        parsed.rootFormat,
+        parsed.rootCsvMeta
       );
       if (parsed.rootFormat === 'json') {
         expect(JSON.parse(reEncoded)).toEqual(JSON.parse(sample.raw));
@@ -134,6 +137,10 @@ describe('recursive AST lossless round-trip and patching', () => {
         expect(tryParseYaml(reEncoded)).toEqual(tryParseYaml(sample.raw));
       } else if (parsed.rootFormat === 'toml') {
         expect(tryParseToml(reEncoded)).toEqual(tryParseToml(sample.raw));
+      } else if (parsed.rootFormat === 'csv') {
+        expect(tryParseCsv(reEncoded)?.rows).toEqual(tryParseCsv(sample.raw)?.rows);
+      } else if (parsed.rootFormat === 'tsv') {
+        expect(tryParseTsv(reEncoded)?.rows).toEqual(tryParseTsv(sample.raw)?.rows);
       } else {
         // Standalone JWT / URL / Base64
         const reparsed = parseJsonToAst(reEncoded);
@@ -481,6 +488,86 @@ describe('standalone bare JWT, URL, Base64, YAML, and TOML support', () => {
     };
     expect(tomlFlat.webhook.envelope.session_b64.access_token.payload.role).toBe('toml_admin');
     expect(encodeAstToValue(reparsedToml.ast)).toBeTruthy();
+  });
+
+  it('decodes, edits embedded JWT/JSON cells, and losslessly reverse-encodes standalone CSV and TSV', async () => {
+    const csvSample = SAMPLE_PAYLOADS.find((s) => s.id === 'csv');
+    expect(csvSample).toBeDefined();
+    const parsedCsv = parseJsonToAst(csvSample!.raw);
+    expect(parsedCsv.rootFormat).toBe('csv');
+    expect(parsedCsv.stats.counts.jwt).toBe(2);
+    expect(parsedCsv.stats.counts.base64).toBe(1);
+
+    // Patch deep JWT claim inside CSV row 0 and preserve quoted commas
+    const patchedCsv = await patchJsonByPath({
+      rawJson: csvSample!.raw,
+      targetPath: '$[0].auth_token.$payload.sub',
+      newValue: 'svc_csv_updated',
+    });
+    expect(patchedCsv.raw).toContain('"checkout, ap-east"');
+    const reparsedCsv = parseJsonToAst(patchedCsv.raw);
+    expect(reparsedCsv.rootFormat).toBe('csv');
+    const csvFlat = flattenDecodedAst(reparsedCsv.ast) as Array<{
+      event_id: string;
+      service: string;
+      auth_token: { payload: { sub: string } };
+    }>;
+    expect(csvFlat[0].service).toBe('checkout, ap-east');
+    expect(csvFlat[0].auth_token.payload.sub).toBe('svc_csv_updated');
+
+    // Preserve CRLF line endings and RFC 4180 escaped quotes
+    const crlfCsv = 'id,label\r\n1,"hello ""world"", ok"\r\n2,plain';
+    const parsedCrlf = parseJsonToAst(crlfCsv);
+    expect(parsedCrlf.rootFormat).toBe('csv');
+    expect(parsedCrlf.rootCsvMeta?.lineEnding).toBe('\r\n');
+    const reEncodedCrlf = encodeAstToJson(
+      parsedCrlf.ast,
+      parsedCrlf.rootIndent,
+      parsedCrlf.rootFormat,
+      parsedCrlf.rootCsvMeta
+    );
+    expect(reEncodedCrlf).toBe(crlfCsv);
+
+    // Standalone TSV with embedded URL + Escaped JSON + JWT
+    const tsvSample = SAMPLE_PAYLOADS.find((s) => s.id === 'tsv');
+    expect(tsvSample).toBeDefined();
+    const parsedTsv = parseJsonToAst(tsvSample!.raw);
+    expect(parsedTsv.rootFormat).toBe('tsv');
+    expect(parsedTsv.stats.counts.url).toBeGreaterThanOrEqual(2);
+    expect(parsedTsv.stats.counts['escaped-json']).toBeGreaterThanOrEqual(2);
+
+    const patchedTsv = await patchJsonByPath({
+      rawJson: tsvSample!.raw,
+      targetPath: '$[0].envelope.session_b64.access_token.$payload.role',
+      newValue: 'tsv_admin',
+    });
+    expect(patchedTsv.raw).toContain('\t');
+    const reparsedTsv = parseJsonToAst(patchedTsv.raw);
+    expect(reparsedTsv.rootFormat).toBe('tsv');
+    const tsvFlat = flattenDecodedAst(reparsedTsv.ast) as Array<{
+      envelope: { session_b64: { access_token: { payload: { role: string } } } };
+    }>;
+    expect(tsvFlat[0].envelope.session_b64.access_token.payload.role).toBe('tsv_admin');
+
+    // Nested CSV string inside JSON field auto-detects and reverse-encodes losslessly
+    const nestedJsonWithCsv = JSON.stringify(
+      {
+        export_csv: 'user,role\nalice,viewer\nbob,editor',
+        single_line: 'a,b,c',
+      },
+      null,
+      2
+    );
+    const parsedNested = parseJsonToAst(nestedJsonWithCsv);
+    expect(parsedNested.stats.counts.csv).toBe(1);
+    const patchedNested = await patchJsonByPath({
+      rawJson: nestedJsonWithCsv,
+      targetPath: '$.export_csv[0].role',
+      newValue: 'owner',
+    });
+    const outerObj = JSON.parse(patchedNested.raw) as { export_csv: string; single_line: string };
+    expect(outerObj.export_csv).toBe('user,role\nalice,owner\nbob,editor');
+    expect(outerObj.single_line).toBe('a,b,c');
   });
 });
 

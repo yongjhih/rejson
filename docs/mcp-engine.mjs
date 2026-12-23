@@ -132,6 +132,210 @@ function decodeBase64Utf8(input, options = {}) {
   };
 }
 
+// src/core/csv.ts
+var INVALID_HEADER_RE = /(?:\/\/|:\s|=|^\s*-\s)/;
+function parseDelimitedRows(input, delimiter) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+  let fieldStarted = false;
+  let justClosedQuote = false;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (input[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+          justClosedQuote = true;
+        }
+      } else {
+        field += ch;
+      }
+      continue;
+    }
+    if (justClosedQuote) {
+      if (ch === delimiter) {
+        row.push(field);
+        field = "";
+        fieldStarted = false;
+        justClosedQuote = false;
+        continue;
+      }
+      if (ch === "\r" || ch === "\n") {
+        if (ch === "\r" && input[i + 1] === "\n") i++;
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+        fieldStarted = false;
+        justClosedQuote = false;
+        continue;
+      }
+      return null;
+    }
+    if (!fieldStarted && ch === '"') {
+      inQuotes = true;
+      fieldStarted = true;
+      continue;
+    }
+    if (ch === delimiter) {
+      row.push(field);
+      field = "";
+      fieldStarted = false;
+      continue;
+    }
+    if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && input[i + 1] === "\n") i++;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+      fieldStarted = false;
+      continue;
+    }
+    if (ch === '"' && delimiter === ",") {
+      return null;
+    }
+    field += ch;
+    fieldStarted = true;
+  }
+  if (inQuotes) {
+    return null;
+  }
+  if (fieldStarted || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  while (rows.length > 0 && rows[rows.length - 1].length === 1 && rows[rows.length - 1][0].trim() === "") {
+    rows.pop();
+  }
+  return rows;
+}
+function tryParseDelimited(text, delimiter, options = {}) {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) return null;
+  if (!trimmed.includes("\n") && !trimmed.includes("\r")) return null;
+  if (!trimmed.includes(delimiter)) return null;
+  const lineEnding = text.includes("\r\n") ? "\r\n" : "\n";
+  const rows = parseDelimitedRows(text, delimiter);
+  if (!rows || rows.length < 2) return null;
+  const headerRow = rows[0];
+  if (headerRow.length < 2) return null;
+  const colCount = headerRow.length;
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i].length !== colCount) return null;
+  }
+  const seenHeaders = /* @__PURE__ */ new Set();
+  const headers = [];
+  for (const rawHeader of headerRow) {
+    const h = rawHeader.trim();
+    if (!h || h.length > 64 || h.includes("\n") || h.includes("\r")) {
+      return null;
+    }
+    if (!options.forced && INVALID_HEADER_RE.test(h)) {
+      return null;
+    }
+    if (seenHeaders.has(h)) {
+      return null;
+    }
+    seenHeaders.add(h);
+    headers.push(h);
+  }
+  const objects = [];
+  for (let r = 1; r < rows.length; r++) {
+    const obj = {};
+    for (let c = 0; c < colCount; c++) {
+      obj[headers[c]] = rows[r][c];
+    }
+    objects.push(obj);
+  }
+  return {
+    rows: objects,
+    meta: {
+      delimiter,
+      lineEnding,
+      headers
+    }
+  };
+}
+function tryParseCsv(text, options = {}) {
+  return tryParseDelimited(text, ",", options);
+}
+function tryParseTsv(text, options = {}) {
+  return tryParseDelimited(text, "	", options);
+}
+function escapeDelimitedCell(value, delimiter) {
+  const str = value === null || value === void 0 ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
+  const needsQuoting = str.includes(delimiter) || str.includes('"') || str.includes("\n") || str.includes("\r");
+  if (!needsQuoting) return str;
+  return `"${str.replace(/"/g, '""')}"`;
+}
+function stringifyDelimited(value, meta) {
+  const delimiter = meta?.delimiter ?? ",";
+  const lineEnding = meta?.lineEnding ?? "\n";
+  if (!Array.isArray(value)) {
+    return JSON.stringify(value, null, 2);
+  }
+  if (value.length === 0) {
+    if (meta?.headers && meta.headers.length > 0) {
+      return meta.headers.map((h) => escapeDelimitedCell(h, delimiter)).join(delimiter);
+    }
+    return "";
+  }
+  const allObjects = value.every(
+    (item) => typeof item === "object" && item !== null && !Array.isArray(item)
+  );
+  if (allObjects) {
+    const records = value;
+    const presentKeys = /* @__PURE__ */ new Set();
+    for (const rec of records) {
+      for (const k of Object.keys(rec)) presentKeys.add(k);
+    }
+    const headers = [];
+    const added = /* @__PURE__ */ new Set();
+    if (meta?.headers) {
+      for (const h of meta.headers) {
+        if (presentKeys.has(h) && !added.has(h)) {
+          headers.push(h);
+          added.add(h);
+        }
+      }
+    }
+    for (const rec of records) {
+      for (const k of Object.keys(rec)) {
+        if (!added.has(k)) {
+          headers.push(k);
+          added.add(k);
+        }
+      }
+    }
+    const lines = [
+      headers.map((h) => escapeDelimitedCell(h, delimiter)).join(delimiter)
+    ];
+    for (const rec of records) {
+      lines.push(
+        headers.map((h) => escapeDelimitedCell(rec[h], delimiter)).join(delimiter)
+      );
+    }
+    return lines.join(lineEnding);
+  }
+  if (value.every((item) => Array.isArray(item))) {
+    return value.map((row) => row.map((cell) => escapeDelimitedCell(cell, delimiter)).join(delimiter)).join(lineEnding);
+  }
+  return JSON.stringify(value, null, 2);
+}
+function stringifyCsv(value, meta) {
+  return stringifyDelimited(value, { ...meta, delimiter: "," });
+}
+function stringifyTsv(value, meta) {
+  return stringifyDelimited(value, { ...meta, delimiter: "	" });
+}
+
 // node_modules/yaml/browser/dist/nodes/identity.js
 var ALIAS = Symbol.for("yaml.alias");
 var DOC = Symbol.for("yaml.document");
@@ -7725,6 +7929,8 @@ function detectStringCodec(str, minBase64Length = 16) {
   const b64 = decodeBase64Utf8(str, { minLength: minBase64Length });
   if (b64) return b64.codec;
   if (tryParseToml(str, { multilineOnly: true })) return "toml";
+  if (tryParseTsv(str)) return "tsv";
+  if (tryParseCsv(str)) return "csv";
   if (tryParseYaml(str, { multilineOnly: true })) return "yaml";
   return null;
 }
@@ -7954,6 +8160,28 @@ function tryBuildWrapper(rawValue, codec, id, path, depth, options, forced) {
       child: child2
     };
   }
+  if (codec === "csv" || codec === "tsv") {
+    const parsedTable = codec === "tsv" ? tryParseTsv(rawValue, { forced }) : tryParseCsv(rawValue, { forced });
+    if (!parsedTable) return null;
+    const child2 = buildAstFromValue(
+      parsedTable.rows,
+      `${id}.$decoded`,
+      path,
+      depth + 1,
+      options,
+      false
+    );
+    return {
+      kind: "wrapper",
+      codec,
+      id,
+      path,
+      depth,
+      rawValue,
+      csvMeta: parsedTable.meta,
+      child: child2
+    };
+  }
   const decoded = decodeBase64Utf8(rawValue, {
     minLength: options.minBase64Length,
     force: forced
@@ -8000,7 +8228,9 @@ function computeStats(root) {
     jwt: 0,
     url: 0,
     yaml: 0,
-    toml: 0
+    toml: 0,
+    csv: 0,
+    tsv: 0
   };
   let totalNodes = 0;
   let maxDepth = 0;
@@ -8085,6 +8315,28 @@ function parseJsonToAst(rawInputText, partialOptions) {
     const ast = buildAstFromValue(parsedToml, "$", "$", 0, options);
     return { ast, rootIndent: 2, rootFormat: "toml", stats: computeStats(ast) };
   }
+  const parsedTsv = tryParseTsv(rawInputText);
+  if (parsedTsv) {
+    const ast = buildAstFromValue(parsedTsv.rows, "$", "$", 0, options);
+    return {
+      ast,
+      rootIndent: 2,
+      rootFormat: "tsv",
+      rootCsvMeta: parsedTsv.meta,
+      stats: computeStats(ast)
+    };
+  }
+  const parsedCsv = tryParseCsv(rawInputText);
+  if (parsedCsv) {
+    const ast = buildAstFromValue(parsedCsv.rows, "$", "$", 0, options);
+    return {
+      ast,
+      rootIndent: 2,
+      rootFormat: "csv",
+      rootCsvMeta: parsedCsv.meta,
+      stats: computeStats(ast)
+    };
+  }
   const parsedYaml = tryParseYaml(trimmed);
   if (parsedYaml) {
     const ast = buildAstFromValue(parsedYaml, "$", "$", 0, options);
@@ -8124,6 +8376,12 @@ function encodeAstToValue(node) {
   if (node.codec === "yaml" && node.child) {
     return stringifyYaml(encodeAstToValue(node.child));
   }
+  if ((node.codec === "csv" || node.codec === "tsv") && node.child) {
+    return stringifyDelimited(
+      encodeAstToValue(node.child),
+      node.csvMeta ?? { delimiter: node.codec === "tsv" ? "	" : ",", lineEnding: "\n", headers: [] }
+    );
+  }
   if ((node.codec === "base64" || node.codec === "base64url") && node.child && node.base64Meta) {
     const innerValue = encodeAstToValue(node.child);
     const plainText = node.base64Meta.innerIsJson ? formatJsonWithIndent(innerValue, node.base64Meta.innerJsonIndent) : String(innerValue ?? "");
@@ -8145,7 +8403,7 @@ function encodeAstToValue(node) {
   }
   return node.rawValue;
 }
-function encodeAstToJson(node, rootIndent = 2, rootFormat = "json") {
+function encodeAstToJson(node, rootIndent = 2, rootFormat = "json", rootCsvMeta) {
   const value = encodeAstToValue(node);
   if (rootFormat === "standalone") {
     return typeof value === "string" ? value : formatJsonWithIndent(value, rootIndent);
@@ -8155,6 +8413,12 @@ function encodeAstToJson(node, rootIndent = 2, rootFormat = "json") {
   }
   if (rootFormat === "toml") {
     return stringifyToml(value);
+  }
+  if (rootFormat === "csv") {
+    return stringifyCsv(value, rootCsvMeta);
+  }
+  if (rootFormat === "tsv") {
+    return stringifyTsv(value, rootCsvMeta);
   }
   return formatJsonWithIndent(value, rootIndent);
 }
@@ -8304,7 +8568,7 @@ function listWrapperNodes(root) {
         } : node.codec === "escaped-json" ? { indent: node.escapedMeta?.indent ?? "minified" } : node.codec === "url" ? {
           protocol: node.urlMeta?.protocol,
           wasPercentEncoded: node.urlMeta?.wasPercentEncoded
-        } : node.codec === "yaml" || node.codec === "toml" ? { format: node.codec } : {
+        } : node.codec === "yaml" || node.codec === "toml" || node.codec === "csv" || node.codec === "tsv" ? { format: node.codec } : {
           isUrlSafe: node.base64Meta?.isUrlSafe,
           hasPadding: node.base64Meta?.hasPadding,
           innerIsJson: node.base64Meta?.innerIsJson
@@ -8372,7 +8636,12 @@ async function patchJsonByPath(params) {
     );
   }
   nextAst = await reSignJwtNodes(nextAst);
-  const raw = encodeAstToJson(nextAst, doc.rootIndent, doc.rootFormat);
+  const raw = encodeAstToJson(
+    nextAst,
+    doc.rootIndent,
+    doc.rootFormat,
+    doc.rootCsvMeta
+  );
   return { raw, ast: nextAst, stats: computeStats(nextAst) };
 }
 function applyJwtStrategyToAncestors(node, descendantId, strategy, secret) {
@@ -8535,6 +8804,16 @@ auth_token = "${outerJwt}"
 [webhook]
 envelope = ${JSON.stringify(webhookEnvelopeEscaped)}
 `;
+var csvSample = [
+  "event_id,service,auth_token,note_b64",
+  `evt_101,"checkout, ap-east",${outerJwt},${auditNoteB64Padded}`,
+  `evt_102,identity,${oidcIdToken},${oidcStateB64}`
+].join("\n");
+var tsvSample = [
+  "trace_id	service	callback_url	envelope",
+  `tr_01	gateway	${oauthCallbackUrl}	${webhookEnvelopeEscaped}`,
+  `tr_02	oidc	https://idp.rejson.example/cb?state=${encodeURIComponent(oidcStateB64)}	${JSON.stringify({ ok: true, retries: 0 })}`
+].join("\n");
 var SAMPLE_PAYLOADS = [
   {
     id: "webhook",
@@ -8587,6 +8866,18 @@ var SAMPLE_PAYLOADS = [
     labelKey: "sampleToml",
     demoSecret: "rejson-demo-secret-key",
     raw: tomlSample
+  },
+  {
+    id: "csv",
+    labelKey: "sampleCsv",
+    demoSecret: "rejson-demo-secret-key",
+    raw: csvSample
+  },
+  {
+    id: "tsv",
+    labelKey: "sampleTsv",
+    demoSecret: "rejson-demo-secret-key",
+    raw: tsvSample
   },
   {
     id: "bare-jwt",
