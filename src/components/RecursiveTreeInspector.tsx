@@ -50,7 +50,7 @@ import type {
 import { encodeAstToValue, flattenDecodedAst } from '@/core/codec';
 import type { TranslationStrings } from '@/i18n/translations';
 
-export type CodecFilter = 'all' | 'escaped-json' | 'base64' | 'jwt';
+export type CodecFilter = 'all' | 'escaped-json' | 'base64' | 'jwt' | 'url';
 
 interface RecursiveTreeInspectorProps {
   ast: AstNode;
@@ -162,12 +162,16 @@ function getStrataClass(depth: number): string {
 function getCodecBadgeClass(codec: WrapperCodecType | 'raw'): string {
   switch (codec) {
     case 'escaped-json':
+    case 'yaml':
+    case 'toml':
       return 'border-codec-json-border bg-codec-json-bg text-codec-json';
     case 'base64':
     case 'base64url':
       return 'border-codec-b64-border bg-codec-b64-bg text-codec-b64';
     case 'jwt':
       return 'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt';
+    case 'url':
+      return 'border-codec-url-border bg-codec-url-bg text-codec-url';
     default:
       return 'border-border bg-muted text-muted-foreground';
   }
@@ -183,6 +187,12 @@ function getCodecLabel(codec: WrapperCodecType | 'raw', t: TranslationStrings): 
       return t.codecBase64Url;
     case 'jwt':
       return t.codecJwt;
+    case 'url':
+      return t.codecUrl;
+    case 'yaml':
+      return t.codecYaml;
+    case 'toml':
+      return t.codecToml;
     default:
       return t.codecRaw;
   }
@@ -201,6 +211,9 @@ function matchesSearchAndFilter(
     if (n.kind === 'wrapper') {
       if (codecFilter === 'base64') {
         return n.codec === 'base64' || n.codec === 'base64url';
+      }
+      if (codecFilter === 'escaped-json') {
+        return n.codec === 'escaped-json' || n.codec === 'yaml' || n.codec === 'toml';
       }
       return n.codec === codecFilter;
     }
@@ -590,6 +603,15 @@ export function RecursiveTreeInspector({
       </DropdownMenuItem>
       <DropdownMenuItem onClick={() => onOverrideCodec(nodeId, 'jwt', rawValue)}>
         {t.codecJwt}
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => onOverrideCodec(nodeId, 'url', rawValue)}>
+        {t.codecUrl}
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => onOverrideCodec(nodeId, 'yaml', rawValue)}>
+        {t.codecYaml}
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => onOverrideCodec(nodeId, 'toml', rawValue)}>
+        {t.codecToml}
       </DropdownMenuItem>
     </DropdownMenuGroup>
   );
@@ -1149,6 +1171,9 @@ export function RecursiveTreeInspector({
           </ToggleGroupItem>
           <ToggleGroupItem value="jwt" className="text-xs">
             JWT
+          </ToggleGroupItem>
+          <ToggleGroupItem value="url" className="text-xs">
+            URL
           </ToggleGroupItem>
         </ToggleGroup>
 

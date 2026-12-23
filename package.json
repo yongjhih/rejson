@@ -11,7 +11,7 @@
     "build": "node scripts/prebuild-docs.mjs && npm run build:mcp && tsc --noEmit && vite build && npm run build:cli && node scripts/postbuild-docs.mjs",
     "build:web": "node scripts/prebuild-docs.mjs && npm run build:mcp && vite build && node scripts/postbuild-docs.mjs",
     "build:mcp": "esbuild src/core/mcp-engine.ts --bundle --platform=browser --format=esm --target=es2022 --outfile=public/mcp-engine.mjs",
-    "build:cli": "esbuild src/cli/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli.mjs",
+    "build:cli": "esbuild src/cli/index.ts --bundle --platform=node --format=esm --target=node20 --banner:js=\"import { createRequire as __rejsonCreateRequire } from 'node:module'; const require = __rejsonCreateRequire(import.meta.url);\" --outfile=dist/cli.mjs",
     "preview": "vite preview --outDir docs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -50,7 +50,9 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "shadcn": "^4.24.1",
-    "tailwind-merge": "^3.2.0"
+    "smol-toml": "^1.9.1",
+    "tailwind-merge": "^3.2.0",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.4",

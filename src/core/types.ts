@@ -1,8 +1,27 @@
-export type CodecType = 'raw' | 'escaped-json' | 'base64' | 'base64url' | 'jwt';
+export type CodecType =
+  | 'raw'
+  | 'escaped-json'
+  | 'base64'
+  | 'base64url'
+  | 'jwt'
+  | 'url'
+  | 'yaml'
+  | 'toml';
 
 export type WrapperCodecType = Exclude<CodecType, 'raw'>;
 
+export type RootFormat = 'json' | 'yaml' | 'toml' | 'standalone';
+
 export type JwtSignStrategy = 'keep' | 'none' | 'hs256';
+
+export interface UrlMeta {
+  protocol: string;
+  origin: string;
+  hasQuery: boolean;
+  hasHash: boolean;
+  spaceAsPlus: boolean;
+  wasPercentEncoded: boolean;
+}
 
 export interface EscapedJsonMeta {
   indent: string | number | null;
@@ -58,6 +77,7 @@ export interface WrapperAstNode extends BaseAstNode {
   escapedMeta?: EscapedJsonMeta;
   base64Meta?: Base64Meta;
   jwtMeta?: JwtMeta;
+  urlMeta?: UrlMeta;
   child?: AstNode;
   jwtHeader?: ObjectAstNode;
   jwtPayload?: ObjectAstNode;
@@ -85,5 +105,6 @@ export interface DocumentStats {
 export interface ParsedDocument {
   ast: AstNode;
   rootIndent: string | number | null;
+  rootFormat: RootFormat;
   stats: DocumentStats;
 }

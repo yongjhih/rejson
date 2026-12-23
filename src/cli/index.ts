@@ -28,7 +28,7 @@ Usage:
   rejson sign-jwt <token> (--secret <secret> | --none)
       Re-sign a JWT with Web Crypto HS256 or clear its signature with alg:none.
 
-  rejson sample [webhook|oidc|event-log]
+  rejson sample [webhook|oidc|oauth-url|yaml|toml|bare-jwt]
       Print a built-in synthetic sample payload.
 
 Options:
@@ -95,6 +95,9 @@ const VALID_CODECS = new Set<CodecType>([
   'base64',
   'base64url',
   'jwt',
+  'url',
+  'yaml',
+  'toml',
 ]);
 
 function parseOverrides(args: string[]): Record<string, CodecType> {

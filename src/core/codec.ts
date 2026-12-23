@@ -1,5 +1,12 @@
 import { decodeBase64Utf8, encodeUtf8ToBase64 } from './base64';
+import {
+  stringifyToml,
+  stringifyYaml,
+  tryParseToml,
+  tryParseYaml,
+} from './formats';
 import { detectJwt, encodeJwtAsync, encodeJwtSync } from './jwt';
+import { detectUrl, encodeUrlFromDecoded } from './url';
 import type {
   AstNode,
   CodecType,
@@ -9,6 +16,7 @@ import type {
   ObjectAstNode,
   ParsedDocument,
   ParseOptions,
+  RootFormat,
   WrapperAstNode,
   WrapperCodecType,
 } from './types';
@@ -72,9 +80,14 @@ export function detectStringCodec(
   if (detectJwt(str)) return 'jwt';
   // Priority 2: Escaped JSON (object or array)
   if (tryParseJsonContainer(str)) return 'escaped-json';
-  // Priority 3: Base64 / Base64URL
+  // Priority 3: URL (only auto-expand nested URLs that have query/hash/%enc)
+  if (detectUrl(str, { requireParams: true })) return 'url';
+  // Priority 4: Base64 / Base64URL
   const b64 = decodeBase64Utf8(str, { minLength: minBase64Length });
   if (b64) return b64.codec;
+  // Priority 5: Inline multiline TOML / YAML
+  if (tryParseToml(str, { multilineOnly: true })) return 'toml';
+  if (tryParseYaml(str, { multilineOnly: true })) return 'yaml';
   return null;
 }
 
@@ -93,6 +106,9 @@ export function canApplyCodecOverride(
   if (codec === 'raw') return true;
   if (codec === 'jwt') return Boolean(detectJwt(rawValue));
   if (codec === 'escaped-json') return Boolean(tryParseJsonContainer(rawValue));
+  if (codec === 'url') return Boolean(detectUrl(rawValue, { requireParams: false }));
+  if (codec === 'yaml') return Boolean(tryParseYaml(rawValue));
+  if (codec === 'toml') return Boolean(tryParseToml(rawValue));
   return Boolean(decodeBase64Utf8(rawValue, { force: true }));
 }
 
@@ -280,6 +296,83 @@ function tryBuildWrapper(
     };
   }
 
+  if (codec === 'url') {
+    const parsedUrl = detectUrl(rawValue, { requireParams: !forced });
+    if (!parsedUrl) return null;
+    const urlObj: Record<string, unknown> = {
+      origin: parsedUrl.origin,
+      pathname: parsedUrl.pathname,
+    };
+    if (Object.keys(parsedUrl.query).length > 0) {
+      urlObj.query = parsedUrl.query;
+    }
+    if (parsedUrl.hash) {
+      urlObj.hash = parsedUrl.hash;
+    }
+    const child = buildAstFromValue(
+      urlObj,
+      `${id}.$decoded`,
+      path,
+      depth + 1,
+      options,
+      false
+    );
+    return {
+      kind: 'wrapper',
+      codec: 'url',
+      id,
+      path,
+      depth,
+      rawValue,
+      urlMeta: parsedUrl.meta,
+      child,
+    };
+  }
+
+  if (codec === 'toml') {
+    const parsedToml = tryParseToml(rawValue, { multilineOnly: !forced });
+    if (!parsedToml) return null;
+    const child = buildAstFromValue(
+      parsedToml,
+      `${id}.$decoded`,
+      path,
+      depth + 1,
+      options,
+      false
+    );
+    return {
+      kind: 'wrapper',
+      codec: 'toml',
+      id,
+      path,
+      depth,
+      rawValue,
+      child,
+    };
+  }
+
+  if (codec === 'yaml') {
+    const parsedYaml = tryParseYaml(rawValue, { multilineOnly: !forced });
+    if (!parsedYaml) return null;
+    const child = buildAstFromValue(
+      parsedYaml,
+      `${id}.$decoded`,
+      path,
+      depth + 1,
+      options,
+      false
+    );
+    return {
+      kind: 'wrapper',
+      codec: 'yaml',
+      id,
+      path,
+      depth,
+      rawValue,
+      child,
+    };
+  }
+
   // base64 or base64url
   const decoded = decodeBase64Utf8(rawValue, {
     minLength: options.minBase64Length,
@@ -331,6 +424,9 @@ export function computeStats(root: AstNode): DocumentStats {
     base64: 0,
     base64url: 0,
     jwt: 0,
+    url: 0,
+    yaml: 0,
+    toml: 0,
   };
   let totalNodes = 0;
   let maxDepth = 0;
@@ -355,8 +451,16 @@ export function computeStats(root: AstNode): DocumentStats {
   return { totalNodes, maxDepth, counts };
 }
 
+function detectStandaloneRootCodec(trimmed: string): WrapperCodecType | null {
+  if (detectJwt(trimmed)) return 'jwt';
+  if (detectUrl(trimmed, { requireParams: false })) return 'url';
+  const b64 = decodeBase64Utf8(trimmed, { minLength: 4 });
+  if (b64) return b64.codec;
+  return null;
+}
+
 export function parseJsonToAst(
-  rawJsonText: string,
+  rawInputText: string,
   partialOptions?: Partial<ParseOptions>
 ): ParsedDocument {
   const options: ParseOptions = {
@@ -365,12 +469,74 @@ export function parseJsonToAst(
     overrides: partialOptions?.overrides ?? {},
   };
 
-  const parsed: unknown = JSON.parse(rawJsonText);
-  const rootIndent = detectJsonIndent(rawJsonText);
-  const ast = buildAstFromValue(parsed, '$', '$', 0, options);
-  const stats = computeStats(ast);
+  // 1. Standard JSON
+  try {
+    const parsed: unknown = JSON.parse(rawInputText);
+    const rootIndent = detectJsonIndent(rawInputText);
+    const ast = buildAstFromValue(parsed, '$', '$', 0, options);
+    return { ast, rootIndent, rootFormat: 'json', stats: computeStats(ast) };
+  } catch {
+    // Fall through to standalone JWT / URL / Base64 / Base64URL / TOML / YAML
+  }
 
-  return { ast, rootIndent, stats };
+  const trimmed = rawInputText.trim();
+  if (!trimmed) {
+    throw new Error('Empty input');
+  }
+
+  // 2. Standalone JWT / URL / Base64 / Base64URL
+  const rootOverride = options.overrides['$'];
+  const standaloneCodec = detectStandaloneRootCodec(trimmed);
+  if (standaloneCodec) {
+    if (rootOverride === 'raw') {
+      const ast: AstNode = {
+        kind: 'primitive',
+        id: '$',
+        path: '$',
+        depth: 0,
+        value: trimmed,
+        lockedRaw: true,
+        detectedCodec: standaloneCodec,
+      };
+      return { ast, rootIndent: null, rootFormat: 'standalone', stats: computeStats(ast) };
+    }
+    const effectiveCodec = rootOverride ?? standaloneCodec;
+    const wrapped = tryBuildWrapper(
+      trimmed,
+      effectiveCodec,
+      '$',
+      '$',
+      0,
+      options,
+      true
+    );
+    if (wrapped) {
+      return {
+        ast: wrapped,
+        rootIndent: null,
+        rootFormat: 'standalone',
+        stats: computeStats(wrapped),
+      };
+    }
+  }
+
+  // 3. Standalone TOML document
+  const parsedToml = tryParseToml(trimmed);
+  if (parsedToml) {
+    const ast = buildAstFromValue(parsedToml, '$', '$', 0, options);
+    return { ast, rootIndent: 2, rootFormat: 'toml', stats: computeStats(ast) };
+  }
+
+  // 4. Standalone YAML document
+  const parsedYaml = tryParseYaml(trimmed);
+  if (parsedYaml) {
+    const ast = buildAstFromValue(parsedYaml, '$', '$', 0, options);
+    return { ast, rootIndent: 2, rootFormat: 'yaml', stats: computeStats(ast) };
+  }
+
+  // Re-throw native JSON parse error for unrecognized syntax
+  JSON.parse(rawInputText);
+  throw new Error('Unsupported input format');
 }
 
 export function hasHs256Jwt(node: AstNode): boolean {
@@ -416,6 +582,22 @@ export function encodeAstToValue(node: AstNode): unknown {
     return formatJsonWithIndent(innerValue, node.escapedMeta?.indent ?? null);
   }
 
+  if (node.codec === 'url' && node.child && node.urlMeta) {
+    const innerValue = encodeAstToValue(node.child);
+    if (typeof innerValue === 'object' && innerValue !== null && !Array.isArray(innerValue)) {
+      return encodeUrlFromDecoded(innerValue as Record<string, unknown>, node.urlMeta);
+    }
+    return String(innerValue ?? '');
+  }
+
+  if (node.codec === 'toml' && node.child) {
+    return stringifyToml(encodeAstToValue(node.child));
+  }
+
+  if (node.codec === 'yaml' && node.child) {
+    return stringifyYaml(encodeAstToValue(node.child));
+  }
+
   if ((node.codec === 'base64' || node.codec === 'base64url') && node.child && node.base64Meta) {
     const innerValue = encodeAstToValue(node.child);
     const plainText = node.base64Meta.innerIsJson
@@ -444,9 +626,21 @@ export function encodeAstToValue(node: AstNode): unknown {
 
 export function encodeAstToJson(
   node: AstNode,
-  rootIndent: string | number | null = 2
+  rootIndent: string | number | null = 2,
+  rootFormat: RootFormat = 'json'
 ): string {
   const value = encodeAstToValue(node);
+  if (rootFormat === 'standalone') {
+    return typeof value === 'string'
+      ? value
+      : formatJsonWithIndent(value, rootIndent);
+  }
+  if (rootFormat === 'yaml') {
+    return stringifyYaml(value);
+  }
+  if (rootFormat === 'toml') {
+    return stringifyToml(value);
+  }
   return formatJsonWithIndent(value, rootIndent);
 }
 
@@ -633,6 +827,7 @@ export function flattenDecodedAst(node: AstNode): unknown {
 
 export interface DecodedLineAnnotation {
   line: number; // 1-based line number in formatted decoded JSON
+  insertCol: number; // 0-based column offset right after "key":  (stable across raw/decoded toggles)
   nodeId: string;
   path: string;
   codec: CodecType;
@@ -678,6 +873,11 @@ export function formatDecodedAstForEditor(root: AstNode): {
           ? 'none'
           : 'keep';
     }
+    if (node.codec === 'url') {
+      return node.urlMeta?.wasPercentEncoded ? '%enc' : node.urlMeta?.protocol.replace(/:$/, '') ?? 'url';
+    }
+    if (node.codec === 'yaml') return 'yaml';
+    if (node.codec === 'toml') return 'toml';
     return node.base64Meta?.hasPadding ? 'padded' : 'no-pad';
   }
 
@@ -687,13 +887,17 @@ export function formatDecodedAstForEditor(root: AstNode): {
     prefix: string,
     trailingComma: string
   ): void {
+    const indent = indentStr(level);
+    const insertCol = indent.length + prefix.length;
+
     if (node.kind === 'primitive') {
       const lineNumber = lines.length + 1;
-      lines.push(`${indentStr(level)}${prefix}${JSON.stringify(node.value)}${trailingComma}`);
+      lines.push(`${indent}${prefix}${JSON.stringify(node.value)}${trailingComma}`);
       if (node.lockedRaw && typeof node.value === 'string') {
         annotations.push({
           line: lineNumber,
           endLine: lineNumber,
+          insertCol,
           nodeId: node.id,
           path: node.path,
           codec: node.detectedCodec ?? 'raw',
@@ -716,22 +920,23 @@ export function formatDecodedAstForEditor(root: AstNode): {
               ? node.jwtMeta.signedSignature
               : node.jwtMeta.originalSignature;
 
-        lines.push(`${indentStr(level)}${prefix}{`);
+        lines.push(`${indent}${prefix}{`);
         emitNode(node.jwtHeader, level + 1, '"header": ', ',');
         emitNode(node.jwtPayload, level + 1, '"payload": ', ',');
         lines.push(
           `${indentStr(level + 1)}"signature": ${JSON.stringify(sig)}`
         );
-        lines.push(`${indentStr(level)}}${trailingComma}`);
+        lines.push(`${indent}}${trailingComma}`);
       } else if (node.child) {
         emitNode(node.child, level, prefix, trailingComma);
       } else {
-        lines.push(`${indentStr(level)}${prefix}${JSON.stringify(node.rawValue)}${trailingComma}`);
+        lines.push(`${indent}${prefix}${JSON.stringify(node.rawValue)}${trailingComma}`);
       }
       const endLine = lines.length;
       annotations.push({
         line: startLine,
         endLine,
+        insertCol,
         nodeId: node.id,
         path: node.path,
         codec: node.codec,
@@ -1030,11 +1235,18 @@ export function listWrapperNodes(root: AstNode): WrapperSummaryItem[] {
               }
             : node.codec === 'escaped-json'
               ? { indent: node.escapedMeta?.indent ?? 'minified' }
-              : {
-                  isUrlSafe: node.base64Meta?.isUrlSafe,
-                  hasPadding: node.base64Meta?.hasPadding,
-                  innerIsJson: node.base64Meta?.innerIsJson,
-                },
+              : node.codec === 'url'
+                ? {
+                    protocol: node.urlMeta?.protocol,
+                    wasPercentEncoded: node.urlMeta?.wasPercentEncoded,
+                  }
+                : node.codec === 'yaml' || node.codec === 'toml'
+                  ? { format: node.codec }
+                  : {
+                      isUrlSafe: node.base64Meta?.isUrlSafe,
+                      hasPadding: node.base64Meta?.hasPadding,
+                      innerIsJson: node.base64Meta?.innerIsJson,
+                    },
       });
       if (node.child) walk(node.child);
       if (node.jwtHeader) walk(node.jwtHeader);
@@ -1113,7 +1325,7 @@ export async function patchJsonByPath(params: {
   }
 
   nextAst = await reSignJwtNodes(nextAst);
-  const raw = encodeAstToJson(nextAst, doc.rootIndent);
+  const raw = encodeAstToJson(nextAst, doc.rootIndent, doc.rootFormat);
   return { raw, ast: nextAst, stats: computeStats(nextAst) };
 }
 

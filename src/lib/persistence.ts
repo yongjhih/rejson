@@ -34,8 +34,11 @@ const VALID_CODECS = new Set<string>([
   'base64',
   'base64url',
   'jwt',
+  'url',
+  'yaml',
+  'toml',
 ]);
-const VALID_FILTERS = new Set<string>(['all', 'escaped-json', 'base64', 'jwt']);
+const VALID_FILTERS = new Set<string>(['all', 'escaped-json', 'base64', 'jwt', 'url']);
 
 export function sanitizeJwtMetaForPersistence(
   cache: Record<string, Partial<JwtMeta>>

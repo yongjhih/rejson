@@ -57,6 +57,7 @@ import {
   canApplyCodecOverride,
   computeStats,
   encodeAstToJson,
+  encodeAstToValue,
   extractJwtMetaCache,
   flattenDecodedAst,
   formatDecodedAstForEditor,
@@ -64,10 +65,18 @@ import {
   parseJsonToAst,
   reSignJwtNodes,
   SAMPLE_PAYLOADS,
+  stringifyToml,
+  stringifyYaml,
   updateJwtHeaderAlg,
   updateNodeById,
 } from '@/core';
-import type { AstNode, CodecType, JwtMeta, JwtSignStrategy } from '@/core/types';
+import type {
+  AstNode,
+  CodecType,
+  JwtMeta,
+  JwtSignStrategy,
+  RootFormat,
+} from '@/core/types';
 import {
   detectBrowserLocale,
   LOCALES,
@@ -99,22 +108,39 @@ function detectInitialLocale(saved?: Locale): Locale {
   return detectBrowserLocale();
 }
 
-function useIsDesktop(): boolean {
-  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(min-width: 1024px)').matches
-      : true
-  );
+type ViewportPosture = 'duo-horizontal' | 'duo-vertical' | 'split' | 'mobile';
+
+function detectViewportPosture(): ViewportPosture {
+  if (typeof window === 'undefined' || !window.matchMedia) return 'split';
+  if (window.matchMedia('(horizontal-viewport-segments: 2)').matches) {
+    return 'duo-horizontal';
+  }
+  if (window.matchMedia('(vertical-viewport-segments: 2)').matches) {
+    return 'duo-vertical';
+  }
+  // Tablets (>= 768px) and desktops get side-by-side split; phones (< 768px) get tabs
+  return window.matchMedia('(min-width: 768px)').matches ? 'split' : 'mobile';
+}
+
+function useViewportPosture(): ViewportPosture {
+  const [posture, setPosture] = useState<ViewportPosture>(detectViewportPosture);
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    setIsDesktop(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const queries = [
+      window.matchMedia('(horizontal-viewport-segments: 2)'),
+      window.matchMedia('(vertical-viewport-segments: 2)'),
+      window.matchMedia('(min-width: 768px)'),
+    ];
+    const update = () => setPosture(detectViewportPosture());
+    update();
+    for (const mq of queries) mq.addEventListener('change', update);
+    return () => {
+      for (const mq of queries) mq.removeEventListener('change', update);
+    };
   }, []);
 
-  return isDesktop;
+  return posture;
 }
 
 function collectAncestorIds(nodeId: string): string[] {
@@ -143,7 +169,7 @@ export default function App() {
   const initialMinB64 = initialPrefs.minBase64Length ?? 16;
   const initialOverrides = initialSession.overrides ?? {};
 
-  const isDesktop = useIsDesktop();
+  const posture = useViewportPosture();
   const [locale, setLocale] = useState<Locale>(() =>
     detectInitialLocale(initialPrefs.locale)
   );
@@ -274,11 +300,23 @@ export default function App() {
     }
   });
   const [lastValidIndent, setLastValidIndent] = useState<string | number | null>(2);
+  const [lastValidRootFormat, setLastValidRootFormat] = useState<RootFormat>(() => {
+    try {
+      return parseJsonToAst(initialRawJson, {
+        minBase64Length: initialMinB64,
+        overrides: initialOverrides,
+        jwtMetaCache: initialSession.jwtMetaPublic,
+      }).rootFormat;
+    } catch {
+      return 'json';
+    }
+  });
 
   useEffect(() => {
     if (parsedResult.ok) {
       setLastValidAst(parsedResult.doc.ast);
       setLastValidIndent(parsedResult.doc.rootIndent);
+      setLastValidRootFormat(parsedResult.doc.rootFormat);
       setSyncMs(parsedResult.elapsed);
       jwtMetaCacheRef.current = extractJwtMetaCache(
         parsedResult.doc.ast,
@@ -292,6 +330,9 @@ export default function App() {
     : isRawEmpty
       ? null
       : lastValidAst;
+  const activeRootFormat: RootFormat = parsedResult.ok
+    ? parsedResult.doc.rootFormat
+    : lastValidRootFormat;
   const activeStats = useMemo(
     () => (activeAst ? computeStats(activeAst) : null),
     [activeAst]
@@ -343,7 +384,11 @@ export default function App() {
           finalAst,
           jwtMetaCacheRef.current
         );
-        const nextRaw = encodeAstToJson(finalAst, lastValidIndent);
+        const nextRaw = encodeAstToJson(
+          finalAst,
+          lastValidIndent,
+          activeRootFormat
+        );
         isDecodedEditSourceRef.current = preserveDecodedDraft;
         setLastValidAst(finalAst);
         setRawJson(nextRaw);
@@ -362,7 +407,7 @@ export default function App() {
         announce(err instanceof Error ? err.message : String(err));
       }
     },
-    [lastValidIndent, announce]
+    [lastValidIndent, activeRootFormat, announce]
   );
 
   const handleDecodedEditorChange = useCallback(
@@ -520,6 +565,16 @@ export default function App() {
 
   const handleFormatRaw = useCallback(() => {
     try {
+      if (activeRootFormat === 'yaml' && activeAst) {
+        setRawJson(stringifyYaml(encodeAstToValue(activeAst)));
+        announce(t.formatJson);
+        return;
+      }
+      if (activeRootFormat === 'toml' && activeAst) {
+        setRawJson(stringifyToml(encodeAstToValue(activeAst)));
+        announce(t.formatJson);
+        return;
+      }
       const formatted = JSON.stringify(JSON.parse(rawJson), null, 2);
       setRawJson(formatted);
       setLastValidIndent(2);
@@ -527,7 +582,7 @@ export default function App() {
     } catch {
       announce(t.invalidJson);
     }
-  }, [rawJson, announce, t.formatJson, t.invalidJson]);
+  }, [rawJson, activeRootFormat, activeAst, announce, t.formatJson, t.invalidJson]);
 
   const handleMinifyRaw = () => {
     try {
@@ -591,21 +646,44 @@ export default function App() {
     return bytes >= 1024 ? `${(bytes / 1024).toFixed(2)} KB` : `${bytes} B`;
   }, [rawJson]);
 
-  const escapedCount = activeStats?.counts['escaped-json'] ?? 0;
+  const escapedCount = activeStats
+    ? activeStats.counts['escaped-json'] +
+      activeStats.counts.yaml +
+      activeStats.counts.toml
+    : 0;
   const base64Count = activeStats
     ? activeStats.counts.base64 + activeStats.counts.base64url
     : 0;
   const jwtCount = activeStats?.counts.jwt ?? 0;
+  const urlCount = activeStats?.counts.url ?? 0;
 
   useEffect(() => {
     if (
       (codecFilter === 'escaped-json' && escapedCount === 0) ||
       (codecFilter === 'base64' && base64Count === 0) ||
-      (codecFilter === 'jwt' && jwtCount === 0)
+      (codecFilter === 'jwt' && jwtCount === 0) ||
+      (codecFilter === 'url' && urlCount === 0)
     ) {
       setCodecFilter('all');
     }
-  }, [codecFilter, escapedCount, base64Count, jwtCount]);
+  }, [codecFilter, escapedCount, base64Count, jwtCount, urlCount]);
+
+  const detectedRootBadge = useMemo(() => {
+    if (isRawEmpty || !parsedResult.ok) return null;
+    if (activeRootFormat === 'yaml') return 'yaml';
+    if (activeRootFormat === 'toml') return 'toml';
+    if (activeRootFormat === 'standalone' && activeAst?.kind === 'wrapper') {
+      return activeAst.codec;
+    }
+    if (
+      activeRootFormat === 'standalone' &&
+      activeAst?.kind === 'primitive' &&
+      activeAst.detectedCodec
+    ) {
+      return activeAst.detectedCodec;
+    }
+    return null;
+  }, [isRawEmpty, parsedResult.ok, activeRootFormat, activeAst]);
 
   const rawPane = (
     <section className="flex h-full min-h-0 flex-col bg-background">
@@ -615,6 +693,14 @@ export default function App() {
           <h2 className="font-mono text-xs font-semibold text-foreground">
             {t.rawPaneTitle}
           </h2>
+          {detectedRootBadge && (
+            <Badge
+              variant="outline"
+              className="border-border bg-background text-muted-foreground font-mono text-[10px]"
+            >
+              {detectedRootBadge}
+            </Badge>
+          )}
           {!isRawEmpty && (
             <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
               {byteSize}
@@ -624,27 +710,31 @@ export default function App() {
 
         {!isRawEmpty && (
           <div className="flex items-center gap-1">
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={handleFormatRaw}
-              aria-label={t.formatJson}
-              title={t.formatJson}
-            >
-              <Sparkles data-icon="inline-start" />
-              <span className="hidden xl:inline">{t.formatJson}</span>
-            </Button>
+            {activeRootFormat !== 'standalone' && (
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={handleFormatRaw}
+                aria-label={t.formatJson}
+                title={t.formatJson}
+              >
+                <Sparkles data-icon="inline-start" />
+                <span className="hidden xl:inline">{t.formatJson}</span>
+              </Button>
+            )}
 
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={handleMinifyRaw}
-              aria-label={t.minifyJson}
-              title={t.minifyJson}
-            >
-              <Minimize2 data-icon="inline-start" />
-              <span className="hidden xl:inline">{t.minifyJson}</span>
-            </Button>
+            {activeRootFormat === 'json' && (
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={handleMinifyRaw}
+                aria-label={t.minifyJson}
+                title={t.minifyJson}
+              >
+                <Minimize2 data-icon="inline-start" />
+                <span className="hidden xl:inline">{t.minifyJson}</span>
+              </Button>
+            )}
 
             <Button
               variant="outline"
@@ -830,6 +920,27 @@ export default function App() {
                   )}
                 >
                   {t.codecJwt} {jwtCount}x
+                </Badge>
+              </button>
+
+              <button
+                type="button"
+                disabled={urlCount === 0}
+                aria-pressed={urlCount > 0 && codecFilter === 'url'}
+                onClick={() => setCodecFilter((cur) => (cur === 'url' ? 'all' : 'url'))}
+                className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+              >
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    'border-codec-url-border bg-codec-url-bg text-codec-url font-mono text-[10px] tabular-nums',
+                    urlCount > 0 && 'cursor-pointer',
+                    urlCount > 0 &&
+                      codecFilter === 'url' &&
+                      'ring-2 ring-codec-url/50 font-semibold'
+                  )}
+                >
+                  {t.codecUrl} {urlCount}x
                 </Badge>
               </button>
             </div>
@@ -1107,9 +1218,29 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Split Workbench (Single-Mounted Desktop Split or Mobile Tabs) */}
+      {/* Main Split Workbench (Surface Duo Dual-Screen, Tablet/Desktop Split, or Mobile Tabs) */}
       <main className="min-h-0 flex-1 overflow-hidden">
-        {isDesktop ? (
+        {posture === 'duo-horizontal' ? (
+          <div className="rejson-duo-horizontal">
+            <div className="h-full min-h-0 min-w-0 overflow-hidden border-r border-border">
+              {rawPane}
+            </div>
+            <div aria-hidden="true" className="bg-muted" />
+            <div className="h-full min-h-0 min-w-0 overflow-hidden border-l border-border">
+              {treePane}
+            </div>
+          </div>
+        ) : posture === 'duo-vertical' ? (
+          <div className="rejson-duo-vertical">
+            <div className="h-full min-h-0 min-w-0 overflow-hidden border-b border-border">
+              {rawPane}
+            </div>
+            <div aria-hidden="true" className="bg-muted" />
+            <div className="h-full min-h-0 min-w-0 overflow-hidden border-t border-border">
+              {treePane}
+            </div>
+          </div>
+        ) : posture === 'split' ? (
           <div ref={splitContainerRef} className="flex h-full min-h-0">
             <div
               style={{ width: `${splitPercent}%` }}
@@ -1147,22 +1278,22 @@ export default function App() {
           </div>
         ) : (
           <div className="flex h-full min-h-0 flex-col">
-            <Tabs defaultValue="tree" className="flex h-full min-h-0 flex-col gap-0">
+            <Tabs defaultValue="raw" className="flex h-full min-h-0 flex-col gap-0">
               <div className="border-b border-border bg-muted px-3 py-1.5">
-                <TabsList className="w-full">
-                  <TabsTrigger value="tree" className="flex-1 text-xs">
-                    {inspectorMode === 'editor' ? t.decodedEditorTitle : t.treePaneTitle}
-                  </TabsTrigger>
+                <TabsList className="h-9 w-full">
                   <TabsTrigger value="raw" className="flex-1 text-xs">
                     {t.rawPaneTitle}
                   </TabsTrigger>
+                  <TabsTrigger value="tree" className="flex-1 text-xs">
+                    {inspectorMode === 'editor' ? t.decodedEditorTitle : t.treePaneTitle}
+                  </TabsTrigger>
                 </TabsList>
               </div>
-              <TabsContent value="tree" className="mt-0 min-h-0 flex-1 overflow-hidden">
-                {treePane}
-              </TabsContent>
               <TabsContent value="raw" className="mt-0 min-h-0 flex-1 overflow-hidden">
                 {rawPane}
+              </TabsContent>
+              <TabsContent value="tree" className="mt-0 min-h-0 flex-1 overflow-hidden">
+                {treePane}
               </TabsContent>
             </Tabs>
           </div>
@@ -1170,7 +1301,7 @@ export default function App() {
       </main>
 
       {/* Bottom Primer Status Bar */}
-      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-muted px-3 py-1 font-mono text-[11px] text-muted-foreground">
+      <footer className="rejson-safe-bottom flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-muted px-3 py-1 font-mono text-[11px] text-muted-foreground">
         <div className="flex items-center gap-2.5 tabular-nums">
           <span>
             {t.syncStatus} · {syncMs}ms

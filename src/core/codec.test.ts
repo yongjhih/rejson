@@ -8,11 +8,16 @@ import {
   detectStringCodec,
   parseJsonToAst,
   encodeAstToJson,
+  encodeAstToValue,
   patchJsonByPath,
   flattenDecodedAst,
   formatDecodedAstForEditor,
   applyDecodedValueToAst,
   listWrapperNodes,
+  detectUrl,
+  encodeUrlFromDecoded,
+  tryParseYaml,
+  tryParseToml,
   SAMPLE_PAYLOADS,
 } from './index';
 import { detectBrowserLocale, LOCALES, TRANSLATIONS } from '../i18n/translations';
@@ -115,12 +120,28 @@ describe('JWT detection and Web Crypto HS256 signing', () => {
 });
 
 describe('recursive AST lossless round-trip and patching', () => {
-  it('round-trips all 3 built-in sample payloads with zero loss', () => {
+  it('round-trips all built-in sample payloads (JSON, URL, YAML, TOML, bare JWT) with zero loss', () => {
     for (const sample of SAMPLE_PAYLOADS) {
       const parsed = parseJsonToAst(sample.raw);
-      const reEncoded = encodeAstToJson(parsed.ast, parsed.rootIndent);
-      expect(JSON.parse(reEncoded)).toEqual(JSON.parse(sample.raw));
-      expect(parsed.stats.maxDepth).toBeGreaterThanOrEqual(2);
+      const reEncoded = encodeAstToJson(
+        parsed.ast,
+        parsed.rootIndent,
+        parsed.rootFormat
+      );
+      if (parsed.rootFormat === 'json') {
+        expect(JSON.parse(reEncoded)).toEqual(JSON.parse(sample.raw));
+      } else if (parsed.rootFormat === 'yaml') {
+        expect(tryParseYaml(reEncoded)).toEqual(tryParseYaml(sample.raw));
+      } else if (parsed.rootFormat === 'toml') {
+        expect(tryParseToml(reEncoded)).toEqual(tryParseToml(sample.raw));
+      } else {
+        // Standalone JWT / URL / Base64
+        const reparsed = parseJsonToAst(reEncoded);
+        expect(flattenDecodedAst(reparsed.ast)).toEqual(
+          flattenDecodedAst(parsed.ast)
+        );
+      }
+      expect(parsed.stats.maxDepth).toBeGreaterThanOrEqual(1);
     }
   });
 
@@ -170,9 +191,19 @@ describe('recursive AST lossless round-trip and patching', () => {
   });
 
   it('preserves pretty indentation inside escaped JSON', async () => {
-    const eventLog = SAMPLE_PAYLOADS[2];
+    const prettyEscapedFixture = JSON.stringify(
+      {
+        payload_pretty_escaped: JSON.stringify(
+          { status: 500, reason: 'timeout' },
+          null,
+          2
+        ),
+      },
+      null,
+      2
+    );
     const patched = await patchJsonByPath({
-      rawJson: eventLog.raw,
+      rawJson: prettyEscapedFixture,
       targetPath: '$.payload_pretty_escaped.status',
       newValue: 201,
     });
@@ -235,30 +266,34 @@ describe('recursive AST lossless round-trip and patching', () => {
       expect(authEntry.jwtMeta?.secret).toBe('');
       expect(authEntry.jwtMeta?.originalSignature).not.toBe('STALE_SIG');
     }
-    expect(first.stats.counts.jwt).toBe(2);
+    expect(first.stats.counts.jwt).toBe(3);
   });
 
   it('formats decoded AST with line annotations and losslessly reverse-encodes edits from decoded editor', async () => {
     const webhook = SAMPLE_PAYLOADS[0];
     const parsed = parseJsonToAst(webhook.raw);
     const formatted = formatDecodedAstForEditor(parsed.ast);
-    expect(formatted.annotations.length).toBe(5);
+    expect(formatted.annotations.length).toBeGreaterThanOrEqual(5);
     expect(
       formatted.annotations.some(
         (a) => a.codec === 'jwt' && a.depth === 3 && a.state === 'decoded'
       )
     ).toBe(true);
 
-    // Locked-raw nodes also emit clickable 'raw' annotations for inline raw <-> decoded toggling
+    // Locked-raw nodes emit clickable 'raw' annotations with identical insertCol for zero-shift toggling
+    const decodedAuthAnn = formatted.annotations.find(
+      (a) => a.path === '$.auth_token' && a.state === 'decoded'
+    );
     const lockedParsed = parseJsonToAst(webhook.raw, {
       overrides: { '$.auth_token': 'raw' },
     });
     const lockedFormatted = formatDecodedAstForEditor(lockedParsed.ast);
-    expect(
-      lockedFormatted.annotations.some(
-        (a) => a.path === '$.auth_token' && a.state === 'raw' && a.codec === 'jwt'
-      )
-    ).toBe(true);
+    const rawAuthAnn = lockedFormatted.annotations.find(
+      (a) => a.path === '$.auth_token' && a.state === 'raw' && a.codec === 'jwt'
+    );
+    expect(rawAuthAnn).toBeDefined();
+    expect(decodedAuthAnn).toBeDefined();
+    expect(rawAuthAnn?.insertCol).toBe(decodedAuthAnn?.insertCol);
 
     const decodedObj = JSON.parse(formatted.text) as {
       envelope: {
@@ -298,6 +333,154 @@ describe('recursive AST lossless round-trip and patching', () => {
     expect(flat.envelope.retry_count).toBe(9);
     expect(flat.envelope.session_b64.access_token.payload.role).toBe('editor_admin');
     expect(flat.audit_note_b64).toBe('Edited inside highlighted Decoded Editor!');
+  });
+});
+
+describe('standalone bare JWT, URL, Base64, YAML, and TOML support', () => {
+  it('decodes, edits, HS256 re-signs, and reverse-encodes a standalone bare JWT', async () => {
+    const bareJwtSample = SAMPLE_PAYLOADS.find((s) => s.id === 'bare-jwt');
+    expect(bareJwtSample).toBeDefined();
+    const parsed = parseJsonToAst(bareJwtSample!.raw);
+    expect(parsed.rootFormat).toBe('standalone');
+    expect(parsed.ast.kind).toBe('wrapper');
+    if (parsed.ast.kind === 'wrapper') {
+      expect(parsed.ast.codec).toBe('jwt');
+    }
+
+    // Inline pill stays at col 0 for both decoded and raw-locked standalone root
+    const formattedDecoded = formatDecodedAstForEditor(parsed.ast);
+    const lockedRoot = parseJsonToAst(bareJwtSample!.raw, {
+      overrides: { $: 'raw' },
+    });
+    const formattedLocked = formatDecodedAstForEditor(lockedRoot.ast);
+    expect(formattedDecoded.annotations.find((a) => a.nodeId === '$')?.insertCol).toBe(0);
+    expect(formattedLocked.annotations.find((a) => a.nodeId === '$')?.insertCol).toBe(0);
+
+    // Patch claim and re-sign -> output stays a bare JWT string
+    const patched = await patchJsonByPath({
+      rawJson: bareJwtSample!.raw,
+      targetPath: '$.$payload.sub',
+      newValue: 'svc_rejson_updated',
+      jwtStrategy: 'hs256',
+      jwtSecret: 'bare-secret',
+    });
+    expect(patched.raw.split('.').length).toBe(3);
+    expect(patched.raw.startsWith('eyJ')).toBe(true);
+    const reparsed = detectJwt(patched.raw);
+    expect(reparsed?.payload.sub).toBe('svc_rejson_updated');
+    const [h, p, s] = patched.raw.split('.');
+    expect(s).toBe(await signHs256(`${h}.${p}`, 'bare-secret'));
+  });
+
+  it('decodes, edits nested JWT inside standalone OAuth URL, and preserves percent-encoded URLs', async () => {
+    const urlSample = SAMPLE_PAYLOADS.find((s) => s.id === 'oauth-url');
+    expect(urlSample).toBeDefined();
+    const parsed = parseJsonToAst(urlSample!.raw);
+    expect(parsed.rootFormat).toBe('standalone');
+    expect(parsed.stats.counts.url).toBe(1);
+    expect(parsed.stats.counts.base64url).toBeGreaterThanOrEqual(1);
+    expect(parsed.stats.counts.jwt).toBeGreaterThanOrEqual(1);
+
+    // Edit deep nested query.state.nonce via Decoded Editor merge
+    const formatted = formatDecodedAstForEditor(parsed.ast);
+    const decodedObj = JSON.parse(formatted.text) as {
+      origin: string;
+      pathname: string;
+      query: { state: { nonce: string }; id_token: { payload: { email: string } } };
+      hash: string;
+    };
+    decodedObj.query.state.nonce = 'nonce_updated_999';
+    decodedObj.query.id_token.payload.email = 'updated@rejson.dev';
+
+    const merged = applyDecodedValueToAst(parsed.ast, decodedObj);
+    const nextRaw = encodeAstToJson(merged.ast, parsed.rootIndent, parsed.rootFormat);
+    expect(nextRaw.startsWith('https://')).toBe(true);
+    expect(nextRaw).toContain('scope=openid+profile#session');
+
+    const reparsed = parseJsonToAst(nextRaw);
+    const flat = flattenDecodedAst(reparsed.ast) as {
+      query: { state: { nonce: string }; id_token: { payload: { email: string } } };
+    };
+    expect(flat.query.state.nonce).toBe('nonce_updated_999');
+    expect(flat.query.id_token.payload.email).toBe('updated@rejson.dev');
+
+    // Percent-encoded URL round-trip
+    const encodedUrl = encodeURIComponent('https://app.rejson.dev/cb?q=hello%20world&tag=a&tag=b#top');
+    const detected = detectUrl(encodedUrl);
+    expect(detected?.meta.wasPercentEncoded).toBe(true);
+    expect(detected?.query.tag).toEqual(['a', 'b']);
+    const reEncodedUrl = encodeUrlFromDecoded(
+      {
+        origin: detected!.origin,
+        pathname: detected!.pathname,
+        query: detected!.query,
+        hash: detected!.hash,
+      },
+      detected!.meta
+    );
+    expect(reEncodedUrl).toBe(encodedUrl);
+  });
+
+  it('decodes and reverse-encodes standalone bare Base64 & Base64URL inputs', () => {
+    const bareB64 = encodeUtf8ToBase64('{"env":"prod","flag":true}', {
+      isUrlSafe: true,
+      hasPadding: false,
+    });
+    const parsed = parseJsonToAst(bareB64);
+    expect(parsed.rootFormat).toBe('standalone');
+    expect(parsed.ast.kind).toBe('wrapper');
+
+    const formatted = formatDecodedAstForEditor(parsed.ast);
+    const obj = JSON.parse(formatted.text) as { env: string; flag: boolean };
+    obj.env = 'staging';
+    const merged = applyDecodedValueToAst(parsed.ast, obj);
+    const nextBare = encodeAstToJson(merged.ast, parsed.rootIndent, parsed.rootFormat);
+    expect(nextBare.includes('=')).toBe(false);
+    expect(nextBare.startsWith('{')).toBe(false);
+    const decoded = decodeBase64Utf8(nextBare, { force: true });
+    expect(JSON.parse(decoded!.decodedText)).toEqual({ env: 'staging', flag: true });
+  });
+
+  it('decodes and losslessly reverse-encodes standalone YAML and TOML documents', async () => {
+    const yamlSample = SAMPLE_PAYLOADS.find((s) => s.id === 'yaml');
+    expect(yamlSample).toBeDefined();
+    const parsedYaml = parseJsonToAst(yamlSample!.raw);
+    expect(parsedYaml.rootFormat).toBe('yaml');
+    expect(parsedYaml.stats.counts.jwt).toBeGreaterThanOrEqual(1);
+    expect(parsedYaml.stats.counts.base64).toBeGreaterThanOrEqual(1);
+
+    const patchedYaml = await patchJsonByPath({
+      rawJson: yamlSample!.raw,
+      targetPath: '$.auth_token.$payload.sub',
+      newValue: 'svc_yaml_admin',
+    });
+    expect(patchedYaml.raw).toContain('service: edge-gateway');
+    const reparsedYaml = parseJsonToAst(patchedYaml.raw);
+    expect(reparsedYaml.rootFormat).toBe('yaml');
+    const yamlFlat = flattenDecodedAst(reparsedYaml.ast) as {
+      auth_token: { payload: { sub: string } };
+    };
+    expect(yamlFlat.auth_token.payload.sub).toBe('svc_yaml_admin');
+
+    const tomlSample = SAMPLE_PAYLOADS.find((s) => s.id === 'toml');
+    expect(tomlSample).toBeDefined();
+    const parsedToml = parseJsonToAst(tomlSample!.raw);
+    expect(parsedToml.rootFormat).toBe('toml');
+    expect(parsedToml.stats.counts.jwt).toBeGreaterThanOrEqual(2);
+
+    const patchedToml = await patchJsonByPath({
+      rawJson: tomlSample!.raw,
+      targetPath: '$.webhook.envelope.session_b64.access_token.$payload.role',
+      newValue: 'toml_admin',
+    });
+    expect(patchedToml.raw).toContain('[webhook]');
+    const reparsedToml = parseJsonToAst(patchedToml.raw);
+    expect(reparsedToml.rootFormat).toBe('toml');
+    const tomlFlat = flattenDecodedAst(reparsedToml.ast) as {
+      webhook: { envelope: { session_b64: { access_token: { payload: { role: string } } } } };
+    };
+    expect(tomlFlat.webhook.envelope.session_b64.access_token.payload.role).toBe('toml_admin');
+    expect(encodeAstToValue(reparsedToml.ast)).toBeTruthy();
   });
 });
 

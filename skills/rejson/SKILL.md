@@ -36,8 +36,10 @@ cat payload.json | ./bin/rejson inspect - --override '$.auth_token=raw'
 ./bin/rejson sign-jwt "$TOKEN" --secret 'my-dev-secret'
 ./bin/rejson sign-jwt "$TOKEN" --none
 
-# Print built-in synthetic sample payloads (webhook | oidc | event-log)
+# Print built-in synthetic sample payloads (webhook | oidc | oauth-url | yaml | toml | bare-jwt)
 ./bin/rejson sample webhook
+./bin/rejson sample oauth-url | ./bin/rejson decode -
+./bin/rejson sample yaml | ./bin/rejson inspect -
 ```
 
 ## 2. Docker Wrapper Usage

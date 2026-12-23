@@ -96,6 +96,12 @@ function formatCodecShortLabel(codec: CodecType): string {
       return 'base64';
     case 'jwt':
       return 'jwt';
+    case 'url':
+      return 'url';
+    case 'yaml':
+      return 'yaml';
+    case 'toml':
+      return 'toml';
     default:
       return 'raw';
   }
@@ -135,11 +141,13 @@ class CodecBadgeWidget extends WidgetType {
     const tone =
       ann.state === 'raw'
         ? 'raw'
-        : ann.codec === 'escaped-json'
+        : ann.codec === 'escaped-json' || ann.codec === 'yaml' || ann.codec === 'toml'
           ? 'json'
           : ann.codec === 'jwt'
             ? 'jwt'
-            : 'b64';
+            : ann.codec === 'url'
+              ? 'url'
+              : 'b64';
     btn.className = `cm-codec-pill cm-codec-pill-${tone}`;
 
     const codecLabel = formatCodecShortLabel(ann.codec);
@@ -178,6 +186,9 @@ function annotationMatchesCodecFilter(
   if (filter === 'base64') {
     return ann.codec === 'base64' || ann.codec === 'base64url';
   }
+  if (filter === 'escaped-json') {
+    return ann.codec === 'escaped-json' || ann.codec === 'yaml' || ann.codec === 'toml';
+  }
   return ann.codec === filter;
 }
 
@@ -186,17 +197,19 @@ function buildAnnotationDecorations(
   payload: AnnotationPayload
 ): DecorationSet {
   const lineDepth = new Map<number, number>();
-  const lineFocusTone = new Map<number, 'json' | 'b64' | 'jwt'>();
+  const lineFocusTone = new Map<number, 'json' | 'b64' | 'jwt' | 'url'>();
   const lineWidget = new Map<number, DecodedLineAnnotation>();
 
   for (const ann of payload.annotations) {
     const isHighlighted = annotationMatchesCodecFilter(ann, payload.highlightedCodec);
-    const focusTone: 'json' | 'b64' | 'jwt' =
-      ann.codec === 'escaped-json'
+    const focusTone: 'json' | 'b64' | 'jwt' | 'url' =
+      ann.codec === 'escaped-json' || ann.codec === 'yaml' || ann.codec === 'toml'
         ? 'json'
         : ann.codec === 'jwt'
           ? 'jwt'
-          : 'b64';
+          : ann.codec === 'url'
+            ? 'url'
+            : 'b64';
 
     if (ann.state === 'decoded' || isHighlighted) {
       const clampedDepth = Math.min(Math.max(ann.depth, 1), 3);
@@ -239,12 +252,17 @@ function buildAnnotationDecorations(
     }
     const widgetAnn = lineWidget.get(ln);
     if (widgetAnn) {
+      // Place pill right after "key":  (stable x-position across raw <-> decoded toggles)
+      const pos = Math.min(
+        Math.max(lineInfo.from + widgetAnn.insertCol, lineInfo.from),
+        lineInfo.to
+      );
       builder.add(
-        lineInfo.to,
-        lineInfo.to,
+        pos,
+        pos,
         Decoration.widget({
           widget: new CodecBadgeWidget(widgetAnn, payload.strings),
-          side: 1,
+          side: -1,
         })
       );
     }
@@ -526,12 +544,23 @@ export function DecodedJsonEditor({
                 const isRaw = chip.kind === 'locked-raw';
                 const badgeTone = isRaw
                   ? 'border-border border-dashed bg-muted text-muted-foreground'
-                  : chip.node.codec === 'escaped-json'
+                  : chip.node.codec === 'escaped-json' ||
+                      chip.node.codec === 'yaml' ||
+                      chip.node.codec === 'toml'
                     ? 'border-codec-json-border bg-codec-json-bg text-codec-json'
                     : chip.node.codec === 'jwt'
                       ? 'border-codec-jwt-border bg-codec-jwt-bg text-codec-jwt'
-                      : 'border-codec-b64-border bg-codec-b64-bg text-codec-b64';
-                const shortName = chip.node.path.replace(/^\$\./, '');
+                      : chip.node.codec === 'url'
+                        ? 'border-codec-url-border bg-codec-url-bg text-codec-url'
+                        : 'border-codec-b64-border bg-codec-b64-bg text-codec-b64';
+                const shortName =
+                  chip.node.path === '$'
+                    ? formatCodecShortLabel(
+                        chip.kind === 'locked-raw'
+                          ? chip.node.detectedCodec ?? 'raw'
+                          : chip.node.codec
+                      )
+                    : chip.node.path.replace(/^\$\./, '');
                 return (
                   <button
                     key={chip.node.id}

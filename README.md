@@ -6,8 +6,8 @@
 [![Docker](https://img.shields.io/badge/docker-wrapper-1f2328.svg)](Dockerfile)
 [![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-Base%20UI-111827.svg)](components.json)
 
-> **100% client-side recursive JSON decoder & lossless bidirectional reverse-encoding editor.**  
-> Automatically detects nested inline **Escaped JSON**, **JWT**, and **Base64 / Base64URL** strings inside any JSON payload—and propagates edits from deep leaf fields cleanly back up to the outer raw JSON string.
+> **100% client-side recursive decoder & lossless bidirectional reverse-encoding editor.**  
+> Accepts **JSON**, **YAML**, **TOML**, or standalone **JWT**, **URL**, and **Base64 / Base64URL** inputs, automatically detects nested inline encodings recursively, and propagates edits from deep leaf fields cleanly back up to the original outer format.
 
 - **Web Workbench (GitHub Pages `/docs`)**: [https://yongjhih.github.io/rejson/](https://yongjhih.github.io/rejson/)
 - **MCP Pages Endpoint**: [https://yongjhih.github.io/rejson/mcp.html](https://yongjhih.github.io/rejson/mcp.html)
@@ -17,12 +17,15 @@
 
 ## Key Capabilities
 
-- **Lossless Wrapper AST**: Preserves encoding metadata per detected node—codec type (`escaped-json`, `base64`, `base64url`, `jwt`, `raw`), Base64 padding (`=` vs unpadded), URL-safe vs standard alphabet (`-_` vs `+/`) and JSON indentation vs minification—so edits round-trip cleanly without corrupting outer formatting.
+- **Multi-Format Root & Lossless Wrapper AST**: Accepts **JSON**, **YAML**, **TOML**, and standalone bare **JWT**, **URL**, **Base64 / Base64URL** inputs. Preserves encoding metadata per detected node—codec type (`escaped-json`, `base64`, `base64url`, `jwt`, `url`, `yaml`, `toml`, `raw`), Base64 padding (`=` vs unpadded), URL-safe vs standard alphabet (`-_` vs `+/`) and JSON indentation vs minification—so edits round-trip cleanly back to the original format.
 - **Deterministic Detection Priority & Guardrails**:
   1. **JWT** (3 dot-separated parts whose first two Base64URL segments parse to JSON objects)
   2. **Escaped JSON** (strings starting with `{` or `[` parsing to object/array)
-  3. **Base64 / Base64URL** (configurable minimum length threshold, default `>= 16`, valid UTF-8 printable text check, recursive re-inspection for nested JSON/JWT)
-  - Manual per-field **Lock as Raw Text** or explicit **Codec Override** dropdown eliminates false positives.
+  3. **URL** (standard or percent-encoded URLs with query params/hash recursively decoded and losslessly re-encoded)
+  4. **Base64 / Base64URL** (configurable minimum length threshold, default `>= 16`, valid UTF-8 printable text check, recursive re-inspection for nested JSON/JWT)
+  5. **Inline Multiline TOML / YAML**
+  - Clickable inline codec pills (`"key": [jwt] {` ↔ `"key": [jwt] "eyJ..."`) stay anchored in place for instant raw/decoded toggling, plus manual **Codec Override** in Tree mode.
+- **Responsive Across Desktop, Surface Duo, Tablet & Mobile**: Adapts automatically to dual-screen foldables via CSS Viewport Segments (`horizontal-viewport-segments: 2` / `vertical-viewport-segments: 2`), tablets (`>= 768px` split), and phones (`< 768px` touch-friendly tabs with safe-area support).
 - **JWT Reverse-Encoding Strategies**:
   - **Keep Original Signature**: Mutate payload claims while keeping the original third segment for test scripts or backend debugging.
   - **Clear / `alg:none`**: Automatically sets header `alg` to `"none"` and clears the signature (`header.payload.`).

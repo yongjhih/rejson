@@ -50,6 +50,9 @@
   --color-codec-jwt: var(--codec-jwt);
   --color-codec-jwt-bg: var(--codec-jwt-bg);
   --color-codec-jwt-border: var(--codec-jwt-border);
+  --color-codec-url: var(--codec-url);
+  --color-codec-url-bg: var(--codec-url-bg);
+  --color-codec-url-border: var(--codec-url-border);
   --color-codec-dirty: var(--codec-dirty);
   --color-codec-dirty-bg: var(--codec-dirty-bg);
   --color-codec-dirty-border: var(--codec-dirty-border);
@@ -93,6 +96,9 @@
   --codec-jwt: #cf222e;
   --codec-jwt-bg: #ffebe9;
   --codec-jwt-border: #ff8182;
+  --codec-url: #0e7490;
+  --codec-url-bg: #e0f7fa;
+  --codec-url-border: #67e8f9;
   --codec-dirty: #8250df;
   --codec-dirty-bg: #fbefff;
   --codec-dirty-border: #d8b9ff;
@@ -150,6 +156,9 @@
   --codec-jwt: #ff7b72;
   --codec-jwt-bg: #2c1619;
   --codec-jwt-border: #da3633;
+  --codec-url: #38bdf8;
+  --codec-url-bg: #0f2533;
+  --codec-url-border: #0369a1;
   --codec-dirty: #d2a8ff;
   --codec-dirty-bg: #221a33;
   --codec-dirty-border: #8957e5;
@@ -309,19 +318,23 @@
   background-color: color-mix(in srgb, var(--codec-jwt-bg) 72%, transparent) !important;
   box-shadow: inset 2px 0 0 var(--codec-jwt);
 }
+.rejson-cm-host .cm-codec-focus-url {
+  background-color: color-mix(in srgb, var(--codec-url-bg) 72%, transparent) !important;
+  box-shadow: inset 2px 0 0 var(--codec-url);
+}
 
 .rejson-cm-host .cm-codec-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-left: 10px;
+  margin-right: 6px;
   padding: 0 7px;
   border-radius: 4px;
   border: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
-  line-height: 1.6;
+  line-height: 1.55;
   vertical-align: middle;
   user-select: none;
   cursor: pointer;
@@ -353,12 +366,50 @@
   background-color: var(--codec-jwt-bg);
   border-color: var(--codec-jwt-border);
 }
+.rejson-cm-host .cm-codec-pill-url {
+  color: var(--codec-url);
+  background-color: var(--codec-url-bg);
+  border-color: var(--codec-url-border);
+}
 .rejson-cm-host .cm-codec-pill-raw {
   color: var(--muted-foreground);
   background-color: transparent;
   border-color: var(--border);
   border-style: dashed;
   font-weight: 500;
+}
+
+/* Foldable dual-screen posture (Surface Duo / Foldables via CSS Viewport Segments API) */
+.rejson-duo-horizontal {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns:
+    env(viewport-segment-width 0 0, 50%)
+    calc(env(viewport-segment-left 1 0, 50%) - env(viewport-segment-right 0 0, 50%))
+    env(viewport-segment-width 1 0, 50%);
+}
+
+.rejson-duo-vertical {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  grid-template-rows:
+    env(viewport-segment-height 0 0, 50%)
+    calc(env(viewport-segment-top 0 1, 50%) - env(viewport-segment-bottom 0 0, 50%))
+    env(viewport-segment-height 0 1, 50%);
+}
+
+/* Touch device target comfort & safe-area support (phones / tablets / Duo) */
+@media (pointer: coarse) {
+  .rejson-cm-host .cm-codec-pill {
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+}
+
+.rejson-safe-bottom {
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: reduce) {

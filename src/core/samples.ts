@@ -2,7 +2,13 @@ import { encodeUtf8ToBase64 } from './base64';
 
 export interface SamplePayload {
   id: string;
-  labelKey: 'sampleWebhook' | 'sampleOidc' | 'sampleEventLog';
+  labelKey:
+    | 'sampleWebhook'
+    | 'sampleOidc'
+    | 'sampleOAuthUrl'
+    | 'sampleYaml'
+    | 'sampleToml'
+    | 'sampleBareJwt';
   raw: string;
   demoSecret?: string;
 }
@@ -90,22 +96,24 @@ const oidcIdToken = makeDemoJwt(
   }
 );
 
-const eventPayloadEscaped = JSON.stringify(
-  {
-    service: 'edge-router',
-    status: 200,
-    metadata_b64: encodeUtf8ToBase64(
-      JSON.stringify({
-        client: 'cli/1.0.0',
-        locale: 'zh-TW',
-        note: 'Lossless round-trip metadata',
-      }),
-      { isUrlSafe: false, hasPadding: true }
-    ),
-  },
-  null,
-  2
-);
+const oauthCallbackUrl = `https://app.rejson.example/oauth/callback?state=${encodeURIComponent(
+  oidcStateB64
+)}&id_token=${encodeURIComponent(oidcIdToken)}&scope=openid+profile#session`;
+
+const yamlSample = `service: edge-gateway
+environment: staging
+auth_token: ${outerJwt}
+callback_url: ${oauthCallbackUrl}
+metadata_b64: ${auditNoteB64Padded}
+`;
+
+const tomlSample = `service = "billing-worker"
+retries = 3
+auth_token = "${outerJwt}"
+
+[webhook]
+envelope = ${JSON.stringify(webhookEnvelopeEscaped)}
+`;
 
 export const SAMPLE_PAYLOADS: SamplePayload[] = [
   {
@@ -118,6 +126,7 @@ export const SAMPLE_PAYLOADS: SamplePayload[] = [
         source: 'synthetic-sample',
         envelope: webhookEnvelopeEscaped,
         auth_token: outerJwt,
+        callback_url: oauthCallbackUrl,
         audit_note_b64: auditNoteB64Padded,
         plain_label: 'checkout',
       },
@@ -142,17 +151,27 @@ export const SAMPLE_PAYLOADS: SamplePayload[] = [
     ),
   },
   {
-    id: 'event-log',
-    labelKey: 'sampleEventLog',
-    raw: JSON.stringify(
-      {
-        timestamp: '2026-12-22T11:00:00Z',
-        level: 'INFO',
-        payload_pretty_escaped: eventPayloadEscaped,
-        short_id: 'req-4092',
-      },
-      null,
-      2
-    ),
+    id: 'oauth-url',
+    labelKey: 'sampleOAuthUrl',
+    demoSecret: 'oidc-local-test-secret',
+    raw: oauthCallbackUrl,
+  },
+  {
+    id: 'yaml',
+    labelKey: 'sampleYaml',
+    demoSecret: 'rejson-demo-secret-key',
+    raw: yamlSample,
+  },
+  {
+    id: 'toml',
+    labelKey: 'sampleToml',
+    demoSecret: 'rejson-demo-secret-key',
+    raw: tomlSample,
+  },
+  {
+    id: 'bare-jwt',
+    labelKey: 'sampleBareJwt',
+    demoSecret: 'rejson-demo-secret-key',
+    raw: outerJwt,
   },
 ];
